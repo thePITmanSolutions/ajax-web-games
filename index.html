@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajax's Game Room</title>
+<style>
+  :root { --bg1:#ffe9a8; --bg2:#ffc8dd; --ink:#2b2350; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2) 60%, #bde0fe);
+  }
+  header { text-align: center; padding: 36px 16px 8px; }
+  header h1 { margin: 0; font-size: clamp(34px, 6vw, 60px); letter-spacing: 1px;
+    text-shadow: 3px 3px 0 #fff; }
+  header p { margin: 8px 0 0; font-size: 20px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+  a.card {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    text-decoration: none; color: var(--ink); background: #fff; border-radius: 28px;
+    padding: 26px 18px 22px; border: 5px solid var(--c);
+    box-shadow: 0 8px 0 var(--c); transition: transform .12s, box-shadow .12s;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 14px 0 var(--c); outline: none; }
+  a.card:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--c); }
+  .icon { font-size: 72px; line-height: 1; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 6px; font-size: 24px; }
+  .card p { margin: 0 0 16px; font-size: 16px; opacity: .8; }
+  .play { margin-top: auto; background: var(--c); color: #fff; font-weight: 700; font-size: 20px;
+    padding: 10px 28px; border-radius: 999px; }
+  footer { text-align: center; padding-bottom: 28px; font-size: 15px; opacity: .7; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Ajax's Game Room</h1>
+    <p>Pick a game and press Play!</p>
+  </header>
+  <main>
+    <a class="card" href="arcade.html" style="--c:#7b61ff">
+      <div class="icon">🕹️</div><h2>Mini Arcade</h2><p>8 games: Snake, Memory, Plinko, Chess and more</p><span class="play">Play</span></a>
+    <a class="card" href="island-creator/" style="--c:#06b6d4">
+      <div class="icon">🏝️</div><h2>Island Maker</h2><p>Build your own tiny island</p><span class="play">Play</span></a>
+    <a class="card" href="house-decorator.html" style="--c:#f97316">
+      <div class="icon">🏠</div><h2>House Decorator</h2><p>Design and decorate your dream house</p><span class="play">Play</span></a>
+    <a class="card" href="character-creator.html" style="--c:#ec4899">
+      <div class="icon">🧑‍🎨</div><h2>Character Creator</h2><p>Make a character and a pet buddy</p><span class="play">Play</span></a>
+    <a class="card" href="neon-tictactoe.html" style="--c:#22c55e">
+      <div class="icon">❌⭕</div><h2>Neon Tic-Tac-Toe</h2><p>Three in a row wins!</p><span class="play">Play</span></a>
+    <a class="card" href="would-you-rather.html" style="--c:#eab308">
+      <div class="icon">🤔</div><h2>Would You Rather</h2><p>Silly choices for game night</p><span class="play">Play</span></a>
+  </main>
+  <footer>Made by Ajax 💜</footer>
+</body>
+</html>

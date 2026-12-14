@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Tic-Tac-Toe Arcade</title>
+  <style>
+    :root, [data-theme="cyberpunk"] {
+      --bg: #070712; --panel: #0e1024; --cell: #151836; --hover: #1e234d;
+      --text: #f1f5f9; --muted: #8b95c9; --x: #00f5ff; --o: #ff2a85;
+      --acc: #b829ff; --win: #00ff88; --warn: #ffe600;
+    }
+    [data-theme="synthwave"] {
+      --bg: #120422; --panel: #1c0933; --cell: #280f47; --hover: #381663;
+      --text: #fff5fb; --muted: #c29be0; --x: #ff9e00; --o: #ff007f;
+      --acc: #9d4edd; --win: #00f5d4; --warn: #fee440;
+    }
+    [data-theme="matrix"] {
+      --bg: #020b04; --panel: #07170b; --cell: #0d2613; --hover: #143b1e;
+      --text: #e6ffed; --muted: #6eb881; --x: #00ff41; --o: #b8ff00;
+      --acc: #00b831; --win: #00ffd5; --warn: #fff01f;
+    }
+    [data-theme="solar"] {
+      --bg: #120705; --panel: #1f0d09; --cell: #2e140e; --hover: #421d15;
+      --text: #fff7ed; --muted: #d69c89; --x: #ffbe0b; --o: #ff5400;
+      --acc: #ff0054; --win: #38b000; --warn: #00f5ff;
+    }
+    [data-theme="arctic"] {
+      --bg: #040d17; --panel: #09192b; --cell: #102945; --hover: #183b63;
+      --text: #f0f9ff; --muted: #7dd3fc; --x: #38bdf8; --o: #e879f9;
+      --acc: #818cf8; --win: #34d399; --warn: #fde047;
+    }
+    [data-theme="goldrush"] {
+      --bg: #0c0a04; --panel: #1a1508; --cell: #29210d; --hover: #3d3113;
+      --text: #fefce8; --muted: #d4b86a; --x: #ffd700; --o: #00f5ff;
+      --acc: #f59e0b; --win: #4ade80; --warn: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 1rem;
+      background: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--x) 15%, transparent), transparent 40%),
+                  radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--o) 15%, transparent), transparent 40%), var(--bg);
+      color: var(--text); transition: 0.25s;
+    }
+    .cabinet {
+      width: 100%; max-width: 520px; background: var(--panel); padding: 1.35rem;
+      border-radius: 22px; border: 1.5px solid color-mix(in srgb, var(--x) 42%, transparent);
+      box-shadow: 0 0 30px color-mix(in srgb, var(--x) 18%, transparent), 0 0 55px color-mix(in srgb, var(--acc) 18%, transparent);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .tokens { background: rgba(0,0,0,0.45); border: 1.5px solid var(--warn); color: var(--warn); padding: 0.35rem 0.75rem; border-radius: 999px; font-weight: 800; font-size: 0.9rem; }
+    .top-btns { display: flex; gap: 0.4rem; }
+    .pill-btn { background: var(--cell); color: var(--text); border: 1px solid color-mix(in srgb, var(--x) 45%, transparent); padding: 0.36rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .pill-btn:hover { background: var(--hover); }
+    .pill-btn.muted { color: var(--muted); border-color: rgba(255,255,255,0.15); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero { text-align: center; margin: 0.4rem 0 1.2rem; }
+    .hero h1 { font-size: 1.9rem; letter-spacing: 2.5px; text-transform: uppercase; text-shadow: 0 0 10px var(--x), 0 0 22px var(--acc); }
+    .hero p { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem; letter-spacing: 1px; text-transform: uppercase; }
+    .menu { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.1rem; }
+    .menu-btn {
+      display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0.9rem 1rem;
+      border-radius: 14px; background: var(--cell); border: 1.5px solid color-mix(in srgb, var(--acc) 45%, transparent);
+      color: var(--text); text-align: left; cursor: pointer; transition: 0.16s;
+    }
+    .menu-btn:hover { background: var(--hover); border-color: var(--x); transform: translateY(-2px); }
+    .menu-btn.featured { border-color: var(--x); background: linear-gradient(135deg, color-mix(in srgb, var(--x) 20%, var(--cell)), color-mix(in srgb, var(--acc) 22%, var(--cell))); }
+    .menu-btn strong { display: block; font-size: 1rem; }
+    .menu-btn span { font-size: 0.76rem; color: var(--muted); }
+    .tag { font-size: 0.76rem; font-weight: 800; padding: 0.25rem 0.55rem; border-radius: 8px; background: rgba(0,0,0,0.4); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); white-space: nowrap; }
+    .milestones { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.8rem; }
+    .milestones h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--x); margin-bottom: 0.5rem; }
+    .m-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; font-size: 0.75rem; }
+    .m-item { background: var(--cell); padding: 0.42rem 0.55rem; border-radius: 8px; display: flex; justify-content: space-between; }
+    .m-item b { color: var(--warn); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 0.6rem; }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; }
+    .field label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    select, .act-btn { border-radius: 10px; padding: 0.52rem 0.6rem; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    select { width: 100%; background: var(--cell); color: var(--text); border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent); }
+    .banner { text-align: center; font-size: 0.78rem; color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 8px; padding: 0.4rem; margin-bottom: 0.7rem; }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; text-align: center; }
+    .s-card { background: rgba(0,0,0,0.35); border-radius: 12px; padding: 0.48rem; border: 1px solid rgba(255,255,255,0.08); }
+    .s-card span { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
+    .s-card strong { font-size: 1.25rem; }
+    .sx strong { color: var(--x); text-shadow: 0 0 8px var(--x); }
+    .so strong { color: var(--o); text-shadow: 0 0 8px var(--o); }
+    .sd strong { color: var(--acc); }
+    .status-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 1.6rem; margin-bottom: 0.35rem; }
+    .status { font-size: 1rem; font-weight: 700; text-align: center; }
+    .toast { text-align: center; font-size: 0.82rem; font-weight: 800; color: var(--win); min-height: 1.2rem; margin-bottom: 0.4rem; text-shadow: 0 0 8px var(--win); }
+    .t-badge { display: none; font-size: 0.8rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(0,0,0,0.45); border: 1px solid var(--x); color: var(--x); }
+    .t-badge.on { display: inline-block; }
+    .t-badge.urgent { border-color: var(--warn); color: var(--warn); }
+    .t-track { display: none; width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 999px; overflow: hidden; margin-bottom: 0.7rem; }
+    .t-track.on { display: block; }
+    .t-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--x), var(--acc)); }
+    .t-fill.urgent { background: linear-gradient(90deg, var(--warn), var(--o)); }
+    .board { display: grid; gap: 0.5rem; aspect-ratio: 1/1; margin-bottom: 0.9rem; padding: 0.55rem; background: rgba(0,0,0,0.4); border-radius: 16px; border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
+    .cell { background: var(--cell); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; font-weight: 900; display: grid; place-items: center; cursor: pointer; user-select: none; line-height: 1; }
+    .board[data-size="3"] .cell { font-size: clamp(2rem, 7.5vw, 2.8rem); }
+    .board[data-size="4"] .cell { font-size: clamp(1.5rem, 5.5vw, 2.1rem); }
+    .board[data-size="5"] .cell { font-size: clamp(1.2rem, 4.5vw, 1.65rem); }
+    .cell:hover:not(:disabled) { background: var(--hover); border-color: var(--acc); }
+    .cell:disabled { cursor: default; }
+    .cell.x { color: var(--x); border-color: color-mix(in srgb, var(--x) 55%, transparent); text-shadow: 0 0 10px var(--x); }
+    .cell.o { color: var(--o); border-color: color-mix(in srgb, var(--o) 55%, transparent); text-shadow: 0 0 10px var(--o); }
+    .cell.fading { opacity: 0.42; border-style: dashed; }
+    .cell.win { background: color-mix(in srgb, var(--win) 20%, transparent); border: 2px solid var(--win); color: var(--win); text-shadow: 0 0 12px var(--win); }
+    .cell.lose { background: color-mix(in srgb, var(--warn) 20%, transparent); border: 2px solid var(--warn); }
+    .actions { display: flex; gap: 0.6rem; }
+    .actions .act-btn { flex: 1; text-transform: uppercase; letter-spacing: 1px; padding: 0.68rem; }
+    .btn-x { background: color-mix(in srgb, var(--x) 20%, transparent); color: var(--text); border: 1.5px solid var(--x); }
+    .btn-o { background: color-mix(in srgb, var(--o) 18%, transparent); color: var(--text); border: 1.5px solid var(--o); }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .tab { flex: 1; padding: 0.55rem; border-radius: 10px; background: var(--cell); border: 1px solid rgba(255,255,255,0.12); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab.active { color: var(--x); border-color: var(--x); }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; max-height: 360px; overflow-y: auto; }
+    .shop-card { background: var(--cell); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.7rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem; }
+    .shop-card.equipped { border-color: var(--win); }
+    .preview { font-size: 1.4rem; text-align: center; padding: 0.35rem; background: rgba(0,0,0,0.35); border-radius: 10px; }
+    .shop-card h4 { font-size: 0.9rem; }
+    .shop-card p { font-size: 0.74rem; color: var(--muted); }
+    .buy-btn { width: 100%; padding: 0.46rem; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+    .buy-btn.equip { border-color: var(--x); background: color-mix(in srgb, var(--x) 16%, transparent); color: var(--x); }
+    .buy-btn.equipped { border-color: var(--win); background: color-mix(in srgb, var(--win) 20%, transparent); color: var(--win); cursor: default; }
+    .buy-btn:disabled:not(.equipped) { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body data-theme="cyberpunk">
+  <main class="cabinet">
+    <div class="top-bar">
+      <div class="tokens">🪙 <span id="tokenCount">20</span> Tokens</div>
+      <div class="top-btns">
+        <button type="button" class="pill-btn" id="homeBtn" style="display:none;">🏠 Home</button>
+        <button type="button" class="pill-btn" id="sfxBtn">🔊 SFX</button>
+      </div>
+    </div>
+
+    <!-- HOME VIEW -->
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <h1>Neon Tic-Tac-Toe</h1>
+        <p>Arcade Edition • Win Matches • Unlock Gear</p>
+      </div>
+      <div class="menu">
+        <button type="button" class="menu-btn featured" id="goAiBtn">
+          <div><strong>🤖 Vs Neon AI</strong><span>Casual, Medium, Hard & Super Duper Hard AI</span></div>
+          <span class="tag">+5 to +35 🪙</span>
+        </button>
+        <button type="button" class="menu-btn" id="go2pBtn">
+          <div><strong>👥 2-Player Local</strong><span>Head-to-head on the same screen</span></div>
+          <span class="tag">+10 🪙 / Win</span>
+        </button>
+        <button type="button" class="menu-btn" id="goShopBtn">
+          <div><strong>🛒 Neon Arcade Shop</strong><span>Unlock neon themes & custom piece icons</span></div>
+          <span class="tag">Shop</span>
+        </button>
+      </div>
+      <div class="milestones">
+        <h3>🏆 Win-Streak Bonus Milestones</h3>
+        <div class="m-grid">
+          <div class="m-item"><span>2-Player (3 Wins)</span><b>+25 🪙 (<span id="m2p">0</span>/3)</b></div>
+          <div class="m-item"><span>Hard AI (3 Wins)</span><b>+50 🪙 (<span id="mHard">0</span>/3)</b></div>
+          <div class="m-item"><span>Super Hard (2 Wins)</span><b>+100 🪙 (<span id="mSuper">0</span>/2)</b></div>
+          <div class="m-item"><span>Casual/Med (5 Wins)</span><b>+20 🪙 (<span id="mCas">0</span>/5)</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="gameView" class="view">
+      <div class="grid-2">
+        <div class="field" id="aiGroup">
+          <label for="oppSel">AI Difficulty</label>
+          <select id="oppSel">
+            <option value="ai-casual">Casual AI (+5 🪙)</option>
+            <option value="ai-medium">Medium AI (+10 🪙)</option>
+            <option value="ai-hard" selected>Hard AI (+20 🪙)</option>
+            <option value="ai-super">Super Duper Hard (+35 🪙)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sizeSel">Grid Size</label>
+          <select id="sizeSel">
+            <option value="3" selected>3 × 3 (3 in a row)</option>
+            <option value="4">4 × 4 (4 in a row)</option>
+            <option value="5">5 × 5 (4 in a row)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="varSel">Game Version</label>
+          <select id="varSel">
+            <option value="classic" selected>Classic</option>
+            <option value="infinity">Infinity (Vanishing)</option>
+            <option value="misere">Misère (Avoid Line)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="blitzSel">Speed-Blitz Timer</label>
+          <select id="blitzSel">
+            <option value="0" selected>Off (Relaxed)</option>
+            <option value="10">10 Seconds / Turn</option>
+            <option value="5">5 Seconds / Turn</option>
+            <option value="3">3 Seconds (Hyper)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="banner" id="banner">Classic: Get 3 in a row to win.</div>
+
+      <div class="scores">
+        <div class="s-card sx"><span id="lblX">Player X</span><strong id="scX">0</strong></div>
+        <div class="s-card sd"><span>Draws</span><strong id="scD">0</strong></div>
+        <div class="s-card so"><span id="lblO">Neon AI (O)</span><strong id="scO">0</strong></div>
+      </div>
+
+      <div class="status-row">
+        <div class="status" id="status">Player X's Turn</div>
+        <div class="t-badge" id="tBadge">10.0s</div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="t-track" id="tTrack"><div class="t-fill" id="tFill"></div></div>
+
+      <div class="board" id="board" data-size="3"></div>
+
+      <div class="actions">
+        <button type="button" class="act-btn btn-x" id="newBtn">New Round</button>
+        <button type="button" class="act-btn btn-o" id="resetBtn">Reset Scores</button>
+      </div>
+    </section>
+
+    <!-- SHOP VIEW -->
+    <section id="shopView" class="view">
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="themes">🎨 Neon Themes</button>
+        <button type="button" class="tab" data-tab="pieces">⚡ Piece Icons</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const THEMES = [
+      { id: "cyberpunk", name: "Cyberpunk", desc: "Electric cyan & hot pink", price: 0, prev: "🟦 🟪 🟥" },
+      { id: "synthwave", name: "Synthwave", desc: "Sunset amber & neon rose", price: 30, prev: "🟧 🟪 🌸" },
+      { id: "matrix", name: "Toxic Matrix", desc: "Phosphor green & acid lime", price: 50, prev: "🟩 🍏 💚" },
+      { id: "solar", name: "Solar Flare", desc: "Molten gold & magma orange", price: 75, prev: "🟨 🟧 🔥" },
+      { id: "arctic", name: "Arctic Pulse", desc: "Glacier blue & neon orchid", price: 100, prev: "❄️ 💎 🔮" },
+      { id: "goldrush", name: "VIP Gold Rush", desc: "24K championship gold", price: 150, prev: "👑 🏆 ✨" }
+    ];
+    const PIECES = [
+      { id: "classic", name: "Classic X / O", desc: "Timeless arcade glyphs", X: "X", O: "O", price: 0 },
+      { id: "bolts", name: "Thunder & Doom", desc: "Lightning bolts vs skulls", X: "⚡", O: "💀", price: 25 },
+      { id: "celestial", name: "Celestial", desc: "Solar flare vs moon", X: "☀️", O: "🌙", price: 40 },
+      { id: "elements", name: "Fire & Ice", desc: "Flame vs frost crystal", X: "🔥", O: "❄️", price: 60 },
+      { id: "scifi", name: "Alien vs Robot", desc: "Cosmic invasion showdown", X: "👽", O: "🤖", price: 85 },
+      { id: "royals", name: "Crown vs Dragon", desc: "Championship icons", X: "👑", O: "🐉", price: 120 }
+    ];
+
+    class Synth {
+      constructor() { this.ctx = null; this.on = true; }
+      tone(f, end, type, dur, vol, delay = 0) {
+        if (!this.on) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (end) o.frequency.exponentialRampToValueAtTime(Math.max(20, end), t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      move(p) { p === "X" ? this.tone(880, 260, "sawtooth", 0.12, 0.1) : this.tone(620, 180, "square", 0.13, 0.09); }
+      vanish() { this.tone(520, 110, "sine", 0.2, 0.1); }
+      tick(s) { const f = s === 1 ? 1320 : s === 2 ? 1050 : 880; this.tone(f, f * 0.9, "square", 0.06, 0.08); }
+      alarm() { this.tone(220, 100, "sawtooth", 0.22, 0.13); }
+      coin() { this.tone(988, null, "sine", 0.09, 0.13); this.tone(1318, null, "sine", 0.2, 0.14, 0.08); }
+      win() { [523, 659, 784, 1046, 1318].forEach((n, i) => this.tone(n, null, "square", 0.12, 0.09, i * 0.08)); }
+      lose() { [440, 370, 294, 196].forEach((n, i) => this.tone(n, n * 0.9, "sawtooth", 0.14, 0.09, i * 0.09)); }
+      draw() { this.tone(392, null, "triangle", 0.15, 0.1); this.tone(349, null, "triangle", 0.22, 0.1, 0.14); }
+      click(f = 760) { this.tone(f, f * 1.15, "sine", 0.06, 0.08); }
+    }
+    const sfx = new Synth();
+
+    const SAVE_KEY = "neon_ttt_save_v2";
+    let save = (() => {
+      try { const r = localStorage.getItem(SAVE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+      return { tokens: 20, themes: ["cyberpunk"], pieces: ["classic"], theme: "cyberpunk", piece: "classic", w2p: 0, wCas: 0, wHard: 0, wSup: 0 };
+    })();
+    function persist() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+      syncUI();
+    }
+
+    const $ = (id) => document.getElementById(id);
+    let mode = "ai", shopTab = "themes", N = 3, K = 3, board = [], lines = [], hist = { X: [], O: [] };
+    let turn = "X", over = false, outcome = null, scores = { X: 0, O: 0, D: 0 };
+    let timerId = null, deadline = 0, lastSec = null;
+
+    function glyph(p) { return (PIECES.find((x) => x.id === save.piece) || PIECES[0])[p]; }
+
+    function syncUI() {
+      $("tokenCount").textContent = save.tokens;
+      $("m2p").textContent = save.w2p % 3;
+      $("mHard").textContent = save.wHard % 3;
+      $("mSuper").textContent = save.wSup % 2;
+      $("mCas").textContent = save.wCas % 5;
+      document.body.dataset.theme = save.theme;
+    }
+
+    function showView(v) {
+      stopTimer();
+      ["homeView", "gameView", "shopView"].forEach((id) => $(id).classList.toggle("active", id === v));
+      $("homeBtn").style.display = v === "homeView" ? "none" : "inline-block";
+      if (v === "shopView") renderShop();
+      syncUI();
+    }
+
+    function renderShop() {
+      const grid = $("shopGrid");
+      grid.innerHTML = "";
+      const isT = shopTab === "themes";
+      const list = isT ? THEMES : PIECES;
+      list.forEach((it) => {
+        const owned = isT ? save.themes.includes(it.id) : save.pieces.includes(it.id);
+        const eq = isT ? save.theme === it.id : save.piece === it.id;
+        const card = document.createElement("div");
+        card.className = `shop-card ${eq ? "equipped" : ""}`;
+        card.innerHTML = `<div class="preview">${isT ? it.prev : `${it.X} vs ${it.O}`}</div><div><h4>${it.name}</h4><p>${it.desc}</p></div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "buy-btn";
+        if (eq) {
+          btn.textContent = "✓ Equipped"; btn.classList.add("equipped"); btn.disabled = true;
+        } else if (owned) {
+          btn.textContent = "Equip"; btn.classList.add("equip");
+          btn.onclick = () => { sfx.click(860); if (isT) save.theme = it.id; else save.piece = it.id; persist(); renderShop(); };
+        } else {
+          btn.textContent = `Unlock • ${it.price} 🪙`;
+          btn.disabled = save.tokens < it.price;
+          btn.onclick = () => {
+            if (save.tokens < it.price) return;
+            save.tokens -= it.price;
+            if (isT) { save.themes.push(it.id); save.theme = it.id; }
+            else { save.pieces.push(it.id); save.piece = it.id; }
+            sfx.coin(); persist(); renderShop();
+          };
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      $("tBadge").classList.remove("urgent");
+      $("tFill").classList.remove("urgent");
+    }
+
+    function startTimer() {
+      stopTimer();
+      const sec = Number($("blitzSel").value);
+      const aiTurn = mode === "ai" && turn === "O";
+      $("tBadge").classList.toggle("on", sec > 0 && !over);
+      $("tTrack").classList.toggle("on", sec > 0 && !over);
+      if (sec <= 0 || over) return;
+      if (aiTurn) { $("tBadge").textContent = `${sec.toFixed(1)}s`; $("tFill").style.width = "100%"; return; }
+
+      const total = sec * 1000;
+      deadline = performance.now() + total;
+      lastSec = null;
+      const tick = () => {
+        const rem = Math.max(0, deadline - performance.now());
+        const rSec = rem / 1000;
+        $("tBadge").textContent = `${rSec.toFixed(1)}s`;
+        $("tFill").style.width = `${(rem / total) * 100}%`;
+        if (rSec <= Math.min(3, sec) && rem > 0) {
+          $("tBadge").classList.add("urgent");
+          $("tFill").classList.add("urgent");
+          const w = Math.ceil(rSec);
+          if (w !== lastSec) { lastSec = w; sfx.tick(w); }
+        }
+        if (rem <= 0) {
+          stopTimer();
+          sfx.alarm();
+          const open = board.map((v, i) => (v === null ? i : null)).filter((v) => v !== null);
+          if (open.length) playMove(open[Math.floor(Math.random() * open.length)], turn, true);
+          if (!over && mode === "ai" && turn === "O") setTimeout(runAI, 250);
+        }
+      };
+      tick();
+      timerId = setInterval(tick, 50);
+    }
+
+    function buildLines(n, k) {
+      const res = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (c + k <= n) res.push(Array.from({ length: k }, (_, i) => r * n + c + i));
+        if (r + k <= n) res.push(Array.from({ length: k }, (_, i) => (r + i) * n + c));
+        if (r + k <= n && c + k <= n) res.push(Array.from({ length: k }, (_, i) => (r + i) * n + c + i));
+        if (r + k <= n && c - k + 1 >= 0) res.push(Array.from({ length: k }, (_, i) => (r + i) * n + c - i));
+      }
+      return res;
+    }
+
+    function checkWin(st) {
+      for (const l of lines) {
+        const f = st[l[0]];
+        if (f && l.every((i) => st[i] === f)) return { p: f, l };
+      }
+      return st.every(Boolean) ? { p: "D", l: [] } : null;
+    }
+
+    function updateTexts(timedOut = false) {
+      const v = $("varSel").value, b = Number($("blitzSel").value);
+      const bTag = b > 0 ? ` ⚡ ${b}s Blitz` : "";
+      $("banner").textContent = v === "classic" ? `Classic: Get ${K} in a row to win.${bTag}`
+        : v === "infinity" ? `Infinity: Max ${N} pieces each — oldest pulsing piece vanishes!${bTag}`
+        : `Misère: Avoid ${K} in a row — making a line loses!${bTag}`;
+      $("lblX").textContent = mode === "pvp" ? `Player 1 (${glyph("X")})` : `You (${glyph("X")})`;
+      $("lblO").textContent = mode === "pvp" ? `Player 2 (${glyph("O")})` : `Neon AI (${glyph("O")})`;
+      if (!over) {
+        $("status").textContent = timedOut ? `⏰ Time's up! ${glyph(turn)}'s Turn`
+          : (mode === "ai" && turn === "O") ? `Neon AI (${glyph("O")}) thinking...` : `Player ${glyph(turn)}'s Turn`;
+      } else if (outcome) {
+        if (outcome.p === "D") $("status").textContent = "System Draw!";
+        else if (v === "misere") $("status").textContent = `${glyph(outcome.p)} hit a line — ${glyph(outcome.p === "X" ? "O" : "X")} Wins!`;
+        else $("status").textContent = `Player ${glyph(outcome.p)} Wins!`;
+      }
+    }
+
+    function renderBoard(hl = [], isLose = false) {
+      const v = $("varSel").value;
+      const fadeIdx = (!over && v === "infinity" && hist[turn].length === N) ? hist[turn][0] : -1;
+      [...$("board").children].forEach((c, i) => {
+        const val = board[i];
+        c.textContent = val ? glyph(val) : "";
+        c.className = "cell";
+        if (val) c.classList.add(val.toLowerCase());
+        if (i === fadeIdx) c.classList.add("fading");
+        if (hl.includes(i)) c.classList.add(isLose ? "lose" : "win");
+        c.disabled = Boolean(val) || over || (mode === "ai" && turn === "O");
+      });
+    }
+
+    function rewardWin(winner) {
+      let earn = 0, msg = "";
+      if (mode === "pvp") {
+        earn = 10; save.w2p++;
+        if (save.w2p % 3 === 0) { earn += 25; msg = " +25 🪙 3-Win Milestone!"; }
+      } else if (mode === "ai" && winner === "X") {
+        const d = $("oppSel").value;
+        if (d === "ai-casual") { earn = 5; save.wCas++; if (save.wCas % 5 === 0) { earn += 20; msg = " +20 🪙 Streak Bonus!"; } }
+        else if (d === "ai-medium") { earn = 10; save.wCas++; if (save.wCas % 5 === 0) { earn += 20; msg = " +20 🪙 Streak Bonus!"; } }
+        else if (d === "ai-hard") { earn = 20; save.wHard++; if (save.wHard % 3 === 0) { earn += 50; msg = " +50 🪙 Hard Milestone!"; } }
+        else if (d === "ai-super") { earn = 35; save.wSup++; if (save.wSup % 2 === 0) { earn += 100; msg = " +100 🪙 Super Hard Milestone!"; } }
+      }
+      if (earn > 0) {
+        save.tokens += earn; persist(); sfx.coin();
+        $("toast").textContent = `+${earn} 🪙 Earned!${msg}`;
+      } else {
+        $("toast").textContent = mode === "ai" && winner === "O" ? "AI Wins! Beat the AI to earn tokens." : "Draw! No tokens awarded.";
+      }
+    }
+
+    function playMove(idx, p, timeout = false) {
+      stopTimer();
+      if ($("varSel").value === "infinity" && hist[p].length >= N) {
+        board[hist[p].shift()] = null;
+        sfx.vanish();
+      }
+      board[idx] = p;
+      hist[p].push(idx);
+      if (!timeout) sfx.move(p);
+
+      const res = checkWin(board);
+      if (res) {
+        over = true; outcome = res;
+        $("tBadge").classList.remove("on"); $("tTrack").classList.remove("on");
+        if (res.p === "D") { scores.D++; sfx.draw(); renderBoard(); rewardWin("D"); }
+        else if ($("varSel").value === "misere") {
+          const w = res.p === "X" ? "O" : "X";
+          scores[w]++; sfx.lose(); renderBoard(res.l, true); rewardWin(w);
+        } else {
+          scores[res.p]++; sfx.win(); renderBoard(res.l, false); rewardWin(res.p);
+        }
+        $("scX").textContent = scores.X; $("scO").textContent = scores.O; $("scD").textContent = scores.D;
+        updateTexts();
+        return;
+      }
+      turn = p === "X" ? "O" : "X";
+      updateTexts(timeout);
+      renderBoard();
+      startTimer();
+    }
+
+    function minimax(st, d, maxD, a, b, maxing, mis) {
+      const r = checkWin(st);
+      if (r) return r.p === "D" ? 0 : (mis ? (r.p === "O" ? d - 100 : 100 - d) : (r.p === "O" ? 100 - d : d - 100));
+      if (d >= maxD) return 0;
+      let best = maxing ? -Infinity : Infinity;
+      for (let i = 0; i < st.length; i++) {
+        if (st[i] === null) {
+          st[i] = maxing ? "O" : "X";
+          const sc = minimax(st, d + 1, maxD, a, b, !maxing, mis);
+          st[i] = null;
+          if (maxing) { best = Math.max(best, sc); a = Math.max(a, best); }
+          else { best = Math.min(best, sc); b = Math.min(b, best); }
+          if (b <= a) break;
+        }
+      }
+      return best;
+    }
+
+    function runAI() {
+      if (over || turn !== "O") return;
+      const open = board.map((v, i) => (v === null ? i : null)).filter((v) => v !== null);
+      if (!open.length) return;
+      const diff = $("oppSel").value, v = $("varSel").value, mis = v === "misere";
+      const sim = (i, p) => { const c = [...board]; if (v === "infinity" && hist[p].length >= N) c[hist[p][0]] = null; c[i] = p; return c; };
+
+      let choice = open[Math.floor(Math.random() * open.length)];
+      if (diff === "ai-casual" || (diff === "ai-medium" && Math.random() < 0.5)) {
+        playMove(choice, "O"); return;
+      }
+      if (diff === "ai-super" && v !== "infinity") {
+        const md = N === 3 ? 9 : N === 4 ? 5 : 4;
+        let bs = -Infinity, bm = [];
+        for (const i of open) {
+          const sc = minimax(sim(i, "O"), 0, md, -Infinity, Infinity, false, mis);
+          if (sc > bs) { bs = sc; bm = [i]; } else if (sc === bs) bm.push(i);
+        }
+        playMove(bm[Math.floor(Math.random() * bm.length)], "O"); return;
+      }
+      if (mis) {
+        const safe = open.filter((i) => { const r = checkWin(sim(i, "O")); return !(r && r.p === "O"); });
+        const pool = safe.length ? safe : open;
+        playMove(pool[Math.floor(Math.random() * pool.length)], "O"); return;
+      }
+      for (const i of open) { const r = checkWin(sim(i, "O")); if (r && r.p === "O") { playMove(i, "O"); return; } }
+      for (const i of open) { const r = checkWin(sim(i, "X")); if (r && r.p === "X") { playMove(i, "O"); return; } }
+      const mid = (N - 1) / 2;
+      let bs = -Infinity, bm = [];
+      for (const i of open) {
+        const s = sim(i, "O");
+        let sc = -(Math.abs(Math.floor(i / N) - mid) + Math.abs((i % N) - mid)) * 0.5;
+        for (const l of lines) if (l.includes(i)) {
+          const oc = l.filter((x) => s[x] === "O").length, xc = l.filter((x) => s[x] === "X").length;
+          if (!xc) sc += 4 ** oc; if (oc === 1 && xc) sc += 3 ** xc;
+        }
+        if (sc > bs) { bs = sc; bm = [i]; } else if (sc === bs) bm.push(i);
+      }
+      playMove(bm[Math.floor(Math.random() * bm.length)], "O");
+    }
+
+    function newRound() {
+      stopTimer();
+      N = Number($("sizeSel").value);
+      K = N === 3 ? 3 : 4;
+      board = Array(N * N).fill(null);
+      lines = buildLines(N, K);
+      hist = { X: [], O: [] };
+      turn = "X"; over = false; outcome = null;
+      $("toast").textContent = "";
+      $("aiGroup").style.display = mode === "ai" ? "flex" : "none";
+      const bEl = $("board");
+      bEl.innerHTML = ""; bEl.dataset.size = String(N);
+      bEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+      for (let i = 0; i < N * N; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "cell";
+        btn.onclick = () => {
+          if (over || board[i] !== null || (mode === "ai" && turn === "O")) return;
+          playMove(i, turn);
+          if (!over && mode === "ai" && turn === "O") setTimeout(runAI, 240);
+        };
+        bEl.appendChild(btn);
+      }
+      updateTexts();
+      renderBoard();
+      startTimer();
+    }
+
+    $("goAiBtn").onclick = () => { sfx.click(840); mode = "ai"; scores = { X: 0, O: 0, D: 0 }; $("scX").textContent = $("scO").textContent = $("scD").textContent = 0; showView("gameView"); newRound(); };
+    $("go2pBtn").onclick = () => { sfx.click(840); mode = "pvp"; scores = { X: 0, O: 0, D: 0 }; $("scX").textContent = $("scO").textContent = $("scD").textContent = 0; showView("gameView"); newRound(); };
+    $("goShopBtn").onclick = () => { sfx.click(920); showView("shopView"); };
+    $("homeBtn").onclick = () => { sfx.click(680); showView("homeView"); };
+    $("sfxBtn").onclick = () => {
+      sfx.on = !sfx.on;
+      $("sfxBtn").textContent = sfx.on ? "🔊 SFX" : "🔇 MUTE";
+      $("sfxBtn").classList.toggle("muted", !sfx.on);
+      if (sfx.on) sfx.click(880);
+    };
+    $("newBtn").onclick = () => { sfx.click(640); newRound(); };
+    $("resetBtn").onclick = () => { sfx.click(480); scores = { X: 0, O: 0, D: 0 }; $("scX").textContent = $("scO").textContent = $("scD").textContent = 0; newRound(); };
+    ["oppSel", "sizeSel", "varSel"].forEach((id) => $(id).onchange = () => { sfx.click(720); newRound(); });
+    $("blitzSel").onchange = () => { sfx.click(880); updateTexts(); if (!over) startTimer(); };
+    document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+      sfx.click(760);
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      t.classList.add("active"); shopTab = t.dataset.tab; renderShop();
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deluxe House Decorator & Free-Play</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #1e1e24;
+      color: #f4f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .economy-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .coin-pill {
+      background: #2b2b36;
+      border: 1px solid #d4af37;
+      color: #ffd866;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .shop-btn {
+      background: #b5891e;
+      color: #1e1e24;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+    .shop-btn:hover { background: #cfa029; }
+    .freeplay-btn {
+      background: #3d3d4d;
+      color: #e2e2ec;
+      border: 1px solid #6c6c8a;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .freeplay-btn:hover { background: #525268; }
+    .freeplay-btn.active {
+      background: #3b5bdb;
+      border-color: #91a7ff;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(59, 91, 219, 0.5);
+    }
+
+    /* Occasional Client Challenge Banner */
+    #challenge-banner {
+      display: none;
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(135deg, #2a334a, #262b3d);
+      border: 1px solid #5c7cfa;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      animation: slideDown 0.25s ease-out;
+    }
+    #challenge-banner.active { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .challenge-info { display: flex; flex-direction: column; gap: 3px; }
+    .challenge-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #91a7ff;
+      font-weight: 700;
+    }
+    .challenge-desc { font-size: 0.95rem; font-weight: 600; color: #fff; }
+    .challenge-status { font-size: 0.8rem; color: #bac8ff; }
+    .challenge-actions { display: flex; gap: 8px; align-items: center; }
+    .complete-challenge-btn {
+      background: #2f855a;
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .complete-challenge-btn:hover { background: #38a169; }
+    .complete-challenge-btn:disabled {
+      background: #3d3d4d;
+      color: #888;
+      cursor: not-allowed;
+    }
+    .dismiss-challenge-btn {
+      background: transparent;
+      border: 1px solid #5c6784;
+      color: #cfcfe0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .dismiss-challenge-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .room-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      max-width: 860px;
+    }
+    .tab {
+      background: #2b2b36;
+      color: #cfcfe0;
+      border: 2px solid transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab.active {
+      background: #47475c;
+      color: #fff;
+      border-color: #8f8fb8;
+    }
+    .tab .close-tab {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .tab .close-tab:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .add-room-btn {
+      background: #2f5d46;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .add-room-btn:hover { background: #3b7558; }
+    #new-room-form {
+      display: none;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: #2b2b36;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    #new-room-form.open { display: flex; }
+    #new-room-input {
+      background: #1e1e24;
+      border: 1px solid #525268;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      outline: none;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #2b2b36;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      max-width: 860px;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .label-text { font-size: 0.85rem; color: #cfcfe0; margin-right: 2px; }
+    button {
+      background: #3d3d4d;
+      color: #fff;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.08s, background 0.15s;
+    }
+    button:hover { background: #525268; }
+    button:active { transform: scale(0.97); }
+    button.active-choice { outline: 2px solid #8f8fb8; background: #525268; }
+    button.premium-item { border: 1px solid #d4af37; }
+    button.danger { background: #8b2e3b; }
+    button.danger:hover { background: #a83848; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+    #room {
+      position: relative;
+      width: 860px;
+      max-width: 100%;
+      height: 480px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f5efe6;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      touch-action: none;
+      transition: background-color 0.2s;
+    }
+    .hud-badge {
+      position: absolute;
+      top: 14px;
+      background: rgba(30, 30, 36, 0.82);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    #room-label { left: 16px; font-weight: 600; pointer-events: none; }
+    #rating-box {
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    #stars-display { font-size: 1rem; letter-spacing: 1px; }
+    #rating-tip { font-size: 0.75rem; color: #d6d6e7; }
+    #claim-btn {
+      background: #2f855a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-top: 2px;
+      display: none;
+    }
+    #claim-btn:hover { background: #38a169; }
+    #floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 145px;
+      border-top: 4px solid #9e7447;
+    }
+    .floor-wood {
+      background: repeating-linear-gradient(
+        90deg,
+        #c89d6c 0px,
+        #c89d6c 60px,
+        #b88b5a 60px,
+        #b88b5a 62px
+      );
+      border-top-color: #9e7447 !important;
+    }
+    .floor-tile {
+      background-color: #e6e8ec;
+      background-image:
+        linear-gradient(45deg, #cfd4dc 25%, transparent 25%),
+        linear-gradient(-45deg, #cfd4dc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cfd4dc 75%),
+        linear-gradient(-45deg, transparent 75%, #cfd4dc 75%);
+      background-size: 48px 48px;
+      background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+      border-top-color: #aeb5c0 !important;
+    }
+    .floor-carpet {
+      background: radial-gradient(#d8c3c8 1px, #e8d8dc 1px);
+      background-size: 10px 10px;
+      border-top-color: #bfa5ac !important;
+    }
+    .item {
+      position: absolute;
+      font-size: 3rem;
+      cursor: grab;
+      transform-origin: center center;
+      line-height: 1;
+      padding: 4px;
+    }
+    .item:active { cursor: grabbing; }
+    .item.selected { outline: 2px dashed #2b2b36; border-radius: 8px; }
+    .hint { font-size: 0.82rem; color: #b5b5c3; margin-top: 10px; text-align: center; }
+
+    /* Shop Modal */
+    #shop-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 12, 16, 0.75);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #shop-modal.open { display: flex; }
+    .shop-card {
+      background: #2b2b36;
+      border: 1px solid #47475c;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 620px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .shop-header h2 { margin: 0; font-size: 1.25rem; }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .shop-item {
+      background: #1e1e24;
+      border: 1px solid #3d3d4d;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .shop-item .icon { font-size: 2.2rem; }
+    .shop-item .name { font-weight: 600; font-size: 0.9rem; }
+    .shop-item button { width: 100%; margin-top: 4px; font-weight: 600; }
+    .shop-item button.buy { background: #b5891e; color: #1e1e24; }
+    .shop-item button.buy:hover { background: #cfa029; }
+    .shop-item button.buy:disabled { background: #3d3d4d; color: #888; cursor: not-allowed; }
+    .shop-item button.owned { background: #2f5d46; color: #b7f0d2; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <h1>Deluxe House Decorator</h1>
+    <div class="economy-bar">
+      <button class="freeplay-btn" id="freeplay-toggle-btn">🎨 Free-Play: OFF</button>
+      <div class="coin-pill">🪙 <span id="coin-count">50</span> Coins</div>
+      <button class="shop-btn" id="open-shop-btn">🛍️ Decor Shop</button>
+    </div>
+  </div>
+
+  <!-- Occasional Client Request Banner -->
+  <div id="challenge-banner">
+    <div class="challenge-info">
+      <span class="challenge-tag">📋 Client Request</span>
+      <span class="challenge-desc" id="challenge-desc">Design a 4-star Blue Bedroom</span>
+      <span class="challenge-status" id="challenge-status">Switch to Bedroom to start</span>
+    </div>
+    <div class="challenge-actions">
+      <button class="complete-challenge-btn" id="complete-challenge-btn" disabled>Claim +80 🪙</button>
+      <button class="dismiss-challenge-btn" id="dismiss-challenge-btn">Skip</button>
+    </div>
+  </div>
+
+  <div class="room-bar">
+    <div class="group" id="room-tabs"></div>
+    <button class="add-room-btn" id="toggle-new-room">+ Add Room</button>
+  </div>
+
+  <form id="new-room-form">
+    <input type="text" id="new-room-input" placeholder="e.g. Sunroom, Office, Nursery" maxlength="20" required />
+    <button type="submit">Create</button>
+    <button type="button" id="cancel-new-room">Cancel</button>
+  </form>
+
+  <div class="toolbar">
+    <div class="group" id="furniture-buttons"></div>
+
+    <div class="group" id="wall-colors">
+      <span class="label-text">Wall:</span>
+      <span class="swatch" style="background:#f5efe6;" data-color="#f5efe6"></span>
+      <span class="swatch" style="background:#cfe2f3;" data-color="#cfe2f3"></span>
+      <span class="swatch" style="background:#d9ead3;" data-color="#d9ead3"></span>
+      <span class="swatch" style="background:#f4cccc;" data-color="#f4cccc"></span>
+      <span class="swatch" style="background:#fff2cc;" data-color="#fff2cc"></span>
+    </div>
+
+    <div class="group" id="floor-selector">
+      <span class="label-text">Floor:</span>
+      <button data-floor="floor-wood">Wood</button>
+      <button data-floor="floor-tile">Tile</button>
+      <button data-floor="floor-carpet">Carpet</button>
+    </div>
+
+    <div class="group">
+      <button id="shrink-btn" title="Make smaller">Size -</button>
+      <button id="grow-btn" title="Make larger">Size +</button>
+      <button id="flip-btn" title="Mirror horizontally">Flip</button>
+      <button id="rotate-btn" title="Rotate 15 degrees">Rotate 15°</button>
+      <button id="delete-btn">Remove</button>
+      <button id="clear-btn" class="danger">Clear</button>
+    </div>
+  </div>
+
+  <div id="room">
+    <div id="room-label" class="hud-badge">Living Room</div>
+    <div id="rating-box" class="hud-badge">
+      <div id="stars-display">⭐⭐⭐☆☆ (3/5)</div>
+      <div id="rating-tip">Add more variety to boost rating</div>
+      <button id="claim-btn">Claim +50 Coins</button>
+    </div>
+    <div id="floor" class="floor-wood"></div>
+  </div>
+
+  <p class="hint" id="hint-text">Earn coins from star ratings & occasional client requests, or toggle Free-Play for unlimited sandbox decorating!</p>
+
+  <!-- Decor Shop Modal -->
+  <div id="shop-modal">
+    <div class="shop-card">
+      <div class="shop-header">
+        <h2>🛍️ Luxury Decor Shop</h2>
+        <button id="close-shop-btn">Close</button>
+      </div>
+      <p style="font-size:0.85rem; color:#cfcfe0; margin-top:0;">
+        Unlocked items are added directly to your toolbar across every room!
+      </p>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const room = document.getElementById("room");
+    const floor = document.getElementById("floor");
+    const roomLabel = document.getElementById("room-label");
+    const roomTabs = document.getElementById("room-tabs");
+    const furnitureButtons = document.getElementById("furniture-buttons");
+    const starsDisplay = document.getElementById("stars-display");
+    const ratingTip = document.getElementById("rating-tip");
+    const claimBtn = document.getElementById("claim-btn");
+    const coinCountEl = document.getElementById("coin-count");
+    const shopModal = document.getElementById("shop-modal");
+    const shopGrid = document.getElementById("shop-grid");
+    const freeplayToggleBtn = document.getElementById("freeplay-toggle-btn");
+    const hintText = document.getElementById("hint-text");
+
+    // Challenge UI
+    const challengeBanner = document.getElementById("challenge-banner");
+    const challengeDesc = document.getElementById("challenge-desc");
+    const challengeStatus = document.getElementById("challenge-status");
+    const completeChallengeBtn = document.getElementById("complete-challenge-btn");
+    const dismissChallengeBtn = document.getElementById("dismiss-challenge-btn");
+
+    let coins = 50;
+    let isFreePlay = false;
+
+    const shopCatalog = [
+      { id: "piano", emoji: "🎹", label: "Piano", cost: 40 },
+      { id: "aquarium", emoji: "🐠", label: "Fish Tank", cost: 50 },
+      { id: "fireplace", emoji: "🔥", label: "Fireplace", cost: 60 },
+      { id: "arcade", emoji: "🕹️", label: "Arcade", cost: 75 },
+      { id: "radio", emoji: "📻", label: "Retro Radio", cost: 45 },
+      { id: "bonsai", emoji: "🎋", label: "Bamboo", cost: 35 },
+      { id: "telescope", emoji: "🔭", label: "Telescope", cost: 80 },
+      { id: "trophy", emoji: "🏆", label: "Trophy", cost: 100 }
+    ];
+
+    const unlockedShopItems = new Set();
+    const starRewards = { 3: 30, 4: 50, 5: 100 };
+
+    const customCatalog = [
+      { emoji: "🛋️", label: "Sofa" },
+      { emoji: "🛏️", label: "Bed" },
+      { emoji: "🪑", label: "Chair" },
+      { emoji: "🪴", label: "Plant" },
+      { emoji: "🖼️", label: "Art" },
+      { emoji: "📺", label: "TV" },
+      { emoji: "🕯️", label: "Candle" },
+      { emoji: "🧸", label: "Bear" },
+      { emoji: "🪞", label: "Mirror" },
+      { emoji: "📚", label: "Books" }
+    ];
+
+    const roomConfigs = {
+      living: {
+        name: "Living Room",
+        custom: false,
+        catalog: [
+          { emoji: "🛋️", label: "Sofa" },
+          { emoji: "🪑", label: "Chair" },
+          { emoji: "📺", label: "TV" },
+          { emoji: "🪴", label: "Plant" },
+          { emoji: "🖼️", label: "Art" },
+          { emoji: "🕯️", label: "Candle" }
+        ]
+      },
+      bedroom: {
+        name: "Bedroom",
+        custom: false,
+        catalog: [
+          { emoji: "🛏️", label: "Bed" },
+          { emoji: "🧸", label: "Bear" },
+          { emoji: "🪞", label: "Mirror" },
+          { emoji: "🪴", label: "Plant" },
+          { emoji: "🖼️", label: "Art" },
+          { emoji: "⏰", label: "Clock" }
+        ]
+      },
+      kitchen: {
+        name: "Kitchen",
+        custom: false,
+        catalog: [
+          { emoji: "🍽️", label: "Table" },
+          { emoji: "🪑", label: "Chair" },
+          { emoji: "🧊", label: "Fridge" },
+          { emoji: "☕", label: "Coffee" },
+          { emoji: "🫖", label: "Kettle" },
+          { emoji: "🪴", label: "Herb" }
+        ]
+      },
+      bathroom: {
+        name: "Bathroom",
+        custom: false,
+        catalog: [
+          { emoji: "🛁", label: "Tub" },
+          { emoji: "🚿", label: "Shower" },
+          { emoji: "🚽", label: "Toilet" },
+          { emoji: "🪞", label: "Mirror" },
+          { emoji: "🧴", label: "Soap" },
+          { emoji: "🧺", label: "Basket" }
+        ]
+      }
+    };
+
+    const houseState = {
+      living: {
+        wallColor: "#f5efe6",
+        floor: "floor-wood",
+        claimedStars: 0,
+        items: [
+          { emoji: "🛋️", left: 290, top: 270, angle: 0, scale: 1.4, flipX: 1 },
+          { emoji: "🪴", left: 495, top: 275, angle: 0, scale: 1, flipX: 1 },
+          { emoji: "🖼️", left: 345, top: 95, angle: 0, scale: 1.2, flipX: 1 }
+        ]
+      },
+      bedroom: {
+        wallColor: "#cfe2f3",
+        floor: "floor-carpet",
+        claimedStars: 0,
+        items: [
+          { emoji: "🛏️", left: 280, top: 275, angle: 0, scale: 1.4, flipX: 1 },
+          { emoji: "🧸", left: 335, top: 255, angle: 0, scale: 0.8, flipX: -1 }
+        ]
+      },
+      kitchen: {
+        wallColor: "#fff2cc",
+        floor: "floor-tile",
+        claimedStars: 0,
+        items: [
+          { emoji: "🍽️", left: 370, top: 285, angle: 0, scale: 1.2, flipX: 1 },
+          { emoji: "☕", left: 385, top: 255, angle: 0, scale: 0.8, flipX: 1 }
+        ]
+      },
+      bathroom: {
+        wallColor: "#d9ead3",
+        floor: "floor-tile",
+        claimedStars: 0,
+        items: [
+          { emoji: "🛁", left: 280, top: 275, angle: 0, scale: 1.4, flipX: 1 },
+          { emoji: "🪞", left: 480, top: 130, angle: 0, scale: 1.2, flipX: 1 }
+        ]
+      }
+    };
+
+    const challengeTemplates = [
+      {
+        id: "botanical_living",
+        roomKey: "living",
+        description: "Client wants a Botanical Living Room: Green walls + at least 2 Plants (🪴) & 3+ stars",
+        reward: 75,
+        check: (state, stars) =>
+          state.wallColor === "#d9ead3" &&
+          state.items.filter((i) => i.emoji === "🪴").length >= 2 &&
+          stars >= 3
+      },
+      {
+        id: "cozy_bedroom",
+        roomKey: "bedroom",
+        description: "Client wants a Cozy Pink Bedroom: Pink walls, Carpet floor & 4+ stars",
+        reward: 85,
+        check: (state, stars) =>
+          state.wallColor === "#f4cccc" &&
+          state.floor === "floor-carpet" &&
+          stars >= 4
+      },
+      {
+        id: "sunny_cafe_kitchen",
+        roomKey: "kitchen",
+        description: "Client wants a Sunny Café Kitchen: Yellow walls, Coffee (☕), Herb (🪴) & 3+ stars",
+        reward: 70,
+        check: (state, stars) =>
+          state.wallColor === "#fff2cc" &&
+          state.items.some((i) => i.emoji === "☕") &&
+          state.items.some((i) => i.emoji === "🪴") &&
+          stars >= 3
+      },
+      {
+        id: "spa_bathroom",
+        roomKey: "bathroom",
+        description: "Client wants a Blue Spa Bathroom: Blue walls, Tile floor, Tub (🛁) & 4+ stars",
+        reward: 85,
+        check: (state, stars) =>
+          state.wallColor === "#cfe2f3" &&
+          state.floor === "floor-tile" &&
+          state.items.some((i) => i.emoji === "🛁") &&
+          stars >= 4
+      },
+      {
+        id: "art_gallery_living",
+        roomKey: "living",
+        description: "Client wants a Gallery Lounge: Wood floor, at least 2 Art frames (🖼️) & 4+ stars",
+        reward: 80,
+        check: (state, stars) =>
+          state.floor === "floor-wood" &&
+          state.items.filter((i) => i.emoji === "🖼️").length >= 2 &&
+          stars >= 4
+      }
+    ];
+
+    let activeChallenge = null;
+    let completedChallengeIds = new Set();
+    let actionsUntilNextChallenge = 4;
+
+    let currentRoomKey = "living";
+    let currentRoomStars = 0;
+    let pendingClaimAmount = 0;
+    let selectedItem = null;
+    let topZ = 2;
+
+    // Free-Play Mode Toggle
+    freeplayToggleBtn.addEventListener("click", () => {
+      isFreePlay = !isFreePlay;
+      freeplayToggleBtn.classList.toggle("active", isFreePlay);
+      freeplayToggleBtn.textContent = isFreePlay ? "🎨 Free-Play: ON" : "🎨 Free-Play: OFF";
+
+      if (isFreePlay) {
+        challengeBanner.classList.remove("active");
+        hintText.textContent = "Free-Play Mode is active: all luxury items are unlocked and client challenges are paused.";
+      } else {
+        if (activeChallenge) challengeBanner.classList.add("active");
+        hintText.textContent = "Earn coins from star ratings & occasional client requests, or toggle Free-Play for unlimited sandbox decorating!";
+      }
+
+      updateCoinsDisplay();
+      renderToolbarButtons();
+      updateRating();
+    });
+
+    function calculateStars(items) {
+      const total = items.length;
+      const uniqueTypes = new Set(items.map((i) => i.emoji)).size;
+      const hasFloorItems = items.some((i) => i.top >= 220);
+      const hasWallItems = items.some((i) => i.top < 220);
+
+      if (total >= 6 && uniqueTypes >= 4 && hasFloorItems && hasWallItems) return 5;
+      if (total >= 4 && uniqueTypes >= 3 && hasFloorItems && hasWallItems) return 4;
+      if (total >= 3 && uniqueTypes >= 3) return 3;
+      if (total >= 3) return 2;
+      if (total >= 1) return 1;
+      return 0;
+    }
+
+    function registerPlayerAction() {
+      if (isFreePlay) return;
+      if (activeChallenge) {
+        evaluateActiveChallenge();
+        return;
+      }
+      actionsUntilNextChallenge--;
+      if (actionsUntilNextChallenge <= 0) {
+        triggerRandomChallenge();
+      }
+    }
+
+    function triggerRandomChallenge() {
+      if (isFreePlay) return;
+      const available = challengeTemplates.filter((c) => !completedChallengeIds.has(c.id));
+      const pool = available.length > 0 ? available : challengeTemplates;
+      if (available.length === 0) completedChallengeIds.clear();
+
+      activeChallenge = pool[Math.floor(Math.random() * pool.length)];
+      challengeDesc.textContent = activeChallenge.description;
+      completeChallengeBtn.textContent = `Claim +${activeChallenge.reward} 🪙`;
+      challengeBanner.classList.add("active");
+      evaluateActiveChallenge();
+    }
+
+    function evaluateActiveChallenge() {
+      if (!activeChallenge || isFreePlay) return;
+      const targetState = houseState[activeChallenge.roomKey];
+      const targetName = roomConfigs[activeChallenge.roomKey].name;
+      const targetStars = calculateStars(targetState.items);
+      const isMet = activeChallenge.check(targetState, targetStars);
+
+      if (isMet) {
+        completeChallengeBtn.disabled = false;
+        challengeStatus.textContent = `Ready! Requirements met in ${targetName}.`;
+      } else {
+        completeChallengeBtn.disabled = true;
+        challengeStatus.textContent =
+          currentRoomKey === activeChallenge.roomKey
+            ? `In progress (${targetStars}★ currently)...`
+            : `Switch to ${targetName} to work on this request.`;
+      }
+    }
+
+    function closeChallengeWithCooldown() {
+      activeChallenge = null;
+      challengeBanner.classList.remove("active");
+      actionsUntilNextChallenge = 6 + Math.floor(Math.random() * 5);
+    }
+
+    completeChallengeBtn.addEventListener("click", () => {
+      if (!activeChallenge || completeChallengeBtn.disabled) return;
+      coins += activeChallenge.reward;
+      completedChallengeIds.add(activeChallenge.id);
+      updateCoinsDisplay();
+      closeChallengeWithCooldown();
+    });
+
+    dismissChallengeBtn.addEventListener("click", () => {
+      closeChallengeWithCooldown();
+    });
+
+    function updateCoinsDisplay() {
+      coinCountEl.textContent = isFreePlay ? "∞" : String(coins);
+    }
+
+    function applyItemTransform(el) {
+      const angle = Number(el.dataset.angle) || 0;
+      const scale = Number(el.dataset.scale) || 1;
+      const flipX = Number(el.dataset.flipX) || 1;
+      el.style.transform = `scale(${flipX * scale}, ${scale}) rotate(${angle}deg)`;
+    }
+
+    function updateRating() {
+      const state = houseState[currentRoomKey];
+      const items = state.items;
+      const stars = calculateStars(items);
+      currentRoomStars = stars;
+
+      if (isFreePlay) {
+        starsDisplay.textContent = "🎨 Free-Play Sandbox";
+        ratingTip.textContent = `${items.length} item${items.length === 1 ? "" : "s"} placed`;
+        claimBtn.style.display = "none";
+        return;
+      }
+
+      let tip = "Place furniture to start decorating";
+      if (stars === 1) tip = "Add more furniture to fill the space";
+      if (stars === 2) tip = "Mix different decor items for variety";
+      if (stars === 3) tip = "Try decorating both the wall and floor";
+      if (stars === 4) tip = "Add 1–2 more unique accents for 5 stars!";
+      if (stars === 5) tip = "Dream room achieved!";
+
+      starsDisplay.textContent = `${"⭐".repeat(stars)}${"☆".repeat(5 - stars)} (${stars}/5)`;
+      ratingTip.textContent = tip;
+
+      let reward = 0;
+      for (let s = state.claimedStars + 1; s <= stars; s++) {
+        if (starRewards[s]) reward += starRewards[s];
+      }
+
+      pendingClaimAmount = reward;
+      if (reward > 0) {
+        claimBtn.style.display = "inline-block";
+        claimBtn.textContent = `Claim +${reward} 🪙`;
+      } else {
+        claimBtn.style.display = "none";
+      }
+
+      evaluateActiveChallenge();
+    }
+
+    claimBtn.addEventListener("click", () => {
+      if (pendingClaimAmount <= 0 || isFreePlay) return;
+      coins += pendingClaimAmount;
+      houseState[currentRoomKey].claimedStars = currentRoomStars;
+      pendingClaimAmount = 0;
+      updateCoinsDisplay();
+      updateRating();
+    });
+
+    function renderToolbarButtons() {
+      const config = roomConfigs[currentRoomKey];
+      furnitureButtons.innerHTML = "";
+
+      config.catalog.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => addNewItem(item.emoji));
+        furnitureButtons.appendChild(btn);
+      });
+
+      shopCatalog.forEach((item) => {
+        if (isFreePlay || unlockedShopItems.has(item.id)) {
+          const btn = document.createElement("button");
+          btn.className = "premium-item";
+          btn.textContent = `${item.emoji} ${item.label}`;
+          btn.addEventListener("click", () => addNewItem(item.emoji));
+          furnitureButtons.appendChild(btn);
+        }
+      });
+    }
+
+    function addNewItem(emoji) {
+      const el = createItemElement({
+        emoji,
+        left: 380,
+        top: 240,
+        angle: 0,
+        scale: 1,
+        flipX: 1
+      });
+      selectItem(el);
+      saveCurrentRoom();
+      registerPlayerAction();
+    }
+
+    function renderShop() {
+      shopGrid.innerHTML = "";
+      shopCatalog.forEach((item) => {
+        const isOwned = isFreePlay || unlockedShopItems.has(item.id);
+        const canAfford = coins >= item.cost;
+
+        const card = document.createElement("div");
+        card.className = "shop-item";
+
+        const iconEl = document.createElement("div");
+        iconEl.className = "icon";
+        iconEl.textContent = item.emoji;
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "name";
+        nameEl.textContent = item.label;
+
+        const actionBtn = document.createElement("button");
+        if (isOwned) {
+          actionBtn.className = "owned";
+          actionBtn.textContent = isFreePlay ? "Free-Play ✓" : "Unlocked ✓";
+        } else {
+          actionBtn.className = "buy";
+          actionBtn.textContent = `🪙 ${item.cost}`;
+          actionBtn.disabled = !canAfford;
+          actionBtn.addEventListener("click", () => {
+            if (coins < item.cost || unlockedShopItems.has(item.id)) return;
+            coins -= item.cost;
+            unlockedShopItems.add(item.id);
+            updateCoinsDisplay();
+            renderShop();
+            renderToolbarButtons();
+          });
+        }
+
+        card.appendChild(iconEl);
+        card.appendChild(nameEl);
+        card.appendChild(actionBtn);
+        shopGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("open-shop-btn").addEventListener("click", () => {
+      renderShop();
+      shopModal.classList.add("open");
+    });
+
+    document.getElementById("close-shop-btn").addEventListener("click", () => {
+      shopModal.classList.remove("open");
+    });
+
+    shopModal.addEventListener("click", (e) => {
+      if (e.target === shopModal) shopModal.classList.remove("open");
+    });
+
+    function selectItem(el) {
+      if (selectedItem) selectedItem.classList.remove("selected");
+      selectedItem = el;
+      if (selectedItem) {
+        selectedItem.classList.add("selected");
+        selectedItem.style.zIndex = ++topZ;
+      }
+    }
+
+    function saveCurrentRoom() {
+      if (!houseState[currentRoomKey]) return;
+      const items = Array.from(room.querySelectorAll(".item")).map((el) => ({
+        emoji: el.textContent,
+        left: parseFloat(el.style.left) || 0,
+        top: parseFloat(el.style.top) || 0,
+        angle: Number(el.dataset.angle) || 0,
+        scale: Number(el.dataset.scale) || 1,
+        flipX: Number(el.dataset.flipX) || 1
+      }));
+      houseState[currentRoomKey].items = items;
+      updateRating();
+    }
+
+    function renderTabs() {
+      roomTabs.innerHTML = "";
+      Object.entries(roomConfigs).forEach(([key, config]) => {
+        const tab = document.createElement("button");
+        tab.className = "tab" + (key === currentRoomKey ? " active" : "");
+        tab.textContent = config.name;
+
+        tab.addEventListener("click", () => {
+          if (key !== currentRoomKey) {
+            loadRoom(key);
+            registerPlayerAction();
+          }
+        });
+
+        if (config.custom) {
+          const closeBtn = document.createElement("span");
+          closeBtn.className = "close-tab";
+          closeBtn.textContent = "×";
+          closeBtn.title = "Delete room";
+          closeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            delete roomConfigs[key];
+            delete houseState[key];
+            if (currentRoomKey === key) {
+              currentRoomKey = "living";
+              loadRoom("living", false);
+            } else {
+              renderTabs();
+            }
+          });
+          tab.appendChild(closeBtn);
+        }
+
+        roomTabs.appendChild(tab);
+      });
+    }
+
+    function updateFloorButtons(activeFloor) {
+      document.querySelectorAll("#floor-selector button").forEach((btn) => {
+        btn.classList.toggle("active-choice", btn.dataset.floor === activeFloor);
+      });
+    }
+
+    function createItemElement({ emoji, left, top, angle = 0, scale = 1, flipX = 1 }) {
+      const el = document.createElement("div");
+      el.className = "item";
+      el.textContent = emoji;
+      el.dataset.angle = String(angle);
+      el.dataset.scale = String(scale);
+      el.dataset.flipX = String(flipX);
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+      applyItemTransform(el);
+
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        selectItem(el);
+        el.setPointerCapture(e.pointerId);
+
+        const roomRect = room.getBoundingClientRect();
+        const startX = e.clientX - roomRect.left - el.offsetLeft;
+        const startY = e.clientY - roomRect.top - el.offsetTop;
+
+        function onMove(moveEvent) {
+          const x = moveEvent.clientX - roomRect.left - startX;
+          const y = moveEvent.clientY - roomRect.top - startY;
+          const maxX = room.clientWidth - el.offsetWidth;
+          const maxY = room.clientHeight - el.offsetHeight;
+          el.style.left = `${Math.max(0, Math.min(x, maxX))}px`;
+          el.style.top = `${Math.max(0, Math.min(y, maxY))}px`;
+        }
+
+        function onUp() {
+          el.releasePointerCapture(e.pointerId);
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          saveCurrentRoom();
+        }
+
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+      });
+
+      room.appendChild(el);
+      return el;
+    }
+
+    function loadRoom(roomKey, shouldSavePrevious = true) {
+      if (shouldSavePrevious) saveCurrentRoom();
+      currentRoomKey = roomKey;
+      selectItem(null);
+
+      const config = roomConfigs[roomKey];
+      const state = houseState[roomKey];
+
+      roomLabel.textContent = config.name;
+      room.style.backgroundColor = state.wallColor;
+      floor.className = state.floor;
+      updateFloorButtons(state.floor);
+
+      renderToolbarButtons();
+
+      room.querySelectorAll(".item").forEach((el) => el.remove());
+      state.items.forEach((itemData) => createItemElement(itemData));
+
+      renderTabs();
+      updateRating();
+    }
+
+    // Custom room creation
+    const newRoomForm = document.getElementById("new-room-form");
+    const newRoomInput = document.getElementById("new-room-input");
+
+    document.getElementById("toggle-new-room").addEventListener("click", () => {
+      newRoomForm.classList.toggle("open");
+      if (newRoomForm.classList.contains("open")) newRoomInput.focus();
+    });
+
+    document.getElementById("cancel-new-room").addEventListener("click", () => {
+      newRoomForm.classList.remove("open");
+      newRoomInput.value = "";
+    });
+
+    newRoomForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = newRoomInput.value.trim();
+      if (!name) return;
+
+      const key = "custom_" + Date.now();
+      roomConfigs[key] = {
+        name,
+        custom: true,
+        catalog: customCatalog
+      };
+      houseState[key] = {
+        wallColor: "#f5efe6",
+        floor: "floor-wood",
+        claimedStars: 0,
+        items: []
+      };
+
+      newRoomInput.value = "";
+      newRoomForm.classList.remove("open");
+      loadRoom(key);
+    });
+
+    // Wall color swatches
+    document.querySelectorAll("#wall-colors .swatch").forEach((swatch) => {
+      swatch.addEventListener("click", () => {
+        const color = swatch.dataset.color;
+        room.style.backgroundColor = color;
+        houseState[currentRoomKey].wallColor = color;
+        evaluateActiveChallenge();
+        registerPlayerAction();
+      });
+    });
+
+    // Flooring selector
+    document.querySelectorAll("#floor-selector button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedFloor = btn.dataset.floor;
+        floor.className = selectedFloor;
+        houseState[currentRoomKey].floor = selectedFloor;
+        updateFloorButtons(selectedFloor);
+        evaluateActiveChallenge();
+        registerPlayerAction();
+      });
+    });
+
+    // Item scaling, flipping, rotating & deletion
+    document.getElementById("shrink-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const current = Number(selectedItem.dataset.scale) || 1;
+      const nextScale = Math.max(0.6, Math.round((current - 0.2) * 10) / 10);
+      selectedItem.dataset.scale = String(nextScale);
+      applyItemTransform(selectedItem);
+      saveCurrentRoom();
+    });
+
+    document.getElementById("grow-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const current = Number(selectedItem.dataset.scale) || 1;
+      const nextScale = Math.min(2.2, Math.round((current + 0.2) * 10) / 10);
+      selectedItem.dataset.scale = String(nextScale);
+      applyItemTransform(selectedItem);
+      saveCurrentRoom();
+    });
+
+    document.getElementById("flip-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const currentFlip = Number(selectedItem.dataset.flipX) || 1;
+      selectedItem.dataset.flipX = String(currentFlip * -1);
+      applyItemTransform(selectedItem);
+      saveCurrentRoom();
+    });
+
+    document.getElementById("rotate-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const nextAngle = (Number(selectedItem.dataset.angle) + 15) % 360;
+      selectedItem.dataset.angle = String(nextAngle);
+      applyItemTransform(selectedItem);
+      saveCurrentRoom();
+    });
+
+    document.getElementById("delete-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      selectedItem.remove();
+      selectedItem = null;
+      saveCurrentRoom();
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      room.querySelectorAll(".item").forEach((item) => item.remove());
+      selectedItem = null;
+      saveCurrentRoom();
+    });
+
+    room.addEventListener("pointerdown", () => selectItem(null));
+
+    // Initial load
+    updateCoinsDisplay();
+    loadRoom("living", false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Island Maker: Complete Edition</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #082f49; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 14px; gap: 10px; }
+    header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.85); padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); }
+    .stat { font-weight: 700; font-size: 0.94rem; }
+    .main-area { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: flex-start; }
+    canvas { background: #0284c7; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); cursor: pointer; }
+    .side-panel { width: 335px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; }
+    .panel-section h3 { margin: 0 0 6px 0; font-size: 0.95rem; color: #38bdf8; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px; }
+    .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 1000px; }
+    button { background: #1e293b; color: #f8fafc; border: 2px solid transparent; border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    button:hover { transform: translateY(-1px); }
+    button.active { border-color: #38bdf8; background: #0f172a; }
+    button.action-btn { background: #0f766e; }
+    button.danger { background: #7f1d1d; }
+    button.heal-btn { background: #15803d; }
+    button.hurt-btn { background: #991b1b; }
+    select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 4px 6px; font-size: 0.8rem; margin-top: 4px; width: 100%; }
+    .card { background: rgba(30, 41, 59, 0.85); padding: 8px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 6px; }
+    .heart-bar { height: 6px; background: #334155; border-radius: 4px; overflow: hidden; margin: 5px 0; }
+    .heart-fill { height: 100%; background: #f43f5e; transition: width 0.2s; }
+    .log { font-size: 0.78rem; color: #cbd5e1; line-height: 1.35; }
+    .badge { display: inline-block; background: #0284c7; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 4px; }
+    .badge.injured { background: #dc2626; }
+    .btn-row { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="stat">🪙 Coins: <span id="coins">220</span></div>
+    <div class="stat">📈 Passive: +<span id="income">0</span> / 3s</div>
+    <div class="stat">🕒 Time: <span id="clock">08:00 AM (☀️ Day)</span></div>
+    <div class="stat">🌦️ Weather: <span id="weather">☀️ Sunny</span></div>
+    <div class="stat">👥 Pop: <span id="pop">0</span> | ⛵ Boats: <span id="boats">0</span> | 🐟 Fish: <span id="fishCaught">0</span></div>
+  </header>
+
+  <div class="toolbar" id="toolbar"></div>
+
+  <div class="actions">
+    <button class="action-btn" id="btnAudio">🔇 Enable Audio</button>
+    <button class="action-btn" id="btnGen">🏝️ Generate New Island</button>
+    <button class="action-btn" id="btnTime">⏩ Advance Time (+4h)</button>
+    <button class="action-btn" id="btnWeather">🌦️ Cycle Weather</button>
+    <button class="action-btn" id="btnSave">💾 Save</button>
+    <button class="action-btn" id="btnLoad">📂 Load</button>
+    <button class="danger" id="btnReset">🔄 Reset</button>
+  </div>
+
+  <div class="main-area">
+    <canvas id="game" width="640" height="480"></canvas>
+    <div class="side-panel">
+      <div class="panel-section">
+        <h3>🏥 Island Hospital & Medical</h3>
+        <div id="hospitalPanel">Build a Hospital ($110) to treat injured villagers!</div>
+      </div>
+      <div class="panel-section">
+        <h3>🏪 Villager Shops & Foot Traffic</h3>
+        <div id="villagerShopsList">Place a Bakery, Bait Shop, or Cafe on land!</div>
+      </div>
+      <div class="panel-section">
+        <h3>🛒 Island Upgrades</h3>
+        <div id="shopList"></div>
+      </div>
+      <div class="panel-section">
+        <h3>❤️ Villagers & Relationships</h3>
+        <div id="villagerList">Build a Hut to attract villagers!</div>
+      </div>
+      <div class="panel-section">
+        <h3>📜 Island Log</h3>
+        <div class="log" id="eventLog">Click fish shadows in the water to catch fish!</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

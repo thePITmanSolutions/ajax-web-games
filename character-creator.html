@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character & Companion Creator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #11141c;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .studio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      background: #1c212e;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 920px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas#preview {
+      border-radius: 12px;
+      border: 2px solid #353e54;
+      background: #262d3d;
+    }
+    .mode-switch {
+      display: flex;
+      width: 100%;
+      background: #121620;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #384259;
+      gap: 4px;
+    }
+    .mode-btn {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      background: transparent;
+      color: #94a3b8;
+    }
+    .mode-btn.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+    .controls {
+      flex: 1;
+      min-width: 280px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .row.full {
+      grid-column: 1 / -1;
+    }
+    .hidden {
+      display: none !important;
+    }
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    select, input[type="color"], input[type="text"], input[type="search"] {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #384259;
+      background: #121620;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    input[type="color"] {
+      height: 36px;
+      padding: 2px;
+      width: 100%;
+      cursor: pointer;
+    }
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    button {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.98); }
+    .btn-random { background: #6366f1; color: #fff; }
+    .btn-gallery { background: #10b981; color: #fff; }
+    .btn-trash { background: #ef4444; color: #fff; }
+
+    /* Art Gallery Section */
+    .gallery-section {
+      max-width: 920px;
+      width: 100%;
+      background: #1c212e;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .gallery-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .gallery-toolbar input[type="search"] {
+      min-width: 210px;
+    }
+    .btn-clear-filters {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .filter-pill {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #121620;
+      color: #cbd5e1;
+      border: 1px solid #384259;
+    }
+    .filter-pill.active {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #60a5fa;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+    .art-card {
+      background: #131722;
+      border: 2px solid #2e364a;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .art-card img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #353e54;
+    }
+    .art-card .card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .card-tag {
+      font-size: 0.7rem;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .card-tag:hover {
+      background: #334155;
+    }
+    .card-btns {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      margin-top: auto;
+    }
+    .card-btns button {
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+    .btn-load { background: #3b82f6; color: #fff; }
+    .btn-del { background: #374151; color: #fca5a5; }
+    .empty-msg {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="studio">
+    <div class="stage">
+      <div class="mode-switch">
+        <button id="modeCharBtn" class="mode-btn active" type="button">Character</button>
+        <button id="modeCompBtn" class="mode-btn" type="button">Companion</button>
+      </div>
+      <canvas id="preview" width="280" height="340"></canvas>
+    </div>
+
+    <div class="controls">
+      <!-- Shared Controls -->
+      <div class="row">
+        <label for="entryName" id="nameLabel">Character Name</label>
+        <input id="entryName" type="text" value="Alex" maxlength="18" />
+      </div>
+
+      <div class="row">
+        <label for="entryTags">Tags (comma-separated)</label>
+        <input id="entryTags" type="text" placeholder="fantasy, hero, cozy" maxlength="60" />
+      </div>
+
+      <div class="row">
+        <label for="bgTheme">Backdrop</label>
+        <select id="bgTheme">
+          <option value="slate" selected>Studio Slate</option>
+          <option value="sunset">Sunset Glow</option>
+          <option value="forest">Mint Meadow</option>
+          <option value="royal">Royal Velvet</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="eyes">Eyes</label>
+        <select id="eyes">
+          <option value="round" selected>Classic Round</option>
+          <option value="happy">Happy Arcs</option>
+          <option value="wink">Wink</option>
+          <option value="determined">Determined</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="mouth">Expression</label>
+        <select id="mouth">
+          <option value="smile" selected>Smile</option>
+          <option value="grin">Big Grin</option>
+          <option value="surprised">Surprised</option>
+          <option value="smirk">Smirk</option>
+        </select>
+      </div>
+
+      <!-- Character-Only Controls -->
+      <div class="row char-only">
+        <label for="skinColor">Skin Tone</label>
+        <input id="skinColor" type="color" value="#f1c27d" />
+      </div>
+
+      <div class="row char-only">
+        <label for="hairStyle">Hair Style</label>
+        <select id="hairStyle">
+          <option value="none">Bald / None</option>
+          <option value="short" selected>Short Crop</option>
+          <option value="spiky">Spiky</option>
+          <option value="bob">Bob Cut</option>
+          <option value="curly">Curly Afro</option>
+          <option value="ponytail">High Ponytail</option>
+        </select>
+      </div>
+
+      <div class="row char-only">
+        <label for="hairColor">Hair Color</label>
+        <input id="hairColor" type="color" value="#3b2314" />
+      </div>
+
+      <div class="row char-only">
+        <label for="headwear">Headwear</label>
+        <select id="headwear">
+          <option value="none" selected>None</option>
+          <option value="cap">Baseball Cap</option>
+          <option value="beanie">Cozy Beanie</option>
+          <option value="crown">Gold Crown</option>
+          <option value="wizard">Wizard Hat</option>
+          <option value="headphones">Headphones</option>
+        </select>
+      </div>
+
+      <div class="row char-only">
+        <label for="headwearColor">Headwear Color</label>
+        <input id="headwearColor" type="color" value="#2563eb" />
+      </div>
+
+      <div class="row char-only">
+        <label for="outfitStyle">Outfit</label>
+        <select id="outfitStyle">
+          <option value="tshirt" selected>T-Shirt</option>
+          <option value="hoodie">Hoodie</option>
+          <option value="armor">Knight Armor</option>
+          <option value="suit">Formal Suit</option>
+          <option value="overalls">Overalls</option>
+        </select>
+      </div>
+
+      <div class="row char-only">
+        <label for="outfitColor">Outfit Color</label>
+        <input id="outfitColor" type="color" value="#ef4444" />
+      </div>
+
+      <div class="row full char-only">
+        <label for="accessory">Face Accessory</label>
+        <select id="accessory">
+          <option value="none" selected>None</option>
+          <option value="glasses">Square Glasses</option>
+          <option value="sunglasses">Cool Shades</option>
+          <option value="eyepatch">Pirate Eyepatch</option>
+          <option value="blush">Rosy Cheeks</option>
+        </select>
+      </div>
+
+      <!-- Companion-Only Controls -->
+      <div class="row comp-only hidden">
+        <label for="species">Creature Species</label>
+        <select id="species">
+          <option value="dog" selected>Dog</option>
+          <option value="cat">Cat</option>
+          <option value="wolf">Wolf Pup</option>
+          <option value="dragon">Mini Dragon</option>
+          <option value="slime">Slime Blob</option>
+          <option value="owl">Pocket Owl</option>
+        </select>
+      </div>
+
+      <div class="row comp-only hidden">
+        <label for="furColor">Fur / Body Color</label>
+        <input id="furColor" type="color" value="#c68642" />
+      </div>
+
+      <div class="row comp-only hidden">
+        <label for="accentColor">Belly / Ear Accent</label>
+        <input id="accentColor" type="color" value="#fef3c7" />
+      </div>
+
+      <div class="row comp-only hidden">
+        <label for="compGear">Companion Gear</label>
+        <select id="compGear">
+          <option value="none">None</option>
+          <option value="collar" selected>Collar</option>
+          <option value="bandana">Hero Bandana</option>
+          <option value="crown">Gold Crown</option>
+          <option value="wizard">Wizard Hat</option>
+        </select>
+      </div>
+
+      <div class="row full comp-only hidden">
+        <label for="gearColor">Gear Color</label>
+        <input id="gearColor" type="color" value="#ef4444" />
+      </div>
+
+      <div class="actions">
+        <button id="randomBtn" class="btn-random" type="button">Randomize</button>
+        <button id="addGalleryBtn" class="btn-gallery" type="button">Put in Art Gallery</button>
+        <button id="trashBtn" class="btn-trash" type="button">Throw Away</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-section">
+    <div class="gallery-header">
+      <h2>Art Gallery (<span id="galleryCount">0</span>)</h2>
+      <div class="gallery-toolbar">
+        <input id="gallerySearch" type="search" placeholder="Search name or tag..." />
+        <button id="clearFiltersBtn" class="btn-clear-filters" type="button">Clear Filters</button>
+      </div>
+    </div>
+    <div id="tagBar" class="tag-bar"></div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("preview");
+    const ctx = canvas.getContext("2d");
+
+    const defaultCharacterState = {
+      kind: "character",
+      name: "Alex",
+      tags: "",
+      bgTheme: "slate",
+      eyes: "round",
+      mouth: "smile",
+      skinColor: "#f1c27d",
+      hairStyle: "short",
+      hairColor: "#3b2314",
+      headwear: "none",
+      headwearColor: "#2563eb",
+      outfitStyle: "tshirt",
+      outfitColor: "#ef4444",
+      accessory: "none"
+    };
+
+    const defaultCompanionState = {
+      kind: "companion",
+      name: "Buddy",
+      tags: "",
+      bgTheme: "forest",
+      eyes: "round",
+      mouth: "smile",
+      species: "dog",
+      furColor: "#c68642",
+      accentColor: "#fef3c7",
+      compGear: "collar",
+      gearColor: "#ef4444"
+    };
+
+    const state = { ...defaultCharacterState };
+
+    const inputs = {
+      name: document.getElementById("entryName"),
+      tags: document.getElementById("entryTags"),
+      bgTheme: document.getElementById("bgTheme"),
+      eyes: document.getElementById("eyes"),
+      mouth: document.getElementById("mouth"),
+      skinColor: document.getElementById("skinColor"),
+      hairStyle: document.getElementById("hairStyle"),
+      hairColor: document.getElementById("hairColor"),
+      headwear: document.getElementById("headwear"),
+      headwearColor: document.getElementById("headwearColor"),
+      outfitStyle: document.getElementById("outfitStyle"),
+      outfitColor: document.getElementById("outfitColor"),
+      accessory: document.getElementById("accessory"),
+      species: document.getElementById("species"),
+      furColor: document.getElementById("furColor"),
+      accentColor: document.getElementById("accentColor"),
+      compGear: document.getElementById("compGear"),
+      gearColor: document.getElementById("gearColor")
+    };
+
+    const modeCharBtn = document.getElementById("modeCharBtn");
+    const modeCompBtn = document.getElementById("modeCompBtn");
+    const nameLabel = document.getElementById("nameLabel");
+
+    function updateModeUI() {
+      const isComp = state.kind === "companion";
+      modeCharBtn.classList.toggle("active", !isComp);
+      modeCompBtn.classList.toggle("active", isComp);
+      nameLabel.textContent = isComp ? "Companion Name" : "Character Name";
+
+      document.querySelectorAll(".char-only").forEach((el) => {
+        el.classList.toggle("hidden", isComp);
+      });
+      document.querySelectorAll(".comp-only").forEach((el) => {
+        el.classList.toggle("hidden", !isComp);
+      });
+    }
+
+    function syncInputs() {
+      updateModeUI();
+      Object.entries(inputs).forEach(([key, el]) => {
+        if (state[key] !== undefined) {
+          el.value = state[key];
+        }
+      });
+    }
+
+    function switchMode(newKind) {
+      if (state.kind === newKind) return;
+      const defaults = newKind === "companion" ? defaultCompanionState : defaultCharacterState;
+      Object.keys(state).forEach((k) => delete state[k]);
+      Object.assign(state, defaults);
+      syncInputs();
+      updatePreview();
+    }
+
+    modeCharBtn.addEventListener("click", () => switchMode("character"));
+    modeCompBtn.addEventListener("click", () => switchMode("companion"));
+
+    function parseTags(tagString) {
+      return [...new Set(
+        (tagString || "")
+          .split(",")
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean)
+      )];
+    }
+
+    function buildItemTags(item) {
+      if (Array.isArray(item.tags)) return item.tags;
+      const d = item.data;
+      const custom = parseTags(d.tags);
+      const isComp = d.kind === "companion";
+      const auto = [isComp ? "companion" : "character", d.bgTheme];
+
+      if (isComp) {
+        if (d.species) auto.push(d.species);
+        if (d.compGear && d.compGear !== "none") auto.push(d.compGear);
+      } else {
+        if (d.outfitStyle) auto.push(d.outfitStyle);
+        if (d.headwear && d.headwear !== "none") auto.push(d.headwear);
+      }
+
+      return [...new Set([...custom, ...auto.map((t) => t.toLowerCase())])];
+    }
+
+    function drawBackdrop(targetCtx, w, h, theme) {
+      const grad = targetCtx.createLinearGradient(0, 0, 0, h);
+      if (theme === "sunset") {
+        grad.addColorStop(0, "#f97316");
+        grad.addColorStop(1, "#7c2d12");
+      } else if (theme === "forest") {
+        grad.addColorStop(0, "#10b981");
+        grad.addColorStop(1, "#064e3b");
+      } else if (theme === "royal") {
+        grad.addColorStop(0, "#8b5cf6");
+        grad.addColorStop(1, "#3b0764");
+      } else {
+        grad.addColorStop(0, "#334155");
+        grad.addColorStop(1, "#1e293b");
+      }
+      targetCtx.fillStyle = grad;
+      targetCtx.fillRect(0, 0, w, h);
+    }
+
+    function drawEyesAndMouth(targetCtx, cx, eyeY, mouthY, eyes, mouth, scale = 1) {
+      targetCtx.fillStyle = "#111827";
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      const eyeOffset = 17 * scale;
+
+      if (eyes === "round") {
+        targetCtx.beginPath();
+        targetCtx.arc(cx - eyeOffset, eyeY, 5 * scale, 0, Math.PI * 2);
+        targetCtx.arc(cx + eyeOffset, eyeY, 5 * scale, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (eyes === "happy") {
+        targetCtx.beginPath();
+        targetCtx.arc(cx - eyeOffset, eyeY + 2, 7 * scale, Math.PI, 0);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(cx + eyeOffset, eyeY + 2, 7 * scale, Math.PI, 0);
+        targetCtx.stroke();
+      } else if (eyes === "wink") {
+        targetCtx.beginPath();
+        targetCtx.arc(cx - eyeOffset, eyeY, 5 * scale, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx + eyeOffset - 7 * scale, eyeY);
+        targetCtx.lineTo(cx + eyeOffset + 7 * scale, eyeY);
+        targetCtx.stroke();
+      } else if (eyes === "determined") {
+        targetCtx.beginPath();
+        targetCtx.arc(cx - eyeOffset, eyeY, 5 * scale, 0, Math.PI * 2);
+        targetCtx.arc(cx + eyeOffset, eyeY, 5 * scale, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - eyeOffset - 9 * scale, eyeY - 10 * scale);
+        targetCtx.lineTo(cx - eyeOffset + 8 * scale, eyeY - 5 * scale);
+        targetCtx.moveTo(cx + eyeOffset + 9 * scale, eyeY - 10 * scale);
+        targetCtx.lineTo(cx + eyeOffset - 8 * scale, eyeY - 5 * scale);
+        targetCtx.stroke();
+      }
+
+      if (mouth === "smile") {
+        targetCtx.beginPath();
+        targetCtx.arc(cx, mouthY, 12 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+        targetCtx.stroke();
+      } else if (mouth === "grin") {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, mouthY, 13 * scale, 0, Math.PI);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (mouth === "surprised") {
+        targetCtx.fillStyle = "#7f1d1d";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, mouthY + 6 * scale, 7 * scale, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (mouth === "smirk") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - 10 * scale, mouthY + 6 * scale);
+        targetCtx.quadraticCurveTo(cx + 2 * scale, mouthY + 10 * scale, cx + 12 * scale, mouthY);
+        targetCtx.stroke();
+      }
+    }
+
+    function renderCharacter(targetCtx, charState, w = 280, h = 340) {
+      targetCtx.clearRect(0, 0, w, h);
+      drawBackdrop(targetCtx, w, h, charState.bgTheme);
+
+      // Back Hair
+      targetCtx.fillStyle = charState.hairColor;
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      if (charState.hairStyle === "ponytail") {
+        targetCtx.beginPath();
+        targetCtx.ellipse(185, 88, 22, 36, 0.4, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (charState.hairStyle === "curly") {
+        const puffs = [[96,95],[104,70],[126,58],[154,58],[176,70],[184,95]];
+        puffs.forEach(([px, py]) => {
+          targetCtx.beginPath();
+          targetCtx.arc(px, py, 22, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+        });
+      }
+
+      // Neck & Body
+      targetCtx.fillStyle = charState.skinColor;
+      targetCtx.fillRect(126, 152, 28, 30);
+
+      // Outfit
+      targetCtx.fillStyle = charState.outfitColor;
+      targetCtx.beginPath();
+      targetCtx.roundRect(85, 178, 110, 115, 22);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      if (charState.outfitStyle === "hoodie") {
+        targetCtx.strokeStyle = "#111827";
+        targetCtx.beginPath();
+        targetCtx.moveTo(128, 185);
+        targetCtx.lineTo(128, 235);
+        targetCtx.moveTo(152, 185);
+        targetCtx.lineTo(152, 235);
+        targetCtx.stroke();
+      } else if (charState.outfitStyle === "armor") {
+        targetCtx.fillStyle = "#94a3b8";
+        targetCtx.fillRect(102, 192, 76, 80);
+        targetCtx.strokeRect(102, 192, 76, 80);
+      } else if (charState.outfitStyle === "suit") {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.moveTo(122, 178);
+        targetCtx.lineTo(140, 235);
+        targetCtx.lineTo(158, 178);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.fillStyle = "#dc2626";
+        targetCtx.fillRect(137, 184, 6, 42);
+      } else if (charState.outfitStyle === "overalls") {
+        targetCtx.fillStyle = "#1d4ed8";
+        targetCtx.fillRect(104, 208, 72, 85);
+        targetCtx.fillRect(108, 178, 12, 32);
+        targetCtx.fillRect(160, 178, 12, 32);
+      }
+
+      // Head
+      targetCtx.fillStyle = charState.skinColor;
+      targetCtx.beginPath();
+      targetCtx.arc(140, 112, 46, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      drawEyesAndMouth(targetCtx, 140, 110, 126, charState.eyes, charState.mouth, 1);
+
+      // Face Accessory
+      if (charState.accessory === "glasses") {
+        targetCtx.strokeStyle = "#f8fafc";
+        targetCtx.lineWidth = 3;
+        targetCtx.strokeRect(106, 100, 28, 20);
+        targetCtx.strokeRect(146, 100, 28, 20);
+        targetCtx.beginPath();
+        targetCtx.moveTo(134, 110);
+        targetCtx.lineTo(146, 110);
+        targetCtx.stroke();
+      } else if (charState.accessory === "sunglasses") {
+        targetCtx.fillStyle = "#090d16";
+        targetCtx.fillRect(105, 100, 30, 20);
+        targetCtx.fillRect(145, 100, 30, 20);
+        targetCtx.strokeStyle = "#090d16";
+        targetCtx.beginPath();
+        targetCtx.moveTo(135, 108);
+        targetCtx.lineTo(145, 108);
+        targetCtx.stroke();
+      } else if (charState.accessory === "eyepatch") {
+        targetCtx.fillStyle = "#111827";
+        targetCtx.beginPath();
+        targetCtx.arc(157, 110, 11, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.moveTo(100, 92);
+        targetCtx.lineTo(180, 120);
+        targetCtx.stroke();
+      } else if (charState.accessory === "blush") {
+        targetCtx.fillStyle = "rgba(244, 63, 94, 0.45)";
+        targetCtx.beginPath();
+        targetCtx.ellipse(112, 122, 9, 5, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(168, 122, 9, 5, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Front Hair
+      const fullHat = ["beanie", "wizard"].includes(charState.headwear);
+      targetCtx.fillStyle = charState.hairColor;
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      if (!fullHat) {
+        if (charState.hairStyle === "short" || charState.hairStyle === "ponytail") {
+          targetCtx.beginPath();
+          targetCtx.arc(140, 102, 47, Math.PI, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+        } else if (charState.hairStyle === "bob") {
+          targetCtx.beginPath();
+          targetCtx.arc(140, 104, 49, Math.PI * 0.85, Math.PI * 2.15);
+          targetCtx.fill();
+          targetCtx.stroke();
+        } else if (charState.hairStyle === "spiky") {
+          targetCtx.beginPath();
+          targetCtx.moveTo(94, 96);
+          targetCtx.lineTo(106, 52);
+          targetCtx.lineTo(124, 72);
+          targetCtx.lineTo(140, 42);
+          targetCtx.lineTo(156, 72);
+          targetCtx.lineTo(174, 52);
+          targetCtx.lineTo(186, 96);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+      }
+
+      // Headwear
+      targetCtx.fillStyle = charState.headwearColor;
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      if (charState.headwear === "cap") {
+        targetCtx.beginPath();
+        targetCtx.arc(140, 86, 45, Math.PI, 0);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.fillRect(118, 80, 74, 10);
+        targetCtx.strokeRect(118, 80, 74, 10);
+      } else if (charState.headwear === "beanie") {
+        targetCtx.beginPath();
+        targetCtx.arc(140, 88, 48, Math.PI, 0);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.fillRect(90, 76, 100, 16);
+        targetCtx.strokeRect(90, 76, 100, 16);
+        targetCtx.beginPath();
+        targetCtx.arc(140, 34, 12, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (charState.headwear === "crown") {
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.moveTo(102, 74);
+        targetCtx.lineTo(102, 42);
+        targetCtx.lineTo(121, 60);
+        targetCtx.lineTo(140, 36);
+        targetCtx.lineTo(159, 60);
+        targetCtx.lineTo(178, 42);
+        targetCtx.lineTo(178, 74);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (charState.headwear === "wizard") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(80, 84);
+        targetCtx.lineTo(200, 84);
+        targetCtx.lineTo(140, 14);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (charState.headwear === "headphones") {
+        targetCtx.strokeStyle = charState.headwearColor;
+        targetCtx.lineWidth = 8;
+        targetCtx.beginPath();
+        targetCtx.arc(140, 104, 52, Math.PI, 0);
+        targetCtx.stroke();
+        targetCtx.fillStyle = charState.headwearColor;
+        targetCtx.strokeStyle = "#111827";
+        targetCtx.lineWidth = 3;
+        targetCtx.fillRect(82, 94, 14, 34);
+        targetCtx.strokeRect(82, 94, 14, 34);
+        targetCtx.fillRect(184, 94, 14, 34);
+        targetCtx.strokeRect(184, 94, 14, 34);
+      }
+
+      // Nameplate
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.font = "bold 16px system-ui, sans-serif";
+      targetCtx.textAlign = "center";
+      targetCtx.fillText(charState.name || "Unnamed", 140, 322);
+    }
+
+    function renderCompanion(targetCtx, compState, w = 280, h = 340) {
+      targetCtx.clearRect(0, 0, w, h);
+      drawBackdrop(targetCtx, w, h, compState.bgTheme);
+
+      const cx = 140;
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      if (compState.species === "dog") {
+        // Wagging Tail
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(190, 224, 22, 10, -0.65, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Body
+        targetCtx.beginPath();
+        targetCtx.roundRect(100, 192, 80, 78, 28);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Belly Patch
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(140, 232, 22, 26, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Paws
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.roundRect(108, 256, 22, 16, 8);
+        targetCtx.roundRect(150, 256, 22, 16, 8);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Head
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 150, 47, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Floppy Dog Ears
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(91, 152, 14, 30, 0.22, 0, Math.PI * 2);
+        targetCtx.ellipse(189, 152, 14, 30, -0.22, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Snout & Nose
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, 166, 21, 15, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = "#111827";
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, 158, 7, 5, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (compState.species === "cat") {
+        // Curled Tail
+        targetCtx.lineWidth = 7;
+        targetCtx.strokeStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.arc(188, 234, 24, Math.PI * 1.2, Math.PI * 0.45);
+        targetCtx.stroke();
+        targetCtx.lineWidth = 3;
+        targetCtx.strokeStyle = "#111827";
+
+        // Body
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.roundRect(102, 194, 76, 76, 28);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Ears
+        targetCtx.beginPath();
+        targetCtx.moveTo(98, 134);
+        targetCtx.lineTo(102, 86);
+        targetCtx.lineTo(128, 118);
+        targetCtx.moveTo(182, 134);
+        targetCtx.lineTo(178, 86);
+        targetCtx.lineTo(152, 118);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Inner Ears
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(105, 128);
+        targetCtx.lineTo(107, 98);
+        targetCtx.lineTo(122, 118);
+        targetCtx.moveTo(175, 128);
+        targetCtx.lineTo(173, 98);
+        targetCtx.lineTo(158, 118);
+        targetCtx.fill();
+
+        // Head
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 152, 46, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Nose
+        targetCtx.fillStyle = "#f472b6";
+        targetCtx.beginPath();
+        targetCtx.moveTo(135, 157);
+        targetCtx.lineTo(145, 157);
+        targetCtx.lineTo(140, 163);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Whiskers
+        targetCtx.beginPath();
+        targetCtx.moveTo(82, 154);
+        targetCtx.lineTo(108, 157);
+        targetCtx.moveTo(82, 166);
+        targetCtx.lineTo(108, 165);
+        targetCtx.moveTo(198, 154);
+        targetCtx.lineTo(172, 157);
+        targetCtx.moveTo(198, 166);
+        targetCtx.lineTo(172, 165);
+        targetCtx.stroke();
+      } else if (compState.species === "wolf") {
+        // Fluffy Tail
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(84, 232, 26, 13, -0.5, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Body
+        targetCtx.beginPath();
+        targetCtx.roundRect(98, 192, 84, 78, 28);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Belly patch
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(140, 232, 22, 26, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Ears
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(98, 132);
+        targetCtx.lineTo(106, 84);
+        targetCtx.lineTo(128, 118);
+        targetCtx.moveTo(182, 132);
+        targetCtx.lineTo(174, 84);
+        targetCtx.lineTo(152, 118);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Head
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 152, 48, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Snout
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, 166, 20, 14, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = "#111827";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 159, 5, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (compState.species === "dragon") {
+        // Wings
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(108, 200);
+        targetCtx.lineTo(58, 165);
+        targetCtx.lineTo(74, 210);
+        targetCtx.lineTo(98, 232);
+        targetCtx.moveTo(172, 200);
+        targetCtx.lineTo(222, 165);
+        targetCtx.lineTo(206, 210);
+        targetCtx.lineTo(182, 232);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Body
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.roundRect(100, 192, 80, 78, 28);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Horns
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.beginPath();
+        targetCtx.moveTo(112, 118);
+        targetCtx.lineTo(100, 82);
+        targetCtx.lineTo(126, 110);
+        targetCtx.moveTo(168, 118);
+        targetCtx.lineTo(180, 82);
+        targetCtx.lineTo(154, 110);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Head
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 150, 46, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (compState.species === "slime") {
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(74, 266);
+        targetCtx.quadraticCurveTo(74, 144, cx, 144);
+        targetCtx.quadraticCurveTo(206, 144, 206, 266);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Gloss highlight
+        targetCtx.fillStyle = "rgba(255,255,255,0.35)";
+        targetCtx.beginPath();
+        targetCtx.ellipse(112, 182, 12, 7, -0.5, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (compState.species === "owl") {
+        // Wings
+        targetCtx.fillStyle = compState.furColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(90, 205, 16, 36, 0.25, 0, Math.PI * 2);
+        targetCtx.ellipse(190, 205, 16, 36, -0.25, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Body
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, 198, 52, 68, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Belly Patch
+        targetCtx.fillStyle = compState.accentColor;
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, 214, 34, 42, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Beak
+        targetCtx.fillStyle = "#f59e0b";
+        targetCtx.beginPath();
+        targetCtx.moveTo(132, 162);
+        targetCtx.lineTo(148, 162);
+        targetCtx.lineTo(cx, 174);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      // Eyes & Mouth
+      const isSlime = compState.species === "slime";
+      const eyeY = isSlime ? 206 : 146;
+      const mouthY = isSlime ? 226 : 168;
+      drawEyesAndMouth(targetCtx, cx, eyeY, mouthY, compState.eyes, compState.mouth, 0.95);
+
+      // Companion Gear
+      targetCtx.fillStyle = compState.gearColor;
+      targetCtx.strokeStyle = "#111827";
+      targetCtx.lineWidth = 3;
+
+      if (compState.compGear === "collar" && !isSlime) {
+        targetCtx.fillRect(108, 192, 64, 11);
+        targetCtx.strokeRect(108, 192, 64, 11);
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 204, 6, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (compState.compGear === "bandana" && !isSlime) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(106, 192);
+        targetCtx.lineTo(174, 192);
+        targetCtx.lineTo(cx, 224);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (compState.compGear === "crown") {
+        const crownY = isSlime ? 144 : 106;
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.moveTo(114, crownY);
+        targetCtx.lineTo(114, crownY - 24);
+        targetCtx.lineTo(127, crownY - 12);
+        targetCtx.lineTo(cx, crownY - 28);
+        targetCtx.lineTo(153, crownY - 12);
+        targetCtx.lineTo(166, crownY - 24);
+        targetCtx.lineTo(166, crownY);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (compState.compGear === "wizard") {
+        const hatY = isSlime ? 148 : 112;
+        targetCtx.beginPath();
+        targetCtx.moveTo(92, hatY);
+        targetCtx.lineTo(188, hatY);
+        targetCtx.lineTo(cx, hatY - 58);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      // Nameplate
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.font = "bold 16px system-ui, sans-serif";
+      targetCtx.textAlign = "center";
+      targetCtx.fillText(compState.name || "Unnamed", cx, 322);
+    }
+
+    function updatePreview() {
+      if (state.kind === "companion") {
+        renderCompanion(ctx, state);
+      } else {
+        renderCharacter(ctx, state);
+      }
+    }
+
+    Object.entries(inputs).forEach(([key, el]) => {
+      el.addEventListener("input", () => {
+        state[key] = el.value;
+        updatePreview();
+      });
+    });
+
+    const randFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randHex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      state.bgTheme = randFrom(["slate", "sunset", "forest", "royal"]);
+      state.eyes = randFrom(["round", "happy", "wink", "determined"]);
+      state.mouth = randFrom(["smile", "grin", "surprised", "smirk"]);
+
+      if (state.kind === "companion") {
+        state.name = randFrom(["Buddy", "Mittens", "Luna", "Max", "Mochi", "Biscuit", "Nyx", "Clover"]);
+        state.tags = randFrom(["loyal, cute", "cozy, pet", "magic, buddy", "fluffy"]);
+        state.species = randFrom(["dog", "cat", "wolf", "dragon", "slime", "owl"]);
+        state.furColor = randHex();
+        state.accentColor = randHex();
+        state.compGear = randFrom(["none", "collar", "bandana", "crown", "wizard"]);
+        state.gearColor = randHex();
+      } else {
+        state.name = randFrom(["Alex", "Nova", "Zed", "Mika", "Finn", "Lyra", "Koda"]);
+        state.tags = randFrom(["hero, fantasy", "cozy, casual", "royal, magic", "adventurer"]);
+        state.skinColor = randFrom(["#ffdbac", "#f1c27d", "#e0ac69", "#c68642", "#8d5524"]);
+        state.hairStyle = randFrom(["none", "short", "spiky", "bob", "curly", "ponytail"]);
+        state.hairColor = randHex();
+        state.headwear = randFrom(["none", "cap", "beanie", "crown", "wizard", "headphones"]);
+        state.headwearColor = randHex();
+        state.outfitStyle = randFrom(["tshirt", "hoodie", "armor", "suit", "overalls"]);
+        state.outfitColor = randHex();
+        state.accessory = randFrom(["none", "glasses", "sunglasses", "eyepatch", "blush"]);
+      }
+
+      syncInputs();
+      updatePreview();
+    });
+
+    document.getElementById("trashBtn").addEventListener("click", () => {
+      const defaults = state.kind === "companion" ? defaultCompanionState : defaultCharacterState;
+      Object.keys(state).forEach((k) => delete state[k]);
+      Object.assign(state, defaults);
+      syncInputs();
+      updatePreview();
+    });
+
+    // Art Gallery Storage, Search & Filter Tags
+    const GALLERY_KEY = "characterArtGallery";
+    const gallerySearch = document.getElementById("gallerySearch");
+    let gallery = JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]");
+    let activeTag = "all";
+
+    function saveGallery() {
+      localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery));
+      renderGallery();
+    }
+
+    function renderTagBar() {
+      const tagBar = document.getElementById("tagBar");
+      const counts = new Map();
+
+      gallery.forEach((item) => {
+        buildItemTags(item).forEach((tag) => {
+          counts.set(tag, (counts.get(tag) || 0) + 1);
+        });
+      });
+
+      if (activeTag !== "all" && !counts.has(activeTag)) {
+        activeTag = "all";
+      }
+
+      tagBar.innerHTML = "";
+      if (gallery.length === 0) return;
+
+      const allPill = document.createElement("button");
+      allPill.type = "button";
+      allPill.className = `filter-pill${activeTag === "all" ? " active" : ""}`;
+      allPill.textContent = `All (${gallery.length})`;
+      allPill.addEventListener("click", () => {
+        activeTag = "all";
+        renderGallery();
+      });
+      tagBar.appendChild(allPill);
+
+      [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .forEach(([tag, total]) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = `filter-pill${activeTag === tag ? " active" : ""}`;
+          pill.textContent = `#${tag} (${total})`;
+          pill.addEventListener("click", () => {
+            activeTag = activeTag === tag ? "all" : tag;
+            renderGallery();
+          });
+          tagBar.appendChild(pill);
+        });
+    }
+
+    function renderGallery() {
+      renderTagBar();
+
+      const grid = document.getElementById("galleryGrid");
+      const count = document.getElementById("galleryCount");
+      const query = gallerySearch.value.trim().toLowerCase();
+
+      const filtered = gallery.filter((item) => {
+        const tags = buildItemTags(item);
+        const matchesTag = activeTag === "all" || tags.includes(activeTag);
+        const name = (item.data.name || "unnamed").toLowerCase();
+        const matchesQuery =
+          !query ||
+          name.includes(query) ||
+          tags.some((t) => t.includes(query));
+        return matchesTag && matchesQuery;
+      });
+
+      count.textContent =
+        filtered.length === gallery.length
+          ? `${gallery.length}`
+          : `${filtered.length} of ${gallery.length}`;
+
+      grid.innerHTML = "";
+
+      if (gallery.length === 0) {
+        grid.innerHTML = `<div class="empty-msg">Your art gallery is empty. Create a character or companion above and click "Put in Art Gallery"!</div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-msg">No characters or companions match your current search or tag filter.</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const tags = buildItemTags(item);
+        const card = document.createElement("div");
+        card.className = "art-card";
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.data.name || "Unnamed"}" />
+          <div class="card-title"></div>
+          <div class="card-tags"></div>
+          <div class="card-btns">
+            <button class="btn-load" type="button">Edit</button>
+            <button class="btn-del" type="button">Remove</button>
+          </div>
+        `;
+
+        card.querySelector(".card-title").textContent = item.data.name || "Unnamed";
+
+        const tagsWrap = card.querySelector(".card-tags");
+        tags.forEach((tag) => {
+          const badge = document.createElement("span");
+          badge.className = "card-tag";
+          badge.textContent = `#${tag}`;
+          badge.addEventListener("click", () => {
+            activeTag = tag;
+            renderGallery();
+          });
+          tagsWrap.appendChild(badge);
+        });
+
+        card.querySelector(".btn-load").addEventListener("click", () => {
+          const isComp = item.data.kind === "companion";
+          const defaults = isComp ? defaultCompanionState : defaultCharacterState;
+          Object.keys(state).forEach((k) => delete state[k]);
+          Object.assign(state, defaults, item.data);
+          syncInputs();
+          updatePreview();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        card.querySelector(".btn-del").addEventListener("click", () => {
+          const idx = gallery.findIndex((g) => g.id === item.id);
+          if (idx !== -1) {
+            gallery.splice(idx, 1);
+            saveGallery();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    gallerySearch.addEventListener("input", renderGallery);
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      activeTag = "all";
+      gallerySearch.value = "";
+      renderGallery();
+    });
+
+    document.getElementById("addGalleryBtn").addEventListener("click", () => {
+      const snapshot = canvas.toDataURL("image/png");
+      const entry = {
+        id: Date.now() + Math.random(),
+        image: snapshot,
+        data: { ...state }
+      };
+      entry.tags = buildItemTags(entry);
+      gallery.unshift(entry);
+      saveGallery();
+    });
+
+    syncInputs();
+    updatePreview();
+    renderGallery();
+  </script>
+</body>
+</html>

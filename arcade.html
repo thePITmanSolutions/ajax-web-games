@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Game Arcade</title>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --surface: #1a1d2e;
+      --surface-hover: #24283e;
+      --accent: #7aa2f7;
+      --gold: #f6c177;
+      --green: #9ece6a;
+      --red: #f7768e;
+      --text: #c0caf5;
+      --muted: #787c99;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 17, 26, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #292e42;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 { margin: 0; font-size: 20px; color: #fff; }
+
+    .btn {
+      background: var(--accent);
+      color: #0f111a;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.secondary { background: #292e42; color: var(--text); }
+    .btn.gold { background: var(--gold); color: #1a1d2e; }
+    .btn.green { background: var(--green); color: #0f111a; }
+
+    #home-screen { max-width: 900px; margin: 0 auto; padding: 36px 20px 80px; }
+    .hero { text-align: center; margin-bottom: 40px; }
+    .hero h2 { font-size: 32px; margin: 0 0 10px; color: #fff; }
+    .hero p { color: var(--muted); margin: 0; font-size: 16px; }
+
+    .game-list { display: flex; flex-direction: column; gap: 20px; }
+    .game-card {
+      background: var(--surface);
+      border: 1px solid #292e42;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .game-card:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .card-left { display: flex; align-items: center; gap: 18px; }
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #24283e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .card-info h3 { margin: 0 0 6px; color: #fff; font-size: 19px; }
+    .card-info p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+    .game-view {
+      display: none;
+      max-width: 760px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+      text-align: center;
+    }
+    .game-view.active { display: block; }
+    .game-panel {
+      background: var(--surface);
+      border: 1px solid #292e42;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    #chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 52px);
+      grid-template-rows: repeat(8, 52px);
+      margin: 16px auto;
+      width: fit-content;
+      border: 3px solid #414868;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .sq {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+    .sq.light { background: #cbd5e1; color: #0f172a; }
+    .sq.dark { background: #64748b; color: #0f172a; }
+    .sq.selected { background: #fde047 !important; }
+    .sq.valid::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: rgba(34, 197, 94, 0.75);
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    .coin-stage { perspective: 800px; margin: 28px auto; width: 130px; height: 130px; }
+    .coin {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde68a, #d97706);
+      border: 5px solid #b45309;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #451a03;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+    .slot-picker {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px auto 6px;
+      max-width: 440px;
+    }
+    .slot-choice {
+      background: #24283e;
+      color: var(--text);
+      border: 2px solid #414868;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .slot-choice.selected { background: var(--gold); color: #0f111a; border-color: #fff; }
+
+    .dreidel-table { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+    .player-box {
+      background: #24283e;
+      border: 2px solid #292e42;
+      border-radius: 10px;
+      padding: 10px 8px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .player-box.active-turn { border-color: var(--gold); transform: translateY(-2px); }
+    .player-box.eliminated { opacity: 0.4; }
+    .player-name { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .player-coins { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .pot-banner {
+      background: #131520;
+      border: 1px solid #414868;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px auto;
+      max-width: 300px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .dreidel-wrap { margin: 18px auto; display: flex; flex-direction: column; align-items: center; }
+    .dreidel-handle { width: 16px; height: 22px; background: #7aa2f7; border-radius: 4px 4px 0 0; }
+    .dreidel-body {
+      width: 96px;
+      height: 96px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: 4px solid #93c5fd;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      transition: transform 0.7s cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+    .dreidel-letter { font-size: 42px; font-weight: 800; line-height: 1; }
+    .dreidel-sub { font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-top: 4px; color: #dbeafe; }
+    .dreidel-tip {
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 24px solid #1d4ed8;
+    }
+    .dreidel-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      background: #131520;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+    .dreidel-legend strong { color: #fff; }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 74px);
+      gap: 10px;
+      justify-content: center;
+      margin: 18px auto;
+    }
+    .mem-card {
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
+      background: #24283e;
+      border: 2px solid #414868;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .mem-card:hover:not(.flipped):not(.matched) { border-color: var(--accent); transform: translateY(-2px); }
+    .mem-card.flipped { background: #2f354f; border-color: var(--gold); }
+    .mem-card.matched { background: rgba(158, 206, 106, 0.2); border-color: var(--green); cursor: default; }
+
+    .playing-card {
+      width: 130px;
+      height: 180px;
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 4px solid #cbd5e1;
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.45);
+      user-select: none;
+    }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #0f172a; }
+    .card-rank { font-size: 46px; font-weight: 800; line-height: 1; }
+    .card-suit { font-size: 44px; margin-top: 6px; }
+
+    canvas {
+      background: #131520;
+      border: 2px solid #414868;
+      border-radius: 10px;
+      display: block;
+      margin: 14px auto;
+      max-width: 100%;
+    }
+    #plinko-canvas { cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mini-Game Arcade</h1>
+    <button id="back-btn" class="btn secondary" style="display:none;" onclick="goHome()">← Back to Home</button>
+  </header>
+
+  <main id="home-screen">
+    <div class="hero">
+      <h2>Choose a Mini-Game</h2>
+      <p>Scroll down to pick a game and jump right in.</p>
+    </div>
+
+    <div class="game-list">
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">♟️</div>
+          <div class="card-info">
+            <h3>Chess vs. Casual AI</h3>
+            <p>Play a relaxed game of chess as White against a casual computer opponent.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('chess')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🪙</div>
+          <div class="card-info">
+            <h3>Coin Flipper</h3>
+            <p>Call Heads or Tails, flip the coin, and see how long you can keep a streak going.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('coin')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🟦</div>
+          <div class="card-info">
+            <h3>Dodge Blocks</h3>
+            <p>Move left and right to survive as falling blocks speed up over time.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('dodge')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">💰</div>
+          <div class="card-info">
+            <h3>Plinko Drop</h3>
+            <p>Pick which slot the chip will land in, drop it through the pegs, and win 5x your bet.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('plinko')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🕎</div>
+          <div class="card-info">
+            <h3>Dreidel Spin</h3>
+            <p>Spin the dreidel against 3 AI players to win the pot of chocolate gelt coins.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('dreidel')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🐍</div>
+          <div class="card-info">
+            <h3>Classic Snake</h3>
+            <p>Steer your snake to eat apples and grow longer without crashing into walls or yourself.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('snake')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🃏</div>
+          <div class="card-info">
+            <h3>Memory Match</h3>
+            <p>Flip cards to uncover all 8 matching emoji pairs in as few moves as possible.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('memory')">Play</button>
+      </div>
+
+      <div class="game-card">
+        <div class="card-left">
+          <div class="card-icon">🂡</div>
+          <div class="card-info">
+            <h3>Higher or Lower</h3>
+            <p>Guess if the next playing card will be higher or lower to build a winning streak.</p>
+          </div>
+        </div>
+        <button class="btn" onclick="openGame('hilo')">Play</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="game-chess" class="game-view">
+    <div class="game-panel">
+      <h2>Chess vs. Casual AI</h2>
+      <p id="chess-status">Your turn (White)</p>
+      <div id="chess-board"></div>
+      <button class="btn secondary" onclick="initChess()">New Match</button>
+    </div>
+  </section>
+
+  <section id="game-coin" class="game-view">
+    <div class="game-panel">
+      <h2>Coin Flipper</h2>
+      <p id="coin-stats">Wins: 0 | Losses: 0 | Streak: 0</p>
+      <div class="coin-stage">
+        <div id="coin-visual" class="coin">HEADS</div>
+      </div>
+      <p id="coin-result" style="min-height:24px; font-weight:600;">Pick Heads or Tails to flip!</p>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:12px;">
+        <button class="btn gold" onclick="flipCoin('HEADS')">Flip Heads</button>
+        <button class="btn" onclick="flipCoin('TAILS')">Flip Tails</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game-dodge" class="game-view">
+    <div class="game-panel">
+      <h2>Dodge Blocks</h2>
+      <p style="color:var(--muted); margin:4px 0;">Use ← / → or A / D to move • Space to restart</p>
+      <canvas id="dodge-canvas" width="400" height="460"></canvas>
+    </div>
+  </section>
+
+  <section id="game-plinko" class="game-view">
+    <div class="game-panel">
+      <h2>Plinko Drop</h2>
+      <p id="plinko-hud" style="font-weight:700; color:var(--gold); font-size:18px;">Bankroll: $1,000 | Bet: $100 (Pays $500)</p>
+      <p style="color:var(--muted); margin:4px 0;">1. Click a bottom slot (or button) to pick your bet • 2. Click above the slots to drop a chip!</p>
+      <div id="slot-picker" class="slot-picker"></div>
+      <p id="plinko-msg" style="min-height:22px; font-weight:600; margin:6px 0;">Betting on Slot 4</p>
+      <canvas id="plinko-canvas" width="440" height="460"></canvas>
+      <button class="btn secondary" onclick="resetPlinko()">Reset Bankroll ($1,000)</button>
+    </div>
+  </section>
+
+  <section id="game-dreidel" class="game-view">
+    <div class="game-panel">
+      <h2>Dreidel Spin</h2>
+      <div id="dreidel-players" class="dreidel-table"></div>
+      <div id="dreidel-pot" class="pot-banner">Center Pot: 4 Coins</div>
+
+      <div class="dreidel-wrap">
+        <div class="dreidel-handle"></div>
+        <div id="dreidel-spinner" class="dreidel-body">
+          <div id="dreidel-letter" class="dreidel-letter">ג</div>
+          <div id="dreidel-sub" class="dreidel-sub">GIMEL</div>
+        </div>
+        <div class="dreidel-tip"></div>
+      </div>
+
+      <p id="dreidel-status" style="min-height:26px; font-weight:700; color:#fff;">Your turn! Spin the dreidel.</p>
+
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:12px;">
+        <button id="spin-dreidel-btn" class="btn gold" onclick="playerSpinDreidel()">Spin Dreidel</button>
+        <button class="btn secondary" onclick="initDreidel()">New Game</button>
+      </div>
+
+      <div class="dreidel-legend">
+        <div><strong>נ Nun:</strong> Do nothing</div>
+        <div><strong>ג Gimel:</strong> Win the whole pot</div>
+        <div><strong>ה Hay:</strong> Win half the pot</div>
+        <div><strong>ש Shin:</strong> Put 1 coin in the pot</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="game-snake" class="game-view">
+    <div class="game-panel">
+      <h2>Classic Snake</h2>
+      <p id="snake-hud" style="font-weight:700; color:var(--green);">Score: 0 | Best: 0</p>
+      <p style="color:var(--muted); margin:4px 0;">Use Arrow Keys or W/A/S/D to steer • Space to restart</p>
+      <canvas id="snake-canvas" width="400" height="400"></canvas>
+    </div>
+  </section>
+
+  <section id="game-memory" class="game-view">
+    <div class="game-panel">
+      <h2>Memory Match</h2>
+      <p id="memory-stats" style="font-weight:700; color:var(--accent);">Moves: 0 | Pairs Found: 0 / 8</p>
+      <div id="memory-grid" class="memory-grid"></div>
+      <p id="memory-msg" style="min-height:22px; font-weight:600;">Click any two cards to find a match!</p>
+      <button class="btn secondary" onclick="initMemory()">Shuffle & Restart</button>
+    </div>
+  </section>
+
+  <section id="game-hilo" class="game-view">
+    <div class="game-panel">
+      <h2>Higher or Lower</h2>
+      <p id="hilo-stats" style="font-weight:700; color:var(--gold);">Current Streak: 0 | Best Streak: 0</p>
+      <p style="color:var(--muted); margin:4px 0;">Ace is Low (1) • King is High (13) • Ties keep your streak alive</p>
+      <div id="hilo-card" class="playing-card black">
+        <div id="hilo-rank" class="card-rank">7</div>
+        <div id="hilo-suit" class="card-suit">♠</div>
+      </div>
+      <p id="hilo-msg" style="min-height:24px; font-weight:600;">Will the next card be Higher or Lower?</p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn green" onclick="guessHiLo('higher')">▲ Higher</button>
+        <button class="btn" onclick="guessHiLo('lower')">▼ Lower</button>
+        <button class="btn gold" onclick="bankHiLo()">Bank Streak</button>
+      </div>
+    </div>
+  </section>
+  <script>
+    let activeGame = null;
+    let snakeTimer = null;
+
+    function openGame(name) {
+      document.getElementById("home-screen").style.display = "none";
+      document.getElementById("back-btn").style.display = "inline-block";
+      document.querySelectorAll(".game-view").forEach(el => el.classList.remove("active"));
+      document.getElementById("game-" + name).classList.add("active");
+      activeGame = name;
+
+      if (name === "chess") initChess();
+      if (name === "dodge") startDodge();
+      if (name === "plinko") startPlinko();
+      if (name === "dreidel") initDreidel();
+      if (name === "snake") startSnake();
+      if (name === "memory") initMemory();
+      if (name === "hilo") initHiLo();
+    }
+
+    function goHome() {
+      activeGame = null;
+      clearInterval(snakeTimer);
+      document.querySelectorAll(".game-view").forEach(el => el.classList.remove("active"));
+      document.getElementById("back-btn").style.display = "none";
+      document.getElementById("home-screen").style.display = "block";
+    }
+
+    /* 1. CHESS VS CASUAL AI */
+    const PIECES = {
+      P: "♙", R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔",
+      p: "♟", r: "♜", n: "♞", b: "♝", q: "♛", k: "♚"
+    };
+    const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+    let board = [], selectedSq = null, legalMoves = [], chessTurn = "w", chessOver = false;
+
+    function initChess() {
+      board = [
+        ["r","n","b","q","k","b","n","r"],
+        ["p","p","p","p","p","p","p","p"],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["P","P","P","P","P","P","P","P"],
+        ["R","N","B","Q","K","B","N","R"]
+      ];
+      selectedSq = null;
+      legalMoves = [];
+      chessTurn = "w";
+      chessOver = false;
+      document.getElementById("chess-status").textContent = "Your turn (White)";
+      renderChess();
+    }
+
+    function isWhite(p) { return p && p === p.toUpperCase(); }
+
+    function getPseudoMoves(b, r, c) {
+      const p = b[r][c];
+      if (!p) return [];
+      const white = isWhite(p);
+      const moves = [];
+      const add = (nr, nc) => {
+        if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
+        const target = b[nr][nc];
+        if (!target) { moves.push([nr, nc]); return true; }
+        if (white !== isWhite(target)) moves.push([nr, nc]);
+        return false;
+      };
+
+      const type = p.toLowerCase();
+      if (type === "p") {
+        const dir = white ? -1 : 1;
+        const startRow = white ? 6 : 1;
+        if (r + dir >= 0 && r + dir <= 7 && !b[r + dir][c]) {
+          moves.push([r + dir, c]);
+          if (r === startRow && !b[r + 2 * dir][c]) moves.push([r + 2 * dir, c]);
+        }
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && b[nr][nc] && white !== isWhite(b[nr][nc])) {
+            moves.push([nr, nc]);
+          }
+        }
+      } else if (type === "n") {
+        [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => add(r+dr, c+dc));
+      } else if (type === "k") {
+        for (let dr = -1; dr <= 1; dr++)
+          for (let dc = -1; dc <= 1; dc++)
+            if (dr || dc) add(r + dr, c + dc);
+      } else {
+        const dirs = [];
+        if (type === "r" || type === "q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (type === "b" || type === "q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (add(nr, nc)) { nr += dr; nc += dc; }
+        }
+      }
+      return moves;
+    }
+
+    function cloneBoard(b) { return b.map(row => [...row]); }
+
+    function applyMove(b, from, to) {
+      const nb = cloneBoard(b);
+      let piece = nb[from[0]][from[1]];
+      if (piece === "P" && to[0] === 0) piece = "Q";
+      if (piece === "p" && to[0] === 7) piece = "q";
+      nb[to[0]][to[1]] = piece;
+      nb[from[0]][from[1]] = "";
+      return nb;
+    }
+
+    function inCheck(b, whiteKing) {
+      let kr = -1, kc = -1;
+      const kChar = whiteKing ? "K" : "k";
+      for (let r = 0; r < 8; r++)
+        for (let c = 0; c < 8; c++)
+          if (b[r][c] === kChar) { kr = r; kc = c; }
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = b[r][c];
+          if (p && isWhite(p) !== whiteKing) {
+            if (getPseudoMoves(b, r, c).some(([mr, mc]) => mr === kr && mc === kc)) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getLegalMovesForSquare(b, r, c) {
+      const p = b[r][c];
+      if (!p) return [];
+      const white = isWhite(p);
+      return getPseudoMoves(b, r, c).filter(to => !inCheck(applyMove(b, [r, c], to), white));
+    }
+
+    function getAllLegalMoves(b, white) {
+      const all = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (b[r][c] && isWhite(b[r][c]) === white) {
+            for (const to of getLegalMovesForSquare(b, r, c)) all.push({ from: [r, c], to });
+          }
+        }
+      }
+      return all;
+    }
+
+    function renderChess() {
+      const el = document.getElementById("chess-board");
+      el.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          sq.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (selectedSq && selectedSq[0] === r && selectedSq[1] === c) sq.classList.add("selected");
+          if (legalMoves.some(([mr, mc]) => mr === r && mc === c)) sq.classList.add("valid");
+          sq.textContent = PIECES[board[r][c]] || "";
+          sq.onclick = () => onSquareClick(r, c);
+          el.appendChild(sq);
+        }
+      }
+    }
+
+    function onSquareClick(r, c) {
+      if (chessOver || chessTurn !== "w") return;
+      if (selectedSq && legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
+        board = applyMove(board, selectedSq, [r, c]);
+        selectedSq = null;
+        legalMoves = [];
+        chessTurn = "b";
+        renderChess();
+
+        const aiMoves = getAllLegalMoves(board, false);
+        if (aiMoves.length === 0) {
+          chessOver = true;
+          document.getElementById("chess-status").textContent = inCheck(board, false)
+            ? "Checkmate! You win!" : "Stalemate! Draw.";
+          return;
+        }
+        document.getElementById("chess-status").textContent = "AI is thinking...";
+        setTimeout(makeAIMove, 350);
+        return;
+      }
+      if (isWhite(board[r][c])) {
+        selectedSq = [r, c];
+        legalMoves = getLegalMovesForSquare(board, r, c);
+      } else {
+        selectedSq = null;
+        legalMoves = [];
+      }
+      renderChess();
+    }
+
+    function makeAIMove() {
+      const moves = getAllLegalMoves(board, false);
+      if (moves.length === 0) return;
+      let bestScore = -999, candidates = [];
+      for (const m of moves) {
+        const target = board[m.to[0]][m.to[1]];
+        const score = (target ? PIECE_VAL[target.toLowerCase()] * 10 : 0) + Math.random() * 6;
+        if (score > bestScore) { bestScore = score; candidates = [m]; }
+        else if (Math.abs(score - bestScore) < 2) { candidates.push(m); }
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      board = applyMove(board, chosen.from, chosen.to);
+      chessTurn = "w";
+      renderChess();
+
+      const playerMoves = getAllLegalMoves(board, true);
+      if (playerMoves.length === 0) {
+        chessOver = true;
+        document.getElementById("chess-status").textContent = inCheck(board, true)
+          ? "Checkmate! AI wins." : "Stalemate! Draw.";
+      } else {
+        document.getElementById("chess-status").textContent = inCheck(board, true)
+          ? "Check! Your turn (White)" : "Your turn (White)";
+      }
+    }
+
+    /* 2. COIN FLIPPER */
+    let coinWins = 0, coinLosses = 0, coinStreak = 0, coinRot = 0, flipping = false;
+
+    function flipCoin(guess) {
+      if (flipping) return;
+      flipping = true;
+      const result = Math.random() < 0.5 ? "HEADS" : "TAILS";
+      const coinEl = document.getElementById("coin-visual");
+      coinRot += 1080;
+      coinEl.style.transform = `rotateY(${coinRot}deg)`;
+      document.getElementById("coin-result").textContent = "Flipping...";
+
+      setTimeout(() => {
+        coinEl.textContent = result;
+        if (guess === result) {
+          coinWins++;
+          coinStreak++;
+          document.getElementById("coin-result").textContent = `It's ${result}! You called it!`;
+        } else {
+          coinLosses++;
+          coinStreak = 0;
+          document.getElementById("coin-result").textContent = `It's ${result}. Better luck next flip!`;
+        }
+        document.getElementById("coin-stats").textContent =
+          `Wins: ${coinWins} | Losses: ${coinLosses} | Streak: ${coinStreak}`;
+        flipping = false;
+      }, 750);
+    }
+
+    /* 3. DODGE BLOCKS & KEYBOARD CONTROLS */
+    const dCanvas = document.getElementById("dodge-canvas");
+    const dCtx = dCanvas.getContext("2d");
+    const keys = {};
+    let dPlayer, dBlocks, dScore, dOver, dFrame, dAnim;
+
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+
+      if (e.code === "Space" && activeGame === "dodge" && dOver) {
+        e.preventDefault();
+        startDodge();
+      }
+      if (activeGame === "snake") {
+        if (e.code === "Space" && snakeOver) { e.preventDefault(); startSnake(); }
+        else if ((k === "arrowup" || k === "w") && snakeDir.y !== 1) { e.preventDefault(); nextSnakeDir = { x: 0, y: -1 }; }
+        else if ((k === "arrowdown" || k === "s") && snakeDir.y !== -1) { e.preventDefault(); nextSnakeDir = { x: 0, y: 1 }; }
+        else if ((k === "arrowleft" || k === "a") && snakeDir.x !== 1) { e.preventDefault(); nextSnakeDir = { x: -1, y: 0 }; }
+        else if ((k === "arrowright" || k === "d") && snakeDir.x !== -1) { e.preventDefault(); nextSnakeDir = { x: 1, y: 0 }; }
+      }
+    });
+    window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+    function startDodge() {
+      cancelAnimationFrame(dAnim);
+      dPlayer = { x: 180, y: 415, w: 40, h: 20, speed: 6 };
+      dBlocks = [];
+      dScore = 0;
+      dOver = false;
+      dFrame = 0;
+      loopDodge();
+    }
+
+    function loopDodge() {
+      if (activeGame !== "dodge") return;
+      if (!dOver) {
+        if (keys["arrowleft"] || keys["a"]) dPlayer.x -= dPlayer.speed;
+        if (keys["arrowright"] || keys["d"]) dPlayer.x += dPlayer.speed;
+        dPlayer.x = Math.max(0, Math.min(dCanvas.width - dPlayer.w, dPlayer.x));
+
+        dFrame++;
+        if (dFrame % 28 === 0) {
+          const size = 24 + Math.random() * 24;
+          dBlocks.push({
+            x: Math.random() * (dCanvas.width - size),
+            y: -size,
+            w: size,
+            h: size,
+            speed: 2.5 + Math.min(6, dScore * 0.15) + Math.random() * 1.5
+          });
+        }
+        for (let i = dBlocks.length - 1; i >= 0; i--) {
+          const b = dBlocks[i];
+          b.y += b.speed;
+          if (dPlayer.x < b.x + b.w && dPlayer.x + dPlayer.w > b.x &&
+              dPlayer.y < b.y + b.h && dPlayer.y + dPlayer.h > b.y) dOver = true;
+          if (b.y > dCanvas.height) { dBlocks.splice(i, 1); dScore++; }
+        }
+      }
+
+      dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+      dCtx.fillStyle = "#9ece6a";
+      dCtx.fillRect(dPlayer.x, dPlayer.y, dPlayer.w, dPlayer.h);
+      dCtx.fillStyle = "#f7768e";
+      for (const b of dBlocks) dCtx.fillRect(b.x, b.y, b.w, b.h);
+      dCtx.fillStyle = "#c0caf5";
+      dCtx.font = "18px system-ui, sans-serif";
+      dCtx.fillText(`Score: ${dScore}`, 14, 28);
+
+      if (dOver) {
+        dCtx.fillStyle = "rgba(0,0,0,0.65)";
+        dCtx.fillRect(0, 0, dCanvas.width, dCanvas.height);
+        dCtx.fillStyle = "#fff";
+        dCtx.font = "26px system-ui, sans-serif";
+        dCtx.textAlign = "center";
+        dCtx.fillText("Game Over", dCanvas.width / 2, 205);
+        dCtx.font = "16px system-ui, sans-serif";
+        dCtx.fillText(`Final Score: ${dScore} — Press Space`, dCanvas.width / 2, 238);
+        dCtx.textAlign = "left";
+      }
+      dAnim = requestAnimationFrame(loopDodge);
+    }
+
+    /* 4. PLINKO DROP */
+    const pCanvas = document.getElementById("plinko-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    const SLOT_COUNT = 8;
+    const SLOT_TOP_Y = pCanvas.height - 46;
+    let selectedSlot = 3, bankroll = 1000, pegs = [], balls = [], pAnim;
+    const bet = 100, winPayout = 500;
+
+    function selectPlinkoSlot(idx) {
+      selectedSlot = idx;
+      document.getElementById("plinko-msg").textContent = `Betting on Slot ${idx + 1}`;
+      renderSlotPicker();
+    }
+
+    function renderSlotPicker() {
+      const picker = document.getElementById("slot-picker");
+      picker.innerHTML = "";
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const btn = document.createElement("button");
+        btn.className = "slot-choice" + (i === selectedSlot ? " selected" : "");
+        btn.textContent = `Slot ${i + 1}`;
+        btn.onclick = () => selectPlinkoSlot(i);
+        picker.appendChild(btn);
+      }
+    }
+
+    function buildPegs() {
+      pegs = [];
+      for (let r = 0; r < 8; r++) {
+        const cols = r + 3;
+        const startX = (pCanvas.width - (cols - 1) * 46) / 2;
+        for (let c = 0; c < cols; c++) pegs.push({ x: startX + c * 46, y: 80 + r * 40, r: 4.5 });
+      }
+    }
+
+    function updatePlinkoHUD() {
+      document.getElementById("plinko-hud").textContent =
+        `Bankroll: $${bankroll.toLocaleString()} | Bet: $${bet} (Pays $${winPayout})`;
+    }
+
+    function resetPlinko() {
+      bankroll = 1000;
+      balls = [];
+      updatePlinkoHUD();
+      document.getElementById("plinko-msg").textContent = `Betting on Slot ${selectedSlot + 1}`;
+    }
+
+    pCanvas.addEventListener("click", e => {
+      if (activeGame !== "plinko") return;
+      const rect = pCanvas.getBoundingClientRect();
+      const clickX = (e.clientX - rect.left) * (pCanvas.width / rect.width);
+      const clickY = (e.clientY - rect.top) * (pCanvas.height / rect.height);
+
+      if (clickY >= SLOT_TOP_Y) {
+        const slotW = pCanvas.width / SLOT_COUNT;
+        selectPlinkoSlot(Math.max(0, Math.min(SLOT_COUNT - 1, Math.floor(clickX / slotW))));
+        return;
+      }
+      if (bankroll < bet) return;
+      const dropX = Math.max(110, Math.min(pCanvas.width - 110, clickX));
+      bankroll -= bet;
+      updatePlinkoHUD();
+      balls.push({
+        x: dropX + (Math.random() - 0.5) * 6,
+        y: 25,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: 0,
+        r: 8,
+        targetSlot: selectedSlot
+      });
+    });
+
+    function startPlinko() {
+      cancelAnimationFrame(pAnim);
+      buildPegs();
+      renderSlotPicker();
+      updatePlinkoHUD();
+      loopPlinko();
+    }
+
+    function loopPlinko() {
+      if (activeGame !== "plinko") return;
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+      const slotW = pCanvas.width / SLOT_COUNT;
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const isPicked = i === selectedSlot;
+        pCtx.fillStyle = isPicked ? "#f6c177" : "#292e42";
+        pCtx.fillRect(i * slotW + 2, SLOT_TOP_Y + 2, slotW - 4, 40);
+        if (isPicked) {
+          pCtx.strokeStyle = "#ffffff";
+          pCtx.lineWidth = 2;
+          pCtx.strokeRect(i * slotW + 2, SLOT_TOP_Y + 2, slotW - 4, 40);
+        }
+        pCtx.fillStyle = isPicked ? "#0f111a" : "#c0caf5";
+        pCtx.font = "bold 13px system-ui, sans-serif";
+        pCtx.textAlign = "center";
+        pCtx.fillText(`#${i + 1}`, i * slotW + slotW / 2, pCanvas.height - 20);
+      }
+      pCtx.textAlign = "left";
+
+      pCtx.fillStyle = "#c0caf5";
+      for (const peg of pegs) {
+        pCtx.beginPath();
+        pCtx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.vy += 0.28;
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < b.r + 12) { b.x = b.r + 12; b.vx *= -0.6; }
+        if (b.x > pCanvas.width - b.r - 12) { b.x = pCanvas.width - b.r - 12; b.vx *= -0.6; }
+
+        for (const peg of pegs) {
+          const dx = b.x - peg.x, dy = b.y - peg.y;
+          const dist = Math.hypot(dx, dy), minDist = b.r + peg.r;
+          if (dist < minDist && dist > 0) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = peg.x + nx * minDist;
+            b.y = peg.y + ny * minDist;
+            b.vx = nx * 2.3 + (Math.random() - 0.5) * 0.9;
+            b.vy = Math.abs(ny * 1.6);
+          }
+        }
+
+        pCtx.fillStyle = "#f6c177";
+        pCtx.beginPath();
+        pCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = "#0f111a";
+        pCtx.font = "bold 10px system-ui, sans-serif";
+        pCtx.textAlign = "center";
+        pCtx.fillText(`${b.targetSlot + 1}`, b.x, b.y + 3.5);
+        pCtx.textAlign = "left";
+
+        if (b.y >= SLOT_TOP_Y) {
+          const landedIdx = Math.max(0, Math.min(SLOT_COUNT - 1, Math.floor(b.x / slotW)));
+          if (landedIdx === b.targetSlot) {
+            bankroll += winPayout;
+            document.getElementById("plinko-msg").textContent =
+              `Landed in Slot ${landedIdx + 1}! You called it and won $${winPayout}!`;
+          } else {
+            document.getElementById("plinko-msg").textContent =
+              `Landed in Slot ${landedIdx + 1} (you picked Slot ${b.targetSlot + 1}).`;
+          }
+          updatePlinkoHUD();
+          balls.splice(i, 1);
+        }
+      }
+      pAnim = requestAnimationFrame(loopPlinko);
+    }
+
+    /* 5. DREIDEL SPIN */
+    const DREIDEL_SIDES = [
+      { letter: "נ", name: "NUN", action: "nothing" },
+      { letter: "ג", name: "GIMEL", action: "all" },
+      { letter: "ה", name: "HAY", action: "half" },
+      { letter: "ש", name: "SHIN", action: "put" }
+    ];
+    let dPlayers = [], dPot = 0, dTurn = 0, dSpinning = false, dGameOver = false, dAngle = 0;
+
+    function initDreidel() {
+      dPlayers = [
+        { name: "You", coins: 10, isAI: false },
+        { name: "AI Sam", coins: 10, isAI: true },
+        { name: "AI Maya", coins: 10, isAI: true },
+        { name: "AI Leo", coins: 10, isAI: true }
+      ];
+      dPot = 0; dTurn = 0; dSpinning = false; dGameOver = false;
+      anteDreidelPot();
+      renderDreidel();
+      document.getElementById("dreidel-status").textContent = "Everyone put 1 coin in. Your turn to spin!";
+      document.getElementById("spin-dreidel-btn").disabled = false;
+    }
+
+    function anteDreidelPot() {
+      for (const p of dPlayers) { if (p.coins > 0) { p.coins--; dPot++; } }
+    }
+
+    function renderDreidel() {
+      const container = document.getElementById("dreidel-players");
+      container.innerHTML = "";
+      dPlayers.forEach((p, idx) => {
+        const box = document.createElement("div");
+        box.className = "player-box" +
+          (idx === dTurn && !dGameOver ? " active-turn" : "") +
+          (p.coins === 0 && idx !== dTurn ? " eliminated" : "");
+        box.innerHTML = `<div class="player-name">${p.name}</div><div class="player-coins">🪙 ${p.coins}</div>`;
+        container.appendChild(box);
+      });
+      document.getElementById("dreidel-pot").textContent = `Center Pot: ${dPot} Coins`;
+    }
+
+    function playerSpinDreidel() {
+      if (dSpinning || dGameOver || dTurn !== 0) return;
+      executeDreidelTurn();
+    }
+
+    function executeDreidelTurn() {
+      dSpinning = true;
+      document.getElementById("spin-dreidel-btn").disabled = true;
+      const current = dPlayers[dTurn];
+      const side = DREIDEL_SIDES[Math.floor(Math.random() * DREIDEL_SIDES.length)];
+      dAngle += 1440;
+      document.getElementById("dreidel-spinner").style.transform = `rotateY(${dAngle}deg)`;
+      document.getElementById("dreidel-status").textContent = `${current.name} is spinning...`;
+
+      setTimeout(() => {
+        document.getElementById("dreidel-letter").textContent = side.letter;
+        document.getElementById("dreidel-sub").textContent = side.name;
+        let msg = `${current.name} spun ${side.name} (${side.letter}) — `;
+        if (side.action === "nothing") msg += "Nothing happens.";
+        else if (side.action === "all") { msg += `Wins all ${dPot} coins!`; current.coins += dPot; dPot = 0; }
+        else if (side.action === "half") {
+          const half = Math.ceil(dPot / 2);
+          msg += `Takes ${half} coins!`;
+          current.coins += half; dPot -= half;
+        } else if (side.action === "put") {
+          if (current.coins > 0) { current.coins--; dPot++; msg += "Puts 1 coin in the pot."; }
+          else msg += "Out of coins!";
+        }
+
+        if (dPot === 0) { anteDreidelPot(); msg += " Pot refilled!"; }
+        const activePlayers = dPlayers.filter(p => p.coins > 0);
+        if (dPlayers[0].coins === 0 && dPot === 0) {
+          dGameOver = true; renderDreidel();
+          document.getElementById("dreidel-status").textContent = "You ran out of coins! Game Over.";
+          dSpinning = false; return;
+        }
+        if (activePlayers.length === 1) {
+          dGameOver = true; renderDreidel();
+          document.getElementById("dreidel-status").textContent = `${activePlayers[0].name} won all the gelt!`;
+          dSpinning = false; return;
+        }
+
+        do { dTurn = (dTurn + 1) % dPlayers.length; } while (dPlayers[dTurn].coins === 0);
+        renderDreidel();
+        document.getElementById("dreidel-status").textContent = msg;
+        dSpinning = false;
+
+        if (dPlayers[dTurn].isAI && activeGame === "dreidel") setTimeout(executeDreidelTurn, 1100);
+        else document.getElementById("spin-dreidel-btn").disabled = false;
+      }, 750);
+    }
+
+    /* 6. CLASSIC SNAKE */
+    const sCanvas = document.getElementById("snake-canvas");
+    const sCtx = sCanvas.getContext("2d");
+    const GRID = 20, TILE_COUNT = sCanvas.width / GRID;
+    let snake = [], snakeDir = { x: 1, y: 0 }, nextSnakeDir = { x: 1, y: 0 };
+    let apple = { x: 14, y: 10 }, snakeScore = 0, snakeBest = 0, snakeOver = false;
+
+    function spawnApple() {
+      let valid = false;
+      while (!valid) {
+        apple = { x: Math.floor(Math.random() * TILE_COUNT), y: Math.floor(Math.random() * TILE_COUNT) };
+        valid = !snake.some(seg => seg.x === apple.x && seg.y === apple.y);
+      }
+    }
+
+    function startSnake() {
+      clearInterval(snakeTimer);
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      snakeDir = { x: 1, y: 0 }; nextSnakeDir = { x: 1, y: 0 };
+      snakeScore = 0; snakeOver = false;
+      spawnApple(); updateSnakeHUD(); drawSnake();
+      snakeTimer = setInterval(stepSnake, 115);
+    }
+
+    function updateSnakeHUD() {
+      document.getElementById("snake-hud").textContent = `Score: ${snakeScore} | Best: ${snakeBest}`;
+    }
+
+    function stepSnake() {
+      if (activeGame !== "snake" || snakeOver) return;
+      snakeDir = nextSnakeDir;
+      const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+      if (head.x < 0 || head.x >= TILE_COUNT || head.y < 0 || head.y >= TILE_COUNT ||
+          snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+        snakeOver = true; clearInterval(snakeTimer); drawSnake(); return;
+      }
+      snake.unshift(head);
+      if (head.x === apple.x && head.y === apple.y) {
+        snakeScore++;
+        if (snakeScore > snakeBest) snakeBest = snakeScore;
+        updateSnakeHUD(); spawnApple();
+      } else snake.pop();
+      drawSnake();
+    }
+
+    function drawSnake() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      sCtx.fillStyle = "#f7768e";
+      sCtx.beginPath();
+      sCtx.arc(apple.x * GRID + GRID / 2, apple.y * GRID + GRID / 2, GRID / 2 - 2, 0, Math.PI * 2);
+      sCtx.fill();
+
+      snake.forEach((seg, idx) => {
+        sCtx.fillStyle = idx === 0 ? "#a6e3a1" : "#9ece6a";
+        sCtx.fillRect(seg.x * GRID + 1, seg.y * GRID + 1, GRID - 2, GRID - 2);
+      });
+
+      if (snakeOver) {
+        sCtx.fillStyle = "rgba(0,0,0,0.65)";
+        sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+        sCtx.fillStyle = "#fff";
+        sCtx.font = "26px system-ui, sans-serif";
+        sCtx.textAlign = "center";
+        sCtx.fillText("Game Over", sCanvas.width / 2, 185);
+        sCtx.font = "16px system-ui, sans-serif";
+        sCtx.fillText(`Score: ${snakeScore} — Press Space`, sCanvas.width / 2, 218);
+        sCtx.textAlign = "left";
+      }
+    }
+
+    /* 7. MEMORY MATCH */
+    const MEM_ICONS = ["🚀", "🎸", "🍕", "🦊", "💎", "⚡", "🎯", "🌈"];
+    let memCards = [], memFlipped = [], memMatched = 0, memMoves = 0, memLock = false;
+
+    function initMemory() {
+      const deck = [...MEM_ICONS, ...MEM_ICONS];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      memCards = deck.map((icon, idx) => ({ id: idx, icon, flipped: false, matched: false }));
+      memFlipped = []; memMatched = 0; memMoves = 0; memLock = false;
+      document.getElementById("memory-msg").textContent = "Click any two cards to find a match!";
+      renderMemory();
+    }
+
+    function renderMemory() {
+      document.getElementById("memory-stats").textContent = `Moves: ${memMoves} | Pairs Found: ${memMatched} / 8`;
+      const grid = document.getElementById("memory-grid");
+      grid.innerHTML = "";
+      memCards.forEach((card, idx) => {
+        const el = document.createElement("div");
+        el.className = "mem-card" + (card.flipped ? " flipped" : "") + (card.matched ? " matched" : "");
+        el.textContent = (card.flipped || card.matched) ? card.icon : "?";
+        el.onclick = () => flipMemCard(idx);
+        grid.appendChild(el);
+      });
+    }
+
+    function flipMemCard(idx) {
+      if (memLock || memCards[idx].flipped || memCards[idx].matched) return;
+      memCards[idx].flipped = true;
+      memFlipped.push(idx);
+      renderMemory();
+
+      if (memFlipped.length === 2) {
+        memMoves++;
+        memLock = true;
+        const [a, b] = memFlipped;
+        if (memCards[a].icon === memCards[b].icon) {
+          memCards[a].matched = true; memCards[b].matched = true;
+          memMatched++; memFlipped = []; memLock = false;
+          document.getElementById("memory-msg").textContent =
+            memMatched === 8 ? `You matched all 8 pairs in ${memMoves} moves!` : "Match found!";
+          renderMemory();
+        } else {
+          document.getElementById("memory-msg").textContent = "Not a match—try again!";
+          setTimeout(() => {
+            memCards[a].flipped = false; memCards[b].flipped = false;
+            memFlipped = []; memLock = false; renderMemory();
+          }, 700);
+        }
+      }
+    }
+
+    /* 8. HIGHER OR LOWER */
+    const SUITS = [
+      { sym: "♠", color: "black" },
+      { sym: "♣", color: "black" },
+      { sym: "♥", color: "red" },
+      { sym: "♦", color: "red" }
+    ];
+    const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    let currentCard = null, hiLoStreak = 0, hiLoBest = 0;
+
+    function drawRandomCard() {
+      return {
+        val: Math.floor(Math.random() * 13) + 1,
+        suit: SUITS[Math.floor(Math.random() * SUITS.length)]
+      };
+    }
+
+    function renderHiLoCard() {
+      const cardEl = document.getElementById("hilo-card");
+      cardEl.className = "playing-card " + currentCard.suit.color;
+      document.getElementById("hilo-rank").textContent = RANKS[currentCard.val];
+      document.getElementById("hilo-suit").textContent = currentCard.suit.sym;
+      document.getElementById("hilo-stats").textContent =
+        `Current Streak: ${hiLoStreak} | Best Streak: ${hiLoBest}`;
+    }
+
+    function initHiLo() {
+      currentCard = drawRandomCard();
+      hiLoStreak = 0;
+      document.getElementById("hilo-msg").textContent = "Will the next card be Higher or Lower?";
+      renderHiLoCard();
+    }
+
+    function guessHiLo(choice) {
+      const next = drawRandomCard();
+      const prevVal = currentCard.val;
+      currentCard = next;
+
+      if (next.val === prevVal) {
+        document.getElementById("hilo-msg").textContent =
+          `Tie (${RANKS[next.val]})! Streak stays at ${hiLoStreak}.`;
+      } else if ((choice === "higher" && next.val > prevVal) || (choice === "lower" && next.val < prevVal)) {
+        hiLoStreak++;
+        if (hiLoStreak > hiLoBest) hiLoBest = hiLoStreak;
+        document.getElementById("hilo-msg").textContent =
+          `Correct! Drew ${RANKS[next.val]}${next.suit.sym}. Streak: ${hiLoStreak}!`;
+      } else {
+        const lostStreak = hiLoStreak;
+        hiLoStreak = 0;
+        document.getElementById("hilo-msg").textContent =
+          `Wrong! Drew ${RANKS[next.val]}${next.suit.sym}. Lost a streak of ${lostStreak}.`;
+      }
+      renderHiLoCard();
+    }
+
+    function bankHiLo() {
+      if (hiLoStreak === 0) {
+        document.getElementById("hilo-msg").textContent = "Build a streak first before banking!";
+        return;
+      }
+      const banked = hiLoStreak;
+      if (banked > hiLoBest) hiLoBest = banked;
+      hiLoStreak = 0;
+      currentCard = drawRandomCard();
+      document.getElementById("hilo-msg").textContent = `Banked a streak of ${banked}! Starting fresh.`;
+      renderHiLoCard();
+    }
+  </script>
+</body>
+</html>
