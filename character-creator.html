@@ -122,6 +122,8 @@
     .btn-random { background: #6366f1; color: #fff; }
     .btn-gallery { background: #10b981; color: #fff; }
     .btn-trash { background: #ef4444; color: #fff; }
+    .btn-update { background: #0ea5e9; color: #fff; }
+    .gallery-warning { background: #7f1d1d; color: #fff; padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-size: 0.9rem; }
 
     /* Art Gallery Section */
     .gallery-section {
@@ -410,6 +412,7 @@
 
       <div class="actions">
         <button id="randomBtn" class="btn-random" type="button">Randomize</button>
+        <button id="updateGalleryBtn" class="btn-update" type="button" hidden>Update in Gallery</button>
         <button id="addGalleryBtn" class="btn-gallery" type="button">Put in Art Gallery</button>
         <button id="trashBtn" class="btn-trash" type="button">Throw Away</button>
       </div>
@@ -424,6 +427,7 @@
         <button id="clearFiltersBtn" class="btn-clear-filters" type="button">Clear Filters</button>
       </div>
     </div>
+    <div id="galleryWarning" class="gallery-warning" hidden></div>
     <div id="tagBar" class="tag-bar"></div>
     <div id="galleryGrid" class="gallery-grid"></div>
   </div>
@@ -513,8 +517,17 @@
       });
     }
 
+    // True when the current design differs from the blank starting design.
+    function hasUnsavedChanges() {
+      const defaults = state.kind === "companion" ? defaultCompanionState : defaultCharacterState;
+      return Object.keys(defaults).some((k) => state[k] !== defaults[k]);
+    }
+
     function switchMode(newKind) {
       if (state.kind === newKind) return;
+      if (hasUnsavedChanges() && editingId === null &&
+          !confirm("Switch modes? Your current design will be cleared unless you put it in the Art Gallery first.")) return;
+      setEditing(null);
       const defaults = newKind === "companion" ? defaultCompanionState : defaultCharacterState;
       Object.keys(state).forEach((k) => delete state[k]);
       Object.assign(state, defaults);
@@ -652,7 +665,9 @@
         targetCtx.stroke();
       } else if (charState.hairStyle === "curly") {
         const puffs = [[96,95],[104,70],[126,58],[154,58],[176,70],[184,95]];
-        puffs.forEach(([px, py]) => {
+        // Under a beanie or wizard hat only the side puffs peek out.
+        const underHat = ["beanie", "wizard"].includes(charState.headwear);
+        puffs.filter(([, py]) => !underHat || py >= 90).forEach(([px, py]) => {
           targetCtx.beginPath();
           targetCtx.arc(px, py, 22, 0, Math.PI * 2);
           targetCtx.fill();
@@ -1132,7 +1147,7 @@
         targetCtx.fill();
         targetCtx.stroke();
       } else if (compState.compGear === "crown") {
-        const crownY = isSlime ? 144 : 106;
+        const crownY = isSlime ? 144 : compState.species === "owl" ? 136 : 106;
         targetCtx.fillStyle = "#facc15";
         targetCtx.beginPath();
         targetCtx.moveTo(114, crownY);
@@ -1146,7 +1161,7 @@
         targetCtx.fill();
         targetCtx.stroke();
       } else if (compState.compGear === "wizard") {
-        const hatY = isSlime ? 148 : 112;
+        const hatY = isSlime ? 148 : compState.species === "owl" ? 140 : 112;
         targetCtx.beginPath();
         targetCtx.moveTo(92, hatY);
         targetCtx.lineTo(188, hatY);
@@ -1212,6 +1227,8 @@
     });
 
     document.getElementById("trashBtn").addEventListener("click", () => {
+      if (hasUnsavedChanges() && !confirm("Throw away this design and start over?")) return;
+      setEditing(null);
       const defaults = state.kind === "companion" ? defaultCompanionState : defaultCharacterState;
       Object.keys(state).forEach((k) => delete state[k]);
       Object.assign(state, defaults);
@@ -1222,12 +1239,51 @@
     // Art Gallery Storage, Search & Filter Tags
     const GALLERY_KEY = "characterArtGallery";
     const gallerySearch = document.getElementById("gallerySearch");
-    let gallery = JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]");
+    let gallery = [];
+    try { gallery = JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]"); } catch (e) { gallery = []; }
+    if (!Array.isArray(gallery)) gallery = [];
     let activeTag = "all";
 
+    // Pictures are no longer stored: each one is redrawn from its saved settings.
+    // A stored picture took about 30 KB, which filled the browser's storage after
+    // about 165 entries. Settings alone take well under 1 KB each.
+    let hadStoredImages = false;
+    gallery.forEach((item) => { if (item && item.data && item.image) { delete item.image; hadStoredImages = true; } });
+    if (hadStoredImages) {
+      try { localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery)); } catch (e) {}
+    }
+    const thumbCache = new Map();
+    const thumbCanvas = document.createElement("canvas");
+    thumbCanvas.width = canvas.width;
+    thumbCanvas.height = canvas.height;
+    function thumbnailFor(item) {
+      if (!thumbCache.has(item.id)) {
+        const tctx = thumbCanvas.getContext("2d");
+        const full = { ...(item.data.kind === "companion" ? defaultCompanionState : defaultCharacterState), ...item.data };
+        if (full.kind === "companion") renderCompanion(tctx, full); else renderCharacter(tctx, full);
+        thumbCache.set(item.id, thumbCanvas.toDataURL("image/png"));
+      }
+      return thumbCache.get(item.id);
+    }
+
     function saveGallery() {
-      localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery));
+      const warning = document.getElementById("galleryWarning");
+      try {
+        localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery));
+        warning.hidden = true;
+      } catch (e) {
+        warning.textContent = "⚠️ The gallery couldn't be saved because this browser's storage is full. Remove some entries, or new ones will disappear when you refresh.";
+        warning.hidden = false;
+      }
       renderGallery();
+    }
+
+    // Editing an existing gallery entry: "Update in Gallery" saves over it.
+    let editingId = null;
+    function setEditing(id) {
+      editingId = id;
+      document.getElementById("updateGalleryBtn").hidden = id === null;
+      document.getElementById("addGalleryBtn").textContent = id === null ? "Put in Art Gallery" : "Save as New";
     }
 
     function renderTagBar() {
@@ -1312,7 +1368,7 @@
         const card = document.createElement("div");
         card.className = "art-card";
         card.innerHTML = `
-          <img src="${item.image}" alt="${item.data.name || "Unnamed"}" />
+          <img alt="" />
           <div class="card-title"></div>
           <div class="card-tags"></div>
           <div class="card-btns">
@@ -1322,6 +1378,9 @@
         `;
 
         card.querySelector(".card-title").textContent = item.data.name || "Unnamed";
+        const img = card.querySelector("img");
+        img.src = item.image || thumbnailFor(item);
+        img.alt = item.data.name || "Unnamed";
 
         const tagsWrap = card.querySelector(".card-tags");
         tags.forEach((tag) => {
@@ -1340,6 +1399,7 @@
           const defaults = isComp ? defaultCompanionState : defaultCharacterState;
           Object.keys(state).forEach((k) => delete state[k]);
           Object.assign(state, defaults, item.data);
+          setEditing(item.id);
           syncInputs();
           updatePreview();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1348,7 +1408,10 @@
         card.querySelector(".btn-del").addEventListener("click", () => {
           const idx = gallery.findIndex((g) => g.id === item.id);
           if (idx !== -1) {
+            if (!confirm(`Remove "${item.data.name || "Unnamed"}" from the gallery?`)) return;
             gallery.splice(idx, 1);
+            thumbCache.delete(item.id);
+            if (editingId === item.id) setEditing(null);
             saveGallery();
           }
         });
@@ -1366,14 +1429,23 @@
     });
 
     document.getElementById("addGalleryBtn").addEventListener("click", () => {
-      const snapshot = canvas.toDataURL("image/png");
       const entry = {
         id: Date.now() + Math.random(),
-        image: snapshot,
         data: { ...state }
       };
       entry.tags = buildItemTags(entry);
       gallery.unshift(entry);
+      setEditing(entry.id);
+      saveGallery();
+    });
+
+    document.getElementById("updateGalleryBtn").addEventListener("click", () => {
+      const item = gallery.find((g) => g.id === editingId);
+      if (!item) { setEditing(null); return; }
+      item.data = { ...state };
+      delete item.tags;
+      item.tags = buildItemTags(item);
+      thumbCache.delete(item.id);
       saveGallery();
     });
 

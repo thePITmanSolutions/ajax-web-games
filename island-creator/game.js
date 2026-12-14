@@ -96,12 +96,17 @@ const SFX = {
   gull() { this.play("sine", 1400, 1950, 0.09, 0.04); this.play("sine", 1950, 1150, 0.18, 0.04, 0.09); }
 };
 
-let state = {
-  coins: 220, fishCaught: 0, mins: 480, weatherIdx: 0,
-  grid: Array.from({ length: ROWS }, () => Array(COLS).fill("water")),
-  villagers: [], shops: [], boats: [], crabs: [], fish: [], gulls: [],
-  upgrades: {}
-};
+function freshState() {
+  return {
+    coins: 220, fishCaught: 0, mins: 480, weatherIdx: 0,
+    grid: Array.from({ length: ROWS }, () => Array(COLS).fill("water")),
+    villagers: [], shops: [], boats: [], crabs: [], fish: [], gulls: [],
+    upgrades: {}
+  };
+}
+let state = freshState();
+// Frame-rate factor: 1 at 60 fps, so the game runs at the same speed on 60 Hz and 120 Hz screens.
+let F = 1, lastFrame = 0;
 
 let selectedTool = "sand", popups = [];
 const drops = Array.from({ length: 50 }, () => ({ x: Math.random() * 640, y: Math.random() * 480, s: 4 + Math.random() * 4 }));
@@ -148,10 +153,35 @@ function generateIsland() {
     }
   }
   sync();
+  moveVillagersToLand();
   spawnWildlife();
   if (state.shops[0] && state.villagers[0]) state.shops[0].keeper = state.villagers[0].name;
   log("New island generated! Click fish shadows to catch fish.");
   renderUI();
+}
+
+function waterTiles() {
+  const water = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (state.grid[r][c] === "water") water.push({ x: c * TILE + 20, y: r * TILE + 20 });
+  }
+  return water;
+}
+
+function newFish(water = waterTiles()) {
+  const w = water[Math.floor(Math.random() * water.length)] || { x: 40, y: 40 };
+  return { x: w.x, y: w.y, a: Math.random() * 6.28, big: Math.random() < 0.25 };
+}
+
+// Put any villager who ended up in the water (e.g. after a new island) back on land.
+function moveVillagersToLand() {
+  state.villagers.forEach(v => {
+    const t = state.grid[Math.floor(v.y / TILE)]?.[Math.floor(v.x / TILE)];
+    if (!t || t === "water" || t === "dock") {
+      const land = nearestTile(v.x, v.y, "grass") || nearestTile(v.x, v.y, "sand") || { x: 320, y: 240 };
+      v.x = v.tx = land.x; v.y = v.ty = land.y; v.target = null;
+    }
+  });
 }
 
 function spawnWildlife() {
@@ -166,10 +196,7 @@ function spawnWildlife() {
     const s = sand[Math.floor(Math.random() * sand.length)] || { x: 200, y: 200 };
     return { x: s.x, y: s.y, dir: 1, t: 50 };
   });
-  state.fish = Array.from({ length: 7 }, () => {
-    const w = water[Math.floor(Math.random() * water.length)] || { x: 40, y: 40 };
-    return { x: w.x, y: w.y, a: Math.random() * 6.28, big: Math.random() < 0.25 };
-  });
+  state.fish = Array.from({ length: 7 }, () => newFish(water));
   state.gulls = Array.from({ length: 4 }, () => ({
     x: Math.random() * 640, y: Math.random() * 480, vx: (Math.random() < 0.5 ? 1 : -1) * 0.7, vy: (Math.random() - 0.5) * 0.4, f: Math.random() * 6
   }));
@@ -287,7 +314,30 @@ function buyItem(idx) {
   checkPartners(); renderUI();
 }
 
+let panelPending = false, lastPanelSig = "";
+function panelBusy() {
+  const a = document.activeElement;
+  return a && a.tagName === "SELECT" && a.closest(".side-panel");
+}
+
 function renderUI() {
+  renderStats();
+  // Rebuilding the panel while a dropdown is open would close it, so wait until it's done.
+  if (panelBusy()) { panelPending = true; return; }
+  panelPending = false;
+  // Only rebuild the side panel when something shown in it actually changed.
+  const sig = JSON.stringify([
+    state.shops.map(s => [s.id, s.keeper, s.served, s.rev]),
+    state.villagers.map(v => [v.name, v.hearts, v.hurt, v.partner]),
+    state.upgrades, hasHosp()
+  ]);
+  if (sig === lastPanelSig) return;
+  lastPanelSig = sig;
+  renderPanels();
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (panelPending && !panelBusy()) renderUI(); }, 0));
+
+function renderStats() {
   const h = Math.floor(state.mins / 60) % 24, m = Math.floor(state.mins % 60);
   const clock = String(h % 12 || 12).padStart(2, "0") + ":" + String(m).padStart(2, "0") + (h >= 12 ? " PM " : " AM ") + (isNight() ? "🌙" : "☀️");
   document.getElementById("coins").textContent = state.coins;
@@ -297,7 +347,9 @@ function renderUI() {
   document.getElementById("pop").textContent = state.villagers.length;
   document.getElementById("boats").textContent = state.boats.length;
   document.getElementById("fishCaught").textContent = state.fishCaught;
+}
 
+function renderPanels() {
   // Hospital
   const hurtCnt = state.villagers.filter(v => v.hurt).length;
   document.getElementById("hospitalPanel").innerHTML = '<div class="card"><strong>' +
@@ -331,7 +383,10 @@ function renderUI() {
     div.innerHTML = '<strong>' + u.name + '</strong> ' + (owned ? "✅" : "($" + u.cost + ")") + '<div style="color:#94a3b8;font-size:0.75rem">' + u.desc + '</div>';
     if (!owned) {
       const b = document.createElement("button"); b.textContent = "Buy ($" + u.cost + ")";
-      b.onclick = () => { if (state.coins >= u.cost) { state.coins -= u.cost; state.upgrades[u.key] = true; SFX.chime(); renderUI(); } };
+      b.onclick = () => {
+        if (state.coins < u.cost) { log("⚠️ Need $" + u.cost + " for " + u.name + "."); return; }
+        state.coins -= u.cost; state.upgrades[u.key] = true; SFX.chime(); renderUI();
+      };
       div.appendChild(b);
     }
     uBox.appendChild(div);
@@ -347,7 +402,10 @@ function renderUI() {
       '<div class="heart-bar"><div class="heart-fill" style="width:' + v.hearts + '%"></div></div>';
     const row = document.createElement("div"); row.className = "btn-row";
     const g = document.createElement("button"); g.textContent = "🎁 Gift ($15)";
-    g.onclick = () => { if (state.coins >= 15) { state.coins -= 15; v.hearts = Math.min(100, v.hearts + (state.upgrades.gift ? 30 : 15)); SFX.chime(); checkPartners(); renderUI(); } };
+    g.onclick = () => {
+      if (state.coins < 15) { log("⚠️ Need $15 for a gift."); return; }
+      state.coins -= 15; v.hearts = Math.min(100, v.hearts + (state.upgrades.gift ? 30 : 15)); SFX.chime(); checkPartners(); renderUI();
+    };
     const hBtn = document.createElement("button"); hBtn.className = v.hurt ? "heal-btn" : "hurt-btn";
     hBtn.textContent = v.hurt ? "💊 Treat ($20)" : "🩹 Hurt Character";
     hBtn.onclick = () => toggleHurt(i);
@@ -369,8 +427,21 @@ document.getElementById("btnGen").onclick = generateIsland;
 document.getElementById("btnTime").onclick = () => { state.mins = (state.mins + 240) % 1440; renderUI(); };
 document.getElementById("btnWeather").onclick = () => { state.weatherIdx = (state.weatherIdx + 1) % 3; SFX.ambient(); renderUI(); };
 document.getElementById("btnSave").onclick = () => { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); log("💾 Saved!"); };
-document.getElementById("btnLoad").onclick = () => { const d = localStorage.getItem(SAVE_KEY); if (d) { state = JSON.parse(d); SFX.ambient(); renderUI(); } };
-document.getElementById("btnReset").onclick = () => { state.coins = 220; state.upgrades = {}; generateIsland(); };
+document.getElementById("btnLoad").onclick = () => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { d = null; }
+  if (!d || !Array.isArray(d.grid)) { log("📂 No saved island found yet. Press 💾 Save first."); return; }
+  state = Object.assign(freshState(), d); // fills in anything an older save is missing
+  SFX.ambient(); log("📂 Loaded your saved island!"); renderUI();
+};
+// Reset starts completely fresh: coins, upgrades, villagers, fish count, time and weather.
+document.getElementById("btnReset").onclick = () => {
+  state = freshState();
+  SFX.ambient();
+  document.getElementById("eventLog").innerHTML = "";
+  generateIsland();
+  log("🔄 Island reset. Fresh start!");
+};
 
 canvas.addEventListener("click", e => {
   const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -388,8 +459,10 @@ canvas.addEventListener("click", e => {
   state.coins -= t.cost; state.grid[r][c] = t.id; SFX.build(); sync(); renderUI();
 });
 
-function loop() {
-  state.mins = (state.mins + 0.2) % 1440;
+function loop(now = performance.now()) {
+  F = lastFrame ? Math.min(3, (now - lastFrame) / (1000 / 60)) : 1;
+  lastFrame = now;
+  state.mins = (state.mins + 0.2 * F) % 1440;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, t = state.grid[r][c];
@@ -411,22 +484,23 @@ function loop() {
   // Wildlife & Boats
   state.fish.forEach(f => {
     f.a += (Math.random() - 0.5) * 0.1;
-    const nx = f.x + Math.cos(f.a) * 0.45, ny = f.y + Math.sin(f.a) * 0.45;
+    const nx = f.x + Math.cos(f.a) * 0.45 * F, ny = f.y + Math.sin(f.a) * 0.45 * F;
     if (state.grid[Math.floor(ny / TILE)]?.[Math.floor(nx / TILE)] === "water") { f.x = nx; f.y = ny; } else f.a += 2.5;
     ctx.fillStyle = "rgba(3,45,75,0.55)"; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.big ? 10 : 7, 3.5, f.a, 0, 6.28); ctx.fill();
   });
   state.crabs.forEach(c => {
-    if (--c.t <= 0) { c.dir *= -1; c.t = 50; }
-    if (state.grid[Math.floor(c.y / TILE)]?.[Math.floor((c.x + c.dir * 0.4) / TILE)] === "sand") c.x += c.dir * 0.4; else c.dir *= -1;
+    c.t -= F;
+    if (c.t <= 0) { c.dir *= -1; c.t = 50; }
+    if (state.grid[Math.floor(c.y / TILE)]?.[Math.floor((c.x + c.dir * 0.4 * F) / TILE)] === "sand") c.x += c.dir * 0.4 * F; else c.dir *= -1;
     ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.ellipse(c.x, c.y, 4, 2.8, 0, 0, 6.28); ctx.fill();
   });
   state.gulls.forEach(g => {
-    g.x = (g.x + g.vx + 680) % 680 - 20; g.y = (g.y + g.vy + 520) % 520 - 20; g.f += 0.15;
+    g.x = (g.x + 20 + g.vx * F + 680) % 680 - 20; g.y = (g.y + 20 + g.vy * F + 520) % 520 - 20; g.f += 0.15 * F;
     if (Math.random() < 0.0005) SFX.gull();
     ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(g.x - 6, g.y + Math.sin(g.f) * 4); ctx.lineTo(g.x, g.y); ctx.lineTo(g.x + 6, g.y + Math.sin(g.f) * 4); ctx.stroke();
   });
   state.boats.forEach(b => {
-    if (state.grid[Math.floor((b.y + b.vy) / TILE)]?.[Math.floor((b.x + b.vx) / TILE)] === "water") { b.x += b.vx; b.y += b.vy; } else { b.vx *= -1; b.vy *= -1; }
+    if (state.grid[Math.floor((b.y + b.vy * F) / TILE)]?.[Math.floor((b.x + b.vx * F) / TILE)] === "water") { b.x += b.vx * F; b.y += b.vy * F; } else { b.vx *= -1; b.vy *= -1; }
     ctx.fillStyle = "#78350f"; ctx.beginPath(); ctx.arc(b.x, b.y, 8, 0, Math.PI); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(b.x, b.y - 12); ctx.lineTo(b.x + 8, b.y - 2); ctx.lineTo(b.x, b.y - 2); ctx.fill();
   });
@@ -439,11 +513,11 @@ function loop() {
     else if (isNight() && !state.upgrades.nightMarket) { const h = nearestTile(v.x, v.y, "house"); if (h) { v.tx = h.x; v.ty = h.y; } }
     else if (job) { v.tx = job.c * TILE + 26; v.ty = job.r * TILE + 33; }
     else {
-      v.cd -= WEATHERS[state.weatherIdx].traffic * (state.upgrades.ads ? 2 : 1);
+      v.cd -= WEATHERS[state.weatherIdx].traffic * (state.upgrades.ads ? 2 : 1) * F;
       if (v.target) {
         const ts = openShops.find(s => s.id === v.target);
         if (!ts) v.target = null; else { v.tx = ts.c * TILE + 11; v.ty = ts.r * TILE + 35; }
-      } else if (v.cd <= 0 && openShops.length && Math.random() < 0.015) {
+      } else if (v.cd <= 0 && openShops.length && Math.random() < 0.015 * F) {
         v.target = openShops[Math.floor(Math.random() * openShops.length)].id;
       }
     }
@@ -462,7 +536,10 @@ function loop() {
         const nr = Math.floor(v.y / TILE) + Math.floor(Math.random() * 3) - 1, nc = Math.floor(v.x / TILE) + Math.floor(Math.random() * 3) - 1;
         if (state.grid[nr]?.[nc] && state.grid[nr][nc] !== "water") { v.tx = nc * TILE + 20; v.ty = nr * TILE + 20; }
       }
-    } else { v.x += (dx / d) * (v.hurt ? 0.3 : 0.7); v.y += (dy / d) * (v.hurt ? 0.3 : 0.7); }
+    } else {
+      const step = Math.min(d, (v.hurt ? 0.3 : 0.7) * F);
+      v.x += (dx / d) * step; v.y += (dy / d) * step;
+    }
 
     ctx.fillStyle = v.color; ctx.beginPath(); ctx.arc(v.x, v.y, 5, 0, 6.28); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
@@ -473,22 +550,28 @@ function loop() {
   if (isNight()) {
     ctx.fillStyle = "rgba(2, 6, 23, 0.52)"; ctx.fillRect(0, 0, 640, 480);
     flies.forEach(f => {
-      f.p += 0.05; ctx.fillStyle = "rgba(190,242,100," + ((Math.sin(f.p) + 1) * 0.4) + ")";
+      f.p += 0.05 * F; ctx.fillStyle = "rgba(190,242,100," + ((Math.sin(f.p) + 1) * 0.4) + ")";
       ctx.beginPath(); ctx.arc(f.x + Math.cos(f.p) * 8, f.y + Math.sin(f.p) * 8, 2, 0, 6.28); ctx.fill();
     });
   }
   if (state.weatherIdx > 0) {
     ctx.strokeStyle = "rgba(186,230,253,0.6)";
-    drops.forEach(d => { d.y = (d.y + d.s) % 480; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + 7); ctx.stroke(); });
+    drops.forEach(d => { d.y = (d.y + d.s * F) % 480; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + 7); ctx.stroke(); });
   }
-  popups.forEach(p => { p.y -= 0.4; p.life--; ctx.fillStyle = p.color; ctx.font = "bold 12px sans-serif"; ctx.fillText(p.text, p.x, p.y); });
+  popups.forEach(p => { p.y -= 0.4 * F; p.life -= F; ctx.fillStyle = p.color; ctx.font = "bold 12px sans-serif"; ctx.fillText(p.text, p.x, p.y); });
   popups = popups.filter(p => p.life > 0);
   requestAnimationFrame(loop);
 }
 
 setInterval(() => {
   state.coins += calcIncome();
-  if (state.fish.length < 7) spawnWildlife();
+  // Fish come back slowly, one at a time. Crabs and gulls stay where they are.
+  if (state.fish.length < 7 && Math.random() < 0.35) state.fish.push(newFish());
+  // Island life has small accidents now and then (more likely in storms).
+  const healthy = state.villagers.filter(v => !v.hurt);
+  if (healthy.length && Math.random() < (state.weatherIdx === 2 ? 0.03 : 0.012)) {
+    toggleHurt(state.villagers.indexOf(healthy[Math.floor(Math.random() * healthy.length)]));
+  }
   if (Math.random() < 0.1) { state.weatherIdx = (state.weatherIdx + 1) % 3; SFX.ambient(); }
   renderUI();
 }, 3000);

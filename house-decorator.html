@@ -674,6 +674,12 @@
       freeplayToggleBtn.classList.toggle("active", isFreePlay);
       freeplayToggleBtn.textContent = isFreePlay ? "🎨 Free-Play: ON" : "🎨 Free-Play: OFF";
 
+      if (!isFreePlay) {
+        // Stars earned while decorating for free don't pay coins afterwards.
+        Object.values(houseState).forEach((st) => {
+          st.claimedStars = Math.max(st.claimedStars, calculateStars(st.items));
+        });
+      }
       if (isFreePlay) {
         challengeBanner.classList.remove("active");
         hintText.textContent = "Free-Play Mode is active: all luxury items are unlocked and client challenges are paused.";
@@ -687,11 +693,18 @@
       updateRating();
     });
 
+    // An item counts as a floor item when its bottom edge reaches down near the floor
+    // (the floor starts 335px from the top of the room). Items higher up are wall items.
+    const FLOOR_ITEM_BOTTOM = 295;
+    function isFloorItem(i) {
+      const half = 28; // items are about 56px tall before scaling
+      return i.top + half + half * (i.scale || 1) >= FLOOR_ITEM_BOTTOM;
+    }
     function calculateStars(items) {
       const total = items.length;
       const uniqueTypes = new Set(items.map((i) => i.emoji)).size;
-      const hasFloorItems = items.some((i) => i.top >= 220);
-      const hasWallItems = items.some((i) => i.top < 220);
+      const hasFloorItems = items.some((i) => isFloorItem(i));
+      const hasWallItems = items.some((i) => !isFloorItem(i));
 
       if (total >= 6 && uniqueTypes >= 4 && hasFloorItems && hasWallItems) return 5;
       if (total >= 4 && uniqueTypes >= 3 && hasFloorItems && hasWallItems) return 4;
@@ -755,6 +768,7 @@
       if (!activeChallenge || completeChallengeBtn.disabled) return;
       coins += activeChallenge.reward;
       completedChallengeIds.add(activeChallenge.id);
+      persist();
       updateCoinsDisplay();
       closeChallengeWithCooldown();
     });
@@ -765,6 +779,45 @@
 
     function updateCoinsDisplay() {
       coinCountEl.textContent = isFreePlay ? "∞" : String(coins);
+      persist();
+    }
+
+    // ---- Saving: everything is kept in this browser and restored on the next visit ----
+    const SAVE_KEY = "house_decorator_save_v1";
+    let loadingSave = true; // don't save while the page is still starting up
+    function persist() {
+      if (loadingSave) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          coins, isFreePlay, currentRoomKey, topZ,
+          unlocked: [...unlockedShopItems],
+          completed: [...completedChallengeIds],
+          actionsUntilNextChallenge,
+          customRooms: Object.fromEntries(Object.entries(roomConfigs).filter(([, c]) => c.custom).map(([k, c]) => [k, c.name])),
+          houseState
+        }));
+      } catch (e) { /* storage full or blocked: keep playing without saving */ }
+    }
+    function restoreSave() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { d = null; }
+      if (!d || typeof d !== "object") return;
+      if (Number.isFinite(d.coins)) coins = d.coins;
+      isFreePlay = !!d.isFreePlay;
+      (d.unlocked || []).forEach((id) => unlockedShopItems.add(id));
+      completedChallengeIds = new Set(d.completed || []);
+      if (Number.isFinite(d.actionsUntilNextChallenge)) actionsUntilNextChallenge = d.actionsUntilNextChallenge;
+      if (Number.isFinite(d.topZ)) topZ = d.topZ;
+      Object.entries(d.customRooms || {}).forEach(([key, name]) => {
+        roomConfigs[key] = { name, custom: true, catalog: customCatalog };
+      });
+      Object.entries(d.houseState || {}).forEach(([key, st]) => {
+        if (roomConfigs[key] && st && Array.isArray(st.items)) houseState[key] = st;
+      });
+      if (d.currentRoomKey && roomConfigs[d.currentRoomKey]) currentRoomKey = d.currentRoomKey;
+      freeplayToggleBtn.classList.toggle("active", isFreePlay);
+      freeplayToggleBtn.textContent = isFreePlay ? "🎨 Free-Play: ON" : "🎨 Free-Play: OFF";
+      if (isFreePlay) hintText.textContent = "Free-Play Mode is active: all luxury items are unlocked and client challenges are paused.";
     }
 
     function applyItemTransform(el) {
@@ -798,9 +851,13 @@
       ratingTip.textContent = tip;
 
       let reward = 0;
-      for (let s = state.claimedStars + 1; s <= stars; s++) {
+      // Custom rooms are for fun: only the 4 built-in rooms pay star coins
+      // (otherwise every new room would be +180 coins, so coins would be unlimited).
+      const isCustom = roomConfigs[currentRoomKey] && roomConfigs[currentRoomKey].custom;
+      for (let s = state.claimedStars + 1; s <= stars && !isCustom; s++) {
         if (starRewards[s]) reward += starRewards[s];
       }
+      if (isCustom && stars > 0) ratingTip.textContent = `${tip} (custom rooms don't pay star coins)`;
 
       pendingClaimAmount = reward;
       if (reward > 0) {
@@ -844,11 +901,15 @@
       });
     }
 
+    let spawnCount = 0;
     function addNewItem(emoji) {
+      // Place new items on the floor, a little apart, instead of all in one stack.
+      const n = spawnCount++;
+      const maxLeft = Math.max(40, room.clientWidth - 80);
       const el = createItemElement({
         emoji,
-        left: 380,
-        top: 240,
+        left: Math.min(maxLeft, 300 + (n % 5) * 45),
+        top: 300 + (n % 3) * 18,
         angle: 0,
         scale: 1,
         flipX: 1
@@ -934,6 +995,7 @@
       }));
       houseState[currentRoomKey].items = items;
       updateRating();
+      persist();
     }
 
     function renderTabs() {
@@ -957,6 +1019,7 @@
           closeBtn.title = "Delete room";
           closeBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            if (!confirm(`Delete the room "${config.name}" and everything in it?`)) return;
             delete roomConfigs[key];
             delete houseState[key];
             if (currentRoomKey === key) {
@@ -965,6 +1028,7 @@
             } else {
               renderTabs();
             }
+            persist();
           });
           tab.appendChild(closeBtn);
         }
@@ -1043,6 +1107,7 @@
 
       renderTabs();
       updateRating();
+      persist();
     }
 
     // Custom room creation
@@ -1088,6 +1153,7 @@
         const color = swatch.dataset.color;
         room.style.backgroundColor = color;
         houseState[currentRoomKey].wallColor = color;
+        persist();
         evaluateActiveChallenge();
         registerPlayerAction();
       });
@@ -1099,6 +1165,7 @@
         const selectedFloor = btn.dataset.floor;
         floor.className = selectedFloor;
         houseState[currentRoomKey].floor = selectedFloor;
+        persist();
         updateFloorButtons(selectedFloor);
         evaluateActiveChallenge();
         registerPlayerAction();
@@ -1148,6 +1215,8 @@
     });
 
     document.getElementById("clear-btn").addEventListener("click", () => {
+      if (!room.querySelector(".item")) return;
+      if (!confirm("Remove everything from this room?")) return;
       room.querySelectorAll(".item").forEach((item) => item.remove());
       selectedItem = null;
       saveCurrentRoom();
@@ -1156,8 +1225,11 @@
     room.addEventListener("pointerdown", () => selectItem(null));
 
     // Initial load
+    restoreSave();
+    renderToolbarButtons();
+    loadRoom(currentRoomKey, false);
+    loadingSave = false;
     updateCoinsDisplay();
-    loadRoom("living", false);
   </script>
 </body>
 </html>

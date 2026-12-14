@@ -292,6 +292,10 @@
       max-width: 100%;
     }
     #plinko-canvas { cursor: pointer; }
+    .touch-pad { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; user-select: none; -webkit-user-select: none; }
+    .touch-pad button { min-width: 64px; min-height: 52px; font-size: 22px; touch-action: none; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 52px); gap: 6px; justify-content: center; margin-top: 6px; user-select: none; -webkit-user-select: none; }
+    .dpad button { font-size: 22px; touch-action: manipulation; padding: 0; }
   </style>
 </head>
 <body>
@@ -346,7 +350,7 @@
           <div class="card-icon">💰</div>
           <div class="card-info">
             <h3>Plinko Drop</h3>
-            <p>Pick which slot the chip will land in, drop it through the pegs, and win 5x your bet.</p>
+            <p>Pick which slot the chip will land in and drop it through the pegs. Edge slots are harder to hit and pay more.</p>
           </div>
         </div>
         <button class="btn" onclick="openGame('plinko')">Play</button>
@@ -427,16 +431,21 @@
       <h2>Dodge Blocks</h2>
       <p style="color:var(--muted); margin:4px 0;">Use ← / → or A / D to move • Space to restart</p>
       <canvas id="dodge-canvas" width="400" height="460"></canvas>
+      <div class="touch-pad">
+        <button class="btn secondary" id="dodge-left" aria-label="Move left">◀</button>
+        <button class="btn secondary" onclick="startDodge()">Restart</button>
+        <button class="btn secondary" id="dodge-right" aria-label="Move right">▶</button>
+      </div>
     </div>
   </section>
 
   <section id="game-plinko" class="game-view">
     <div class="game-panel">
       <h2>Plinko Drop</h2>
-      <p id="plinko-hud" style="font-weight:700; color:var(--gold); font-size:18px;">Bankroll: $1,000 | Bet: $100 (Pays $500)</p>
+      <p id="plinko-hud" style="font-weight:700; color:var(--gold); font-size:18px;">Bankroll: $1,000 | Bet: $100</p>
       <p style="color:var(--muted); margin:4px 0;">1. Click a bottom slot (or button) to pick your bet • 2. Click above the slots to drop a chip!</p>
       <div id="slot-picker" class="slot-picker"></div>
-      <p id="plinko-msg" style="min-height:22px; font-weight:600; margin:6px 0;">Betting on Slot 4</p>
+      <p id="plinko-msg" style="min-height:22px; font-weight:600; margin:6px 0;">Betting on Slot 4 (pays $200)</p>
       <canvas id="plinko-canvas" width="440" height="460"></canvas>
       <button class="btn secondary" onclick="resetPlinko()">Reset Bankroll ($1,000)</button>
     </div>
@@ -479,6 +488,10 @@
       <p id="snake-hud" style="font-weight:700; color:var(--green);">Score: 0 | Best: 0</p>
       <p style="color:var(--muted); margin:4px 0;">Use Arrow Keys or W/A/S/D to steer • Space to restart</p>
       <canvas id="snake-canvas" width="400" height="400"></canvas>
+      <div class="dpad">
+        <span></span><button class="btn secondary" onclick="steerSnake(0,-1)" aria-label="Up">▲</button><button class="btn secondary" onclick="startSnake()" aria-label="Restart" style="font-size:14px">↺</button>
+        <button class="btn secondary" onclick="steerSnake(-1,0)" aria-label="Left">◀</button><button class="btn secondary" onclick="steerSnake(0,1)" aria-label="Down">▼</button><button class="btn secondary" onclick="steerSnake(1,0)" aria-label="Right">▶</button>
+      </div>
     </div>
   </section>
 
@@ -511,6 +524,13 @@
   </section>
   <script>
     let activeGame = null;
+    // Small helpers to keep best scores in the browser between visits.
+    function loadNum(key, fallback = 0) {
+      try { const v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v > 0 ? v : fallback; } catch (e) { return fallback; }
+    }
+    function saveNum(key, value) {
+      try { localStorage.setItem(key, String(value)); } catch (e) {}
+    }
     let snakeTimer = null;
 
     function openGame(name) {
@@ -544,8 +564,13 @@
     };
     const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
     let board = [], selectedSq = null, legalMoves = [], chessTurn = "w", chessOver = false;
+    // Castling rights and the en passant target square ([row, col] or null).
+    let castleRights = { K: true, Q: true, k: true, q: true }, epSquare = null;
+    let chessAITimer = null;
 
     function initChess() {
+      clearTimeout(chessAITimer); // stop a pending AI move from the previous game
+      chessAITimer = null;
       board = [
         ["r","n","b","q","k","b","n","r"],
         ["p","p","p","p","p","p","p","p"],
@@ -556,6 +581,8 @@
         ["P","P","P","P","P","P","P","P"],
         ["R","N","B","Q","K","B","N","R"]
       ];
+      castleRights = { K: true, Q: true, k: true, q: true };
+      epSquare = null;
       selectedSq = null;
       legalMoves = [];
       chessTurn = "w";
@@ -563,10 +590,10 @@
       document.getElementById("chess-status").textContent = "Your turn (White)";
       renderChess();
     }
-
     function isWhite(p) { return p && p === p.toUpperCase(); }
-
-    function getPseudoMoves(b, r, c) {
+    // Moves are [row, col] or [row, col, "ep" | "castle"].
+    // Pass ep = null to get attack-style moves only (used for check detection).
+    function getPseudoMoves(b, r, c, ep = null, rights = null) {
       const p = b[r][c];
       if (!p) return [];
       const white = isWhite(p);
@@ -578,7 +605,6 @@
         if (white !== isWhite(target)) moves.push([nr, nc]);
         return false;
       };
-
       const type = p.toLowerCase();
       if (type === "p") {
         const dir = white ? -1 : 1;
@@ -589,9 +615,9 @@
         }
         for (const dc of [-1, 1]) {
           const nr = r + dir, nc = c + dc;
-          if (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && b[nr][nc] && white !== isWhite(b[nr][nc])) {
-            moves.push([nr, nc]);
-          }
+          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+          if (b[nr][nc] && white !== isWhite(b[nr][nc])) moves.push([nr, nc]);
+          else if (ep && ep[0] === nr && ep[1] === nc) moves.push([nr, nc, "ep"]);
         }
       } else if (type === "n") {
         [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => add(r+dr, c+dc));
@@ -599,6 +625,23 @@
         for (let dr = -1; dr <= 1; dr++)
           for (let dc = -1; dc <= 1; dc++)
             if (dr || dc) add(r + dr, c + dc);
+        // Castling: king and rook unmoved, squares between empty, and the king
+        // may not start in, pass through, or land on an attacked square.
+        if (rights) {
+          const row = white ? 7 : 0;
+          if (r === row && c === 4) {
+            const kSide = white ? rights.K : rights.k, qSide = white ? rights.Q : rights.q;
+            const rook = white ? "R" : "r";
+            if (kSide && b[row][7] === rook && !b[row][5] && !b[row][6] &&
+                !isAttacked(b, row, 4, !white) && !isAttacked(b, row, 5, !white) && !isAttacked(b, row, 6, !white)) {
+              moves.push([row, 6, "castle"]);
+            }
+            if (qSide && b[row][0] === rook && !b[row][1] && !b[row][2] && !b[row][3] &&
+                !isAttacked(b, row, 4, !white) && !isAttacked(b, row, 3, !white) && !isAttacked(b, row, 2, !white)) {
+              moves.push([row, 2, "castle"]);
+            }
+          }
+        }
       } else {
         const dirs = [];
         if (type === "r" || type === "q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
@@ -610,44 +653,67 @@
       }
       return moves;
     }
-
     function cloneBoard(b) { return b.map(row => [...row]); }
-
     function applyMove(b, from, to) {
       const nb = cloneBoard(b);
       let piece = nb[from[0]][from[1]];
       if (piece === "P" && to[0] === 0) piece = "Q";
       if (piece === "p" && to[0] === 7) piece = "q";
+      if (to[2] === "ep") nb[from[0]][to[1]] = ""; // remove the pawn captured en passant
+      if (to[2] === "castle") {
+        const row = to[0];
+        if (to[1] === 6) { nb[row][5] = nb[row][7]; nb[row][7] = ""; }
+        else { nb[row][3] = nb[row][0]; nb[row][0] = ""; }
+      }
       nb[to[0]][to[1]] = piece;
       nb[from[0]][from[1]] = "";
       return nb;
     }
-
-    function inCheck(b, whiteKing) {
-      let kr = -1, kc = -1;
-      const kChar = whiteKing ? "K" : "k";
-      for (let r = 0; r < 8; r++)
-        for (let c = 0; c < 8; c++)
-          if (b[r][c] === kChar) { kr = r; kc = c; }
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = b[r][c];
-          if (p && isWhite(p) !== whiteKing) {
-            if (getPseudoMoves(b, r, c).some(([mr, mc]) => mr === kr && mc === kc)) return true;
+    // After a real move: update castling rights and the en passant square.
+    function updateChessState(b, from, to) {
+      const piece = b[from[0]][from[1]];
+      epSquare = null;
+      if (piece.toLowerCase() === "p" && Math.abs(to[0] - from[0]) === 2) {
+        epSquare = [(from[0] + to[0]) / 2, from[1]];
+      }
+      if (piece === "K") { castleRights.K = false; castleRights.Q = false; }
+      if (piece === "k") { castleRights.k = false; castleRights.q = false; }
+      const touched = (r, c) => (from[0] === r && from[1] === c) || (to[0] === r && to[1] === c);
+      if (touched(7, 7)) castleRights.K = false;
+      if (touched(7, 0)) castleRights.Q = false;
+      if (touched(0, 7)) castleRights.k = false;
+      if (touched(0, 0)) castleRights.q = false;
+    }
+    function playChessMove(from, to) {
+      const before = board;
+      board = applyMove(board, from, to);
+      updateChessState(before, from, to);
+    }
+    function isAttacked(b, r, c, byWhite) {
+      for (let rr = 0; rr < 8; rr++) {
+        for (let cc = 0; cc < 8; cc++) {
+          const p = b[rr][cc];
+          if (p && isWhite(p) === byWhite) {
+            if (getPseudoMoves(b, rr, cc).some(([mr, mc]) => mr === r && mc === c)) return true;
           }
         }
       }
       return false;
     }
-
+    function inCheck(b, whiteKing) {
+      const kChar = whiteKing ? "K" : "k";
+      for (let r = 0; r < 8; r++)
+        for (let c = 0; c < 8; c++)
+          if (b[r][c] === kChar) return isAttacked(b, r, c, !whiteKing);
+      return false;
+    }
     function getLegalMovesForSquare(b, r, c) {
       const p = b[r][c];
       if (!p) return [];
       const white = isWhite(p);
-      return getPseudoMoves(b, r, c).filter(to => !inCheck(applyMove(b, [r, c], to), white));
+      return getPseudoMoves(b, r, c, epSquare, castleRights)
+        .filter(to => !inCheck(applyMove(b, [r, c], to), white));
     }
-
     function getAllLegalMoves(b, white) {
       const all = [];
       for (let r = 0; r < 8; r++) {
@@ -679,7 +745,8 @@
     function onSquareClick(r, c) {
       if (chessOver || chessTurn !== "w") return;
       if (selectedSq && legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
-        board = applyMove(board, selectedSq, [r, c]);
+        const move = legalMoves.find(([mr, mc]) => mr === r && mc === c);
+        playChessMove(selectedSq, move);
         selectedSq = null;
         legalMoves = [];
         chessTurn = "b";
@@ -693,7 +760,7 @@
           return;
         }
         document.getElementById("chess-status").textContent = "AI is thinking...";
-        setTimeout(makeAIMove, 350);
+        chessAITimer = setTimeout(makeAIMove, 350);
         return;
       }
       if (isWhite(board[r][c])) {
@@ -717,7 +784,8 @@
         else if (Math.abs(score - bestScore) < 2) { candidates.push(m); }
       }
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-      board = applyMove(board, chosen.from, chosen.to);
+      chessAITimer = null;
+      playChessMove(chosen.from, chosen.to);
       chessTurn = "w";
       renderChess();
 
@@ -775,15 +843,28 @@
         e.preventDefault();
         startDodge();
       }
+      if (activeGame === "dodge" && (k === "arrowleft" || k === "arrowright" || e.code === "Space")) e.preventDefault();
       if (activeGame === "snake") {
         if (e.code === "Space" && snakeOver) { e.preventDefault(); startSnake(); }
-        else if ((k === "arrowup" || k === "w") && snakeDir.y !== 1) { e.preventDefault(); nextSnakeDir = { x: 0, y: -1 }; }
-        else if ((k === "arrowdown" || k === "s") && snakeDir.y !== -1) { e.preventDefault(); nextSnakeDir = { x: 0, y: 1 }; }
-        else if ((k === "arrowleft" || k === "a") && snakeDir.x !== 1) { e.preventDefault(); nextSnakeDir = { x: -1, y: 0 }; }
-        else if ((k === "arrowright" || k === "d") && snakeDir.x !== -1) { e.preventDefault(); nextSnakeDir = { x: 1, y: 0 }; }
+        else if (k === "arrowup" || k === "w") { e.preventDefault(); steerSnake(0, -1); }
+        else if (k === "arrowdown" || k === "s") { e.preventDefault(); steerSnake(0, 1); }
+        else if (k === "arrowleft" || k === "a") { e.preventDefault(); steerSnake(-1, 0); }
+        else if (k === "arrowright" || k === "d") { e.preventDefault(); steerSnake(1, 0); }
       }
     });
     window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+    // Hold-to-move buttons for phones and tablets
+    function bindHold(id, key) {
+      const el = document.getElementById(id);
+      const on = e => { e.preventDefault(); keys[key] = true; };
+      const off = () => { keys[key] = false; };
+      el.addEventListener("pointerdown", on);
+      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, off));
+    }
+    bindHold("dodge-left", "arrowleft");
+    bindHold("dodge-right", "arrowright");
+    dCanvas.addEventListener("pointerdown", () => { if (dOver) startDodge(); });
+    let dodgeBest = loadNum("arcade_dodge_best");
 
     function startDodge() {
       cancelAnimationFrame(dAnim);
@@ -820,6 +901,7 @@
               dPlayer.y < b.y + b.h && dPlayer.y + dPlayer.h > b.y) dOver = true;
           if (b.y > dCanvas.height) { dBlocks.splice(i, 1); dScore++; }
         }
+        if (dOver && dScore > dodgeBest) { dodgeBest = dScore; saveNum("arcade_dodge_best", dodgeBest); }
       }
 
       dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
@@ -829,7 +911,7 @@
       for (const b of dBlocks) dCtx.fillRect(b.x, b.y, b.w, b.h);
       dCtx.fillStyle = "#c0caf5";
       dCtx.font = "18px system-ui, sans-serif";
-      dCtx.fillText(`Score: ${dScore}`, 14, 28);
+      dCtx.fillText(`Score: ${dScore}   Best: ${Math.max(dodgeBest, dScore)}`, 14, 28);
 
       if (dOver) {
         dCtx.fillStyle = "rgba(0,0,0,0.65)";
@@ -839,7 +921,7 @@
         dCtx.textAlign = "center";
         dCtx.fillText("Game Over", dCanvas.width / 2, 205);
         dCtx.font = "16px system-ui, sans-serif";
-        dCtx.fillText(`Final Score: ${dScore} — Press Space`, dCanvas.width / 2, 238);
+        dCtx.fillText(`Final Score: ${dScore} — Press Space or Restart`, dCanvas.width / 2, 238);
         dCtx.textAlign = "left";
       }
       dAnim = requestAnimationFrame(loopDodge);
@@ -851,11 +933,17 @@
     const SLOT_COUNT = 8;
     const SLOT_TOP_Y = pCanvas.height - 46;
     let selectedSlot = 3, bankroll = 1000, pegs = [], balls = [], pAnim;
-    const bet = 100, winPayout = 500;
+    const bet = 100;
+    // Payout multiplier per slot. Edge slots are much harder to hit, so they pay more.
+    // Tuned by simulation so that even perfect aiming loses a little over time.
+    const SLOT_MULT = [6, 2.5, 2.2, 2, 2, 2.2, 2.5, 6];
+    const slotPayout = (i) => Math.round(bet * SLOT_MULT[i]);
+    const PLINKO_BEST_KEY = "arcade_plinko_best";
+    let plinkoBest = Number(localStorage.getItem(PLINKO_BEST_KEY)) || 1000;
 
     function selectPlinkoSlot(idx) {
       selectedSlot = idx;
-      document.getElementById("plinko-msg").textContent = `Betting on Slot ${idx + 1}`;
+      document.getElementById("plinko-msg").textContent = `Betting on Slot ${idx + 1} (pays $${slotPayout(idx)})`;
       renderSlotPicker();
     }
 
@@ -865,7 +953,7 @@
       for (let i = 0; i < SLOT_COUNT; i++) {
         const btn = document.createElement("button");
         btn.className = "slot-choice" + (i === selectedSlot ? " selected" : "");
-        btn.textContent = `Slot ${i + 1}`;
+        btn.textContent = `Slot ${i + 1} · ${SLOT_MULT[i]}x`;
         btn.onclick = () => selectPlinkoSlot(i);
         picker.appendChild(btn);
       }
@@ -881,15 +969,19 @@
     }
 
     function updatePlinkoHUD() {
+      if (bankroll > plinkoBest) {
+        plinkoBest = bankroll;
+        try { localStorage.setItem(PLINKO_BEST_KEY, String(plinkoBest)); } catch (e) {}
+      }
       document.getElementById("plinko-hud").textContent =
-        `Bankroll: $${bankroll.toLocaleString()} | Bet: $${bet} (Pays $${winPayout})`;
+        `Bankroll: $${bankroll.toLocaleString()} | Bet: $${bet} | Best: $${plinkoBest.toLocaleString()}`;
     }
 
     function resetPlinko() {
       bankroll = 1000;
       balls = [];
       updatePlinkoHUD();
-      document.getElementById("plinko-msg").textContent = `Betting on Slot ${selectedSlot + 1}`;
+      document.getElementById("plinko-msg").textContent = `Betting on Slot ${selectedSlot + 1} (pays $${slotPayout(selectedSlot)})`;
     }
 
     pCanvas.addEventListener("click", e => {
@@ -942,7 +1034,9 @@
         pCtx.fillStyle = isPicked ? "#0f111a" : "#c0caf5";
         pCtx.font = "bold 13px system-ui, sans-serif";
         pCtx.textAlign = "center";
-        pCtx.fillText(`#${i + 1}`, i * slotW + slotW / 2, pCanvas.height - 20);
+        pCtx.fillText(`#${i + 1}`, i * slotW + slotW / 2, pCanvas.height - 26);
+        pCtx.font = "bold 11px system-ui, sans-serif";
+        pCtx.fillText(`${SLOT_MULT[i]}x`, i * slotW + slotW / 2, pCanvas.height - 11);
       }
       pCtx.textAlign = "left";
 
@@ -956,6 +1050,7 @@
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         b.vy += 0.28;
+        b.vx *= 0.96; // air friction so chips don't slide sideways forever
         b.x += b.vx;
         b.y += b.vy;
         if (b.x < b.r + 12) { b.x = b.r + 12; b.vx *= -0.6; }
@@ -968,7 +1063,9 @@
             const nx = dx / dist, ny = dy / dist;
             b.x = peg.x + nx * minDist;
             b.y = peg.y + ny * minDist;
-            b.vx = nx * 2.3 + (Math.random() - 0.5) * 0.9;
+            // Bounce left or right off the peg (random when hitting it dead-center)
+            const side = Math.abs(nx) < 0.15 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(nx);
+            b.vx = side * (1.0 + Math.random() * 0.6);
             b.vy = Math.abs(ny * 1.6);
           }
         }
@@ -987,9 +1084,10 @@
         if (b.y >= SLOT_TOP_Y) {
           const landedIdx = Math.max(0, Math.min(SLOT_COUNT - 1, Math.floor(b.x / slotW)));
           if (landedIdx === b.targetSlot) {
-            bankroll += winPayout;
+            const won = slotPayout(landedIdx);
+            bankroll += won;
             document.getElementById("plinko-msg").textContent =
-              `Landed in Slot ${landedIdx + 1}! You called it and won $${winPayout}!`;
+              `Landed in Slot ${landedIdx + 1}! You called it and won $${won}!`;
           } else {
             document.getElementById("plinko-msg").textContent =
               `Landed in Slot ${landedIdx + 1} (you picked Slot ${b.targetSlot + 1}).`;
@@ -1009,7 +1107,7 @@
       { letter: "ש", name: "SHIN", action: "put" }
     ];
     let dPlayers = [], dPot = 0, dTurn = 0, dSpinning = false, dGameOver = false, dAngle = 0;
-
+    let dGameId = 0; // bumps on New Game so timers from an old game are ignored
     function initDreidel() {
       dPlayers = [
         { name: "You", coins: 10, isAI: false },
@@ -1017,6 +1115,7 @@
         { name: "AI Maya", coins: 10, isAI: true },
         { name: "AI Leo", coins: 10, isAI: true }
       ];
+      dGameId++;
       dPot = 0; dTurn = 0; dSpinning = false; dGameOver = false;
       anteDreidelPot();
       renderDreidel();
@@ -1055,8 +1154,9 @@
       dAngle += 1440;
       document.getElementById("dreidel-spinner").style.transform = `rotateY(${dAngle}deg)`;
       document.getElementById("dreidel-status").textContent = `${current.name} is spinning...`;
-
+      const gameId = dGameId;
       setTimeout(() => {
+        if (gameId !== dGameId) return; // New Game was pressed during this spin
         document.getElementById("dreidel-letter").textContent = side.letter;
         document.getElementById("dreidel-sub").textContent = side.name;
         let msg = `${current.name} spun ${side.name} (${side.letter}) — `;
@@ -1073,9 +1173,9 @@
 
         if (dPot === 0) { anteDreidelPot(); msg += " Pot refilled!"; }
         const activePlayers = dPlayers.filter(p => p.coins > 0);
-        if (dPlayers[0].coins === 0 && dPot === 0) {
+        if (dPlayers[0].coins === 0) {
           dGameOver = true; renderDreidel();
-          document.getElementById("dreidel-status").textContent = "You ran out of coins! Game Over.";
+          document.getElementById("dreidel-status").textContent = `${msg} You ran out of coins! Game Over. Press New Game to play again.`;
           dSpinning = false; return;
         }
         if (activePlayers.length === 1) {
@@ -1089,7 +1189,9 @@
         document.getElementById("dreidel-status").textContent = msg;
         dSpinning = false;
 
-        if (dPlayers[dTurn].isAI && activeGame === "dreidel") setTimeout(executeDreidelTurn, 1100);
+        if (dPlayers[dTurn].isAI && activeGame === "dreidel") {
+          setTimeout(() => { if (gameId === dGameId && !dGameOver) executeDreidelTurn(); }, 1100);
+        }
         else document.getElementById("spin-dreidel-btn").disabled = false;
       }, 750);
     }
@@ -1099,7 +1201,14 @@
     const sCtx = sCanvas.getContext("2d");
     const GRID = 20, TILE_COUNT = sCanvas.width / GRID;
     let snake = [], snakeDir = { x: 1, y: 0 }, nextSnakeDir = { x: 1, y: 0 };
-    let apple = { x: 14, y: 10 }, snakeScore = 0, snakeBest = 0, snakeOver = false;
+    let apple = { x: 14, y: 10 }, snakeScore = 0, snakeBest = loadNum("arcade_snake_best"), snakeOver = false;
+    // Change direction, but never straight back into the snake's own neck.
+    function steerSnake(x, y) {
+      if (activeGame !== "snake" || snakeOver) return;
+      if (x !== 0 && snakeDir.x === -x) return;
+      if (y !== 0 && snakeDir.y === -y) return;
+      nextSnakeDir = { x, y };
+    }
 
     function spawnApple() {
       let valid = false;
@@ -1133,7 +1242,7 @@
       snake.unshift(head);
       if (head.x === apple.x && head.y === apple.y) {
         snakeScore++;
-        if (snakeScore > snakeBest) snakeBest = snakeScore;
+        if (snakeScore > snakeBest) { snakeBest = snakeScore; saveNum("arcade_snake_best", snakeBest); }
         updateSnakeHUD(); spawnApple();
       } else snake.pop();
       drawSnake();
@@ -1159,7 +1268,7 @@
         sCtx.textAlign = "center";
         sCtx.fillText("Game Over", sCanvas.width / 2, 185);
         sCtx.font = "16px system-ui, sans-serif";
-        sCtx.fillText(`Score: ${snakeScore} — Press Space`, sCanvas.width / 2, 218);
+        sCtx.fillText(`Score: ${snakeScore} — Press Space or ↺`, sCanvas.width / 2, 218);
         sCtx.textAlign = "left";
       }
     }
@@ -1167,6 +1276,7 @@
     /* 7. MEMORY MATCH */
     const MEM_ICONS = ["🚀", "🎸", "🍕", "🦊", "💎", "⚡", "🎯", "🌈"];
     let memCards = [], memFlipped = [], memMatched = 0, memMoves = 0, memLock = false;
+    let memHideTimer = null, memBest = loadNum("arcade_memory_best");
 
     function initMemory() {
       const deck = [...MEM_ICONS, ...MEM_ICONS];
@@ -1175,13 +1285,15 @@
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
       memCards = deck.map((icon, idx) => ({ id: idx, icon, flipped: false, matched: false }));
+      clearTimeout(memHideTimer); // a mismatch from the old game must not flip new cards
+      memHideTimer = null;
       memFlipped = []; memMatched = 0; memMoves = 0; memLock = false;
       document.getElementById("memory-msg").textContent = "Click any two cards to find a match!";
       renderMemory();
     }
 
     function renderMemory() {
-      document.getElementById("memory-stats").textContent = `Moves: ${memMoves} | Pairs Found: ${memMatched} / 8`;
+      document.getElementById("memory-stats").textContent = `Moves: ${memMoves} | Pairs Found: ${memMatched} / 8` + (memBest ? ` | Best: ${memBest} moves` : "");
       const grid = document.getElementById("memory-grid");
       grid.innerHTML = "";
       memCards.forEach((card, idx) => {
@@ -1206,12 +1318,14 @@
         if (memCards[a].icon === memCards[b].icon) {
           memCards[a].matched = true; memCards[b].matched = true;
           memMatched++; memFlipped = []; memLock = false;
+          if (memMatched === 8 && (!memBest || memMoves < memBest)) { memBest = memMoves; saveNum("arcade_memory_best", memBest); }
           document.getElementById("memory-msg").textContent =
             memMatched === 8 ? `You matched all 8 pairs in ${memMoves} moves!` : "Match found!";
           renderMemory();
         } else {
           document.getElementById("memory-msg").textContent = "Not a match—try again!";
-          setTimeout(() => {
+          memHideTimer = setTimeout(() => {
+            memHideTimer = null;
             memCards[a].flipped = false; memCards[b].flipped = false;
             memFlipped = []; memLock = false; renderMemory();
           }, 700);
@@ -1227,7 +1341,7 @@
       { sym: "♦", color: "red" }
     ];
     const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-    let currentCard = null, hiLoStreak = 0, hiLoBest = 0;
+    let currentCard = null, hiLoStreak = 0, hiLoBest = loadNum("arcade_hilo_best"), hiLoBank = loadNum("arcade_hilo_bank");
 
     function drawRandomCard() {
       return {
@@ -1242,7 +1356,7 @@
       document.getElementById("hilo-rank").textContent = RANKS[currentCard.val];
       document.getElementById("hilo-suit").textContent = currentCard.suit.sym;
       document.getElementById("hilo-stats").textContent =
-        `Current Streak: ${hiLoStreak} | Best Streak: ${hiLoBest}`;
+        `Current Streak: ${hiLoStreak} | Best Streak: ${hiLoBest} | Banked Points: ${hiLoBank}`;
     }
 
     function initHiLo() {
@@ -1262,14 +1376,14 @@
           `Tie (${RANKS[next.val]})! Streak stays at ${hiLoStreak}.`;
       } else if ((choice === "higher" && next.val > prevVal) || (choice === "lower" && next.val < prevVal)) {
         hiLoStreak++;
-        if (hiLoStreak > hiLoBest) hiLoBest = hiLoStreak;
+        if (hiLoStreak > hiLoBest) { hiLoBest = hiLoStreak; saveNum("arcade_hilo_best", hiLoBest); }
         document.getElementById("hilo-msg").textContent =
           `Correct! Drew ${RANKS[next.val]}${next.suit.sym}. Streak: ${hiLoStreak}!`;
       } else {
         const lostStreak = hiLoStreak;
         hiLoStreak = 0;
         document.getElementById("hilo-msg").textContent =
-          `Wrong! Drew ${RANKS[next.val]}${next.suit.sym}. Lost a streak of ${lostStreak}.`;
+          `Wrong! Drew ${RANKS[next.val]}${next.suit.sym}. Lost a streak of ${lostStreak} (unbanked points lost).`;
       }
       renderHiLoCard();
     }
@@ -1279,11 +1393,15 @@
         document.getElementById("hilo-msg").textContent = "Build a streak first before banking!";
         return;
       }
+      // Banking turns the streak into points that are kept for good.
+      // Longer streaks are worth more: a streak of n banks n x n points.
       const banked = hiLoStreak;
-      if (banked > hiLoBest) hiLoBest = banked;
+      const points = banked * banked;
+      hiLoBank += points;
+      saveNum("arcade_hilo_bank", hiLoBank);
       hiLoStreak = 0;
       currentCard = drawRandomCard();
-      document.getElementById("hilo-msg").textContent = `Banked a streak of ${banked}! Starting fresh.`;
+      document.getElementById("hilo-msg").textContent = `Banked a streak of ${banked} for +${points} points! Starting fresh.`;
       renderHiLoCard();
     }
   </script>
