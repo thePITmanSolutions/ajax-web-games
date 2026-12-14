@@ -159,7 +159,7 @@
         </button>
       </div>
       <div class="milestones">
-        <h3>🏆 Win-Streak Bonus Milestones</h3>
+        <h3>🏆 Win Bonus Milestones</h3>
         <div class="m-grid">
           <div class="m-item"><span>2-Player (3 Wins)</span><b>+25 🪙 (<span id="m2p">0</span>/3)</b></div>
           <div class="m-item"><span>Hard AI (3 Wins)</span><b>+50 🪙 (<span id="mHard">0</span>/3)</b></div>
@@ -178,7 +178,7 @@
             <option value="ai-casual">Casual AI (+5 🪙)</option>
             <option value="ai-medium">Medium AI (+10 🪙)</option>
             <option value="ai-hard" selected>Hard AI (+20 🪙)</option>
-            <option value="ai-super">Super Duper Hard (+35 🪙)</option>
+            <option value="ai-super">Super Duper Hard (+35 🪙, unbeatable on 3×3)</option>
           </select>
         </div>
         <div class="field">
@@ -452,7 +452,8 @@
 
     function rewardWin(winner) {
       let earn = 0, msg = "";
-      if (mode === "pvp") {
+      if (mode === "pvp" && winner !== "D") {
+        // Only real wins pay. A draw pays nothing and doesn't count toward the milestone.
         earn = 10; save.w2p++;
         if (save.w2p % 3 === 0) { earn += 25; msg = " +25 🪙 3-Win Milestone!"; }
       } else if (mode === "ai" && winner === "X") {
