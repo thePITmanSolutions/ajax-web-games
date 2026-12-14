@@ -139,6 +139,36 @@
       border-radius: 50%;
       position: absolute;
     }
+    .sq.promo-target { background: #a7f3d0 !important; }
+    #promo-picker {
+      display: none;
+      margin: 12px auto 0;
+      max-width: 460px;
+      padding: 14px;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      background: #24283e;
+    }
+    #promo-picker.show { display: block; }
+    #promo-picker h3 { margin: 0 0 4px; color: var(--gold); }
+    #promo-picker p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    .promo-options { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .promo-btn {
+      flex: 1 1 90px;
+      min-width: 90px;
+      padding: 8px 6px;
+      border: 2px solid #414868;
+      border-radius: 12px;
+      background: #cbd5e1;
+      color: #0f172a;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .promo-btn:hover, .promo-btn:focus { transform: translateY(-2px); border-color: var(--gold); }
+    .promo-btn .promo-icon { display: block; font-size: 40px; line-height: 1.1; }
+    .promo-btn .promo-hint { display: block; font-weight: 400; font-size: 12px; color: #334155; }
 
     .coin-stage { perspective: 800px; margin: 28px auto; width: 130px; height: 130px; }
     .coin {
@@ -406,6 +436,17 @@
     <div class="game-panel">
       <h2>Chess vs. Casual AI</h2>
       <p id="chess-status">Your turn (White)</p>
+      <div id="promo-picker" role="dialog" aria-label="Choose what your pawn becomes">
+        <h3>🎉 Your pawn made it to the end!</h3>
+        <p>Pick what it turns into:</p>
+        <div class="promo-options">
+          <button class="promo-btn" onclick="choosePromotion('Q')"><span class="promo-icon">♕</span>Queen<span class="promo-hint">Any direction</span></button>
+          <button class="promo-btn" onclick="choosePromotion('R')"><span class="promo-icon">♖</span>Rook<span class="promo-hint">Straight lines</span></button>
+          <button class="promo-btn" onclick="choosePromotion('B')"><span class="promo-icon">♗</span>Bishop<span class="promo-hint">Diagonals</span></button>
+          <button class="promo-btn" onclick="choosePromotion('N')"><span class="promo-icon">♘</span>Knight<span class="promo-hint">Jumps in an L</span></button>
+        </div>
+        <button class="btn secondary" style="margin-top:10px;" onclick="cancelPromotion()">Oops, pick a different move</button>
+      </div>
       <div id="chess-board"></div>
       <button class="btn secondary" onclick="initChess()">New Match</button>
     </div>
@@ -567,10 +608,13 @@
     // Castling rights and the en passant target square ([row, col] or null).
     let castleRights = { K: true, Q: true, k: true, q: true }, epSquare = null;
     let chessAITimer = null;
+    // A pawn move waiting for the player to pick its promotion piece: { from, to } or null.
+    let pendingPromotion = null;
 
     function initChess() {
       clearTimeout(chessAITimer); // stop a pending AI move from the previous game
       chessAITimer = null;
+      hidePromotionPicker();
       board = [
         ["r","n","b","q","k","b","n","r"],
         ["p","p","p","p","p","p","p","p"],
@@ -654,11 +698,13 @@
       return moves;
     }
     function cloneBoard(b) { return b.map(row => [...row]); }
-    function applyMove(b, from, to) {
+    // promo: the piece a pawn becomes on the last row ("Q", "R", "B" or "N").
+    // Defaults to a queen (used by the AI and by move checking).
+    function applyMove(b, from, to, promo = "Q") {
       const nb = cloneBoard(b);
       let piece = nb[from[0]][from[1]];
-      if (piece === "P" && to[0] === 0) piece = "Q";
-      if (piece === "p" && to[0] === 7) piece = "q";
+      if (piece === "P" && to[0] === 0) piece = promo.toUpperCase();
+      if (piece === "p" && to[0] === 7) piece = promo.toLowerCase();
       if (to[2] === "ep") nb[from[0]][to[1]] = ""; // remove the pawn captured en passant
       if (to[2] === "castle") {
         const row = to[0];
@@ -684,9 +730,9 @@
       if (touched(0, 7)) castleRights.k = false;
       if (touched(0, 0)) castleRights.q = false;
     }
-    function playChessMove(from, to) {
+    function playChessMove(from, to, promo = "Q") {
       const before = board;
-      board = applyMove(board, from, to);
+      board = applyMove(board, from, to, promo);
       updateChessState(before, from, to);
     }
     function isAttacked(b, r, c, byWhite) {
@@ -735,6 +781,7 @@
           sq.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
           if (selectedSq && selectedSq[0] === r && selectedSq[1] === c) sq.classList.add("selected");
           if (legalMoves.some(([mr, mc]) => mr === r && mc === c)) sq.classList.add("valid");
+          if (pendingPromotion && pendingPromotion.to[0] === r && pendingPromotion.to[1] === c) sq.classList.add("promo-target");
           sq.textContent = PIECES[board[r][c]] || "";
           sq.onclick = () => onSquareClick(r, c);
           el.appendChild(sq);
@@ -743,24 +790,18 @@
     }
 
     function onSquareClick(r, c) {
-      if (chessOver || chessTurn !== "w") return;
+      if (chessOver || chessTurn !== "w" || pendingPromotion) return;
       if (selectedSq && legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
         const move = legalMoves.find(([mr, mc]) => mr === r && mc === c);
-        playChessMove(selectedSq, move);
-        selectedSq = null;
-        legalMoves = [];
-        chessTurn = "b";
-        renderChess();
-
-        const aiMoves = getAllLegalMoves(board, false);
-        if (aiMoves.length === 0) {
-          chessOver = true;
-          document.getElementById("chess-status").textContent = inCheck(board, false)
-            ? "Checkmate! You win!" : "Stalemate! Draw.";
+        if (board[selectedSq[0]][selectedSq[1]] === "P" && move[0] === 0) {
+          // Pawn reached the far side: let the player choose what it becomes.
+          pendingPromotion = { from: selectedSq, to: move };
+          legalMoves = [];
+          showPromotionPicker();
+          renderChess();
           return;
         }
-        document.getElementById("chess-status").textContent = "AI is thinking...";
-        chessAITimer = setTimeout(makeAIMove, 350);
+        finishPlayerMove(selectedSq, move, "Q");
         return;
       }
       if (isWhite(board[r][c])) {
@@ -771,6 +812,51 @@
         legalMoves = [];
       }
       renderChess();
+    }
+
+    function showPromotionPicker() {
+      document.getElementById("promo-picker").classList.add("show");
+      document.getElementById("chess-status").textContent = "Choose your new piece!";
+      const first = document.querySelector("#promo-picker .promo-btn");
+      if (first) first.focus();
+    }
+    function hidePromotionPicker() {
+      pendingPromotion = null;
+      document.getElementById("promo-picker").classList.remove("show");
+    }
+    function choosePromotion(piece) {
+      if (!pendingPromotion || chessOver) return;
+      const { from, to } = pendingPromotion;
+      hidePromotionPicker();
+      finishPlayerMove(from, to, piece);
+    }
+    function cancelPromotion() {
+      if (!pendingPromotion) return;
+      const from = pendingPromotion.from;
+      hidePromotionPicker();
+      selectedSq = from;
+      legalMoves = getLegalMovesForSquare(board, from[0], from[1]);
+      document.getElementById("chess-status").textContent = inCheck(board, true)
+        ? "Check! Your turn (White)" : "Your turn (White)";
+      renderChess();
+    }
+
+    function finishPlayerMove(from, move, promo) {
+      playChessMove(from, move, promo);
+      selectedSq = null;
+      legalMoves = [];
+      chessTurn = "b";
+      renderChess();
+
+      const aiMoves = getAllLegalMoves(board, false);
+      if (aiMoves.length === 0) {
+        chessOver = true;
+        document.getElementById("chess-status").textContent = inCheck(board, false)
+          ? "Checkmate! You win!" : "Stalemate! Draw.";
+        return;
+      }
+      document.getElementById("chess-status").textContent = "AI is thinking...";
+      chessAITimer = setTimeout(makeAIMove, 350);
     }
 
     function makeAIMove() {
