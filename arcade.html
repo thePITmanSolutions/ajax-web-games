@@ -41,6 +41,22 @@
     }
 
     header h1 { margin: 0; font-size: 20px; color: #fff; }
+    .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    /* Back to Game Room link (same look on every game page) */
+    .gameroom-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: #7b61ff; color: #fff; text-decoration: none;
+      font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35); white-space: nowrap;
+    }
+    .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+    #back-btn { white-space: nowrap; }
+    @media (max-width: 520px) {
+      header { padding: 10px 12px; gap: 8px; }
+      header h1 { font-size: 17px; }
+      .header-left { gap: 8px; }
+    }
 
     .btn {
       background: var(--accent);
@@ -331,8 +347,11 @@
 <body>
 
   <header>
-    <h1>Mini-Game Arcade</h1>
-    <button id="back-btn" class="btn secondary" style="display:none;" onclick="goHome()">← Back to Home</button>
+    <div class="header-left">
+      <a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+      <h1>Mini-Game Arcade</h1>
+    </div>
+    <button id="back-btn" class="btn" style="display:none;" onclick="goHome()">← Back to Arcade</button>
   </header>
 
   <main id="home-screen">
@@ -580,6 +599,7 @@
       document.querySelectorAll(".game-view").forEach(el => el.classList.remove("active"));
       document.getElementById("game-" + name).classList.add("active");
       activeGame = name;
+      window.scrollTo(0, 0);
 
       if (name === "chess") initChess();
       if (name === "dodge") startDodge();
@@ -596,6 +616,7 @@
       document.querySelectorAll(".game-view").forEach(el => el.classList.remove("active"));
       document.getElementById("back-btn").style.display = "none";
       document.getElementById("home-screen").style.display = "block";
+      window.scrollTo(0, 0);
     }
 
     /* 1. CHESS VS CASUAL AI */

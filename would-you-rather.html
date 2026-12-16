@@ -265,9 +265,21 @@
     .ai-status { text-align: center; font-size: 0.9rem; margin: -6px 0 18px; color: #aaa; }
     .ai-status.on { color: #7ee2a8; }
     .inline-msg { color: #ff8fa3; min-height: 1.2em; text-align: center; margin: 8px 0 0; font-size: 0.95rem; }
+    /* Back to Game Room link (same on every game page) */
+    .gameroom-back {
+      position: absolute; top: 10px; left: 10px; z-index: 1000;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: #7b61ff; color: #fff !important; text-decoration: none;
+      font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+    body { padding-top: 56px !important; position: relative; }
   </style>
 </head>
 <body>
+  <a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
 <div class="container">
 
   <!-- SETUP SCREEN -->
