@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-LKE80DYV4C', {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mini-Game Arcade</title>
   <style>
@@ -593,6 +604,35 @@
     }
     let snakeTimer = null;
 
+    // Google Analytics: the arcade is one page, so each mini-game is reported as its own
+    // virtual page ("Mini-Game Arcade: Chess", arcade.html?game=chess) plus a mini_game_start event.
+    // That way GA's Pages and screens report shows plays and engagement time per mini-game.
+    const GAME_NAMES = {
+      chess: "Chess", coin: "Coin Flipper", dodge: "Dodge Blocks", plinko: "Plinko Drop",
+      dreidel: "Dreidel Spin", snake: "Classic Snake", memory: "Memory Match", hilo: "Higher or Lower"
+    };
+    const ARCADE_URL = location.href.split(/[?#]/)[0];
+    let arcadeReferrer = ARCADE_URL;
+    function trackArcadeView(name) {
+      if (typeof gtag !== "function") return;
+      try {
+        const title = name ? "Mini-Game Arcade: " + (GAME_NAMES[name] || name) : "Mini-Game Arcade";
+        const url = name ? ARCADE_URL + "?game=" + encodeURIComponent(name) : ARCADE_URL;
+        gtag("config", "G-LKE80DYV4C", {
+          send_page_view: false,
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+          page_title: title,
+          page_location: url,
+          page_referrer: arcadeReferrer,
+          update: true
+        });
+        gtag("event", "page_view");
+        if (name) gtag("event", "mini_game_start", { game_name: GAME_NAMES[name] || name });
+        arcadeReferrer = url;
+      } catch (e) {}
+    }
+
     function openGame(name) {
       document.getElementById("home-screen").style.display = "none";
       document.getElementById("back-btn").style.display = "inline-block";
@@ -608,6 +648,7 @@
       if (name === "snake") startSnake();
       if (name === "memory") initMemory();
       if (name === "hilo") initHiLo();
+      trackArcadeView(name);
     }
 
     function goHome() {
@@ -617,6 +658,7 @@
       document.getElementById("back-btn").style.display = "none";
       document.getElementById("home-screen").style.display = "block";
       window.scrollTo(0, 0);
+      trackArcadeView(null);
     }
 
     /* 1. CHESS VS CASUAL AI */
