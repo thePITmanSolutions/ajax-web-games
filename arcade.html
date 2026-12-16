@@ -8,6 +8,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
     gtag('config', 'G-LKE80DYV4C', {
       allow_google_signals: false,
       allow_ad_personalization_signals: false
@@ -618,15 +619,9 @@
       try {
         const title = name ? "Mini-Game Arcade: " + (GAME_NAMES[name] || name) : "Mini-Game Arcade";
         const url = name ? ARCADE_URL + "?game=" + encodeURIComponent(name) : ARCADE_URL;
-        gtag("config", "G-LKE80DYV4C", {
-          send_page_view: false,
-          allow_google_signals: false,
-          allow_ad_personalization_signals: false,
-          page_title: title,
-          page_location: url,
-          page_referrer: arcadeReferrer,
-          update: true
-        });
+        // "set" (not a config update) so the page_view and all later events, including
+        // engagement time, carry the mini-game's own title and URL (checked on the live site).
+        gtag("set", { page_title: title, page_location: url, page_referrer: arcadeReferrer });
         gtag("event", "page_view");
         if (name) gtag("event", "mini_game_start", { game_name: GAME_NAMES[name] || name });
         arcadeReferrer = url;
