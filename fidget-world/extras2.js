@@ -41,7 +41,7 @@
   const theta = new Array(BALLS).fill(0);
   const omega = new Array(BALLS).fill(0);
   let cradleDrag = null;
-  let clacks = Number(localStorage.getItem('fidget_clacks')) || 0;
+  let clacks = Number(sessionStorage.getItem('fidget_clacks')) || 0;
   const clackCountEl = document.getElementById('clackCount');
   clackCountEl.textContent = clacks;
   let lastClack = 0;
@@ -99,7 +99,7 @@
     lastClack = now;
     clacks += 1;
     clackCountEl.textContent = clacks;
-    localStorage.setItem('fidget_clacks', String(clacks));
+    sessionStorage.setItem('fidget_clacks', String(clacks));
     if (clacks === 100) emit('cradle-100');
     triggerHaptic(10);
     const vol = Math.min(0.3, 0.05 + strength * 0.06);
@@ -643,7 +643,7 @@
     earnSticker('welcome', true);
     loadJSON('fidget_secrets', []).forEach(id => earnSticker(`secret-${id}`, true));
     loadJSON('fidget_unlocked', []).forEach(id => earnSticker(`buy-${id}`, true));
-    const clicks = Number(localStorage.getItem('fidget_clicks')) || 0;
+    const clicks = Number(sessionStorage.getItem('fidget_clicks')) || 0;
     if (clicks >= 100) earnSticker('clicks-100', true);
     if (clicks >= 1000) earnSticker('clicks-1000', true);
     if (mystery.got.length >= 1) earnSticker('mystery-first', true);
