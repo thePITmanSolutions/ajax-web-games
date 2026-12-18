@@ -1112,6 +1112,16 @@ function loop() {
     const force = -sliderPos * (damping * 0.4);
     sliderVel = (sliderVel + force) * (1 - damping);
     sliderPos += sliderVel;
+    // Keep the thumb on the track: bounce off the left end instead of
+    // overshooting past it (low resistance used to fling it off the track).
+    const sliderMax = Math.max(0, track.clientWidth - thumb.offsetWidth);
+    if (sliderPos < 0) {
+      sliderPos = 0;
+      sliderVel = -sliderVel * 0.4;
+    } else if (sliderPos > sliderMax) {
+      sliderPos = sliderMax;
+      sliderVel = 0;
+    }
     if (Math.abs(sliderPos) < 0.2 && Math.abs(sliderVel) < 0.2) {
       sliderPos = 0;
       sliderVel = 0;
