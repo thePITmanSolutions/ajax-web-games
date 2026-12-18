@@ -19,6 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fidget World</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extras.css">
   <style>
     /* Back to Game Room link (same on every game page) */
     .gameroom-back {
@@ -38,6 +39,7 @@
 
   <header>
     <h1>Fidget World</h1>
+    <div class="points-badge" title="Earn squish points by playing with the toys. Spend them in the Squishy Shop!">⭐ Squish points: <strong id="pointsCount">0</strong></div>
   </header>
 
   <div class="controls-bar">
@@ -71,6 +73,7 @@
     <label>
       <input type="checkbox" id="hapticToggle" checked> Haptics
     </label>
+    <button type="button" class="calm-btn" id="calmBtn" aria-pressed="false">🌙 Calm Mode</button>
   </div>
 
   <div class="grid">
@@ -180,8 +183,67 @@
       <canvas id="sandCanvas" width="320" height="220"></canvas>
       <button class="reset-btn" id="smoothSandBtn">Smooth Sand</button>
     </div>
+
+    <!-- 8. SLIME STRETCHER -->
+    <div class="panel">
+      <h2>Slime Stretcher</h2>
+      <div class="shape-tabs" id="slimeTabs">
+        <button class="active" data-slime="bubblegum">Bubblegum</button>
+        <button data-slime="lime">Lime</button>
+        <button data-slime="galaxy">Galaxy</button>
+        <button data-slime="ocean">Ocean</button>
+      </div>
+      <canvas id="slimeCanvas" width="320" height="240"></canvas>
+      <div class="row-btns">
+        <button class="mini-btn" id="glitterBtn" aria-pressed="false">✨ Glitter: Off</button>
+      </div>
+      <small style="margin-top:8px;">Pull it, stretch it, poke it!</small>
+    </div>
+
+    <!-- 9. ENDLESS BUBBLE WRAP -->
+    <div class="panel">
+      <h2>Endless Bubble Wrap</h2>
+      <div class="wrap-hud">Popped: <strong id="wrapCount">0</strong></div>
+      <div class="wrap-roll" id="wrapRoll"></div>
+      <small style="margin-top:8px;">Scroll down for more. Watch out for golden bubbles!</small>
+    </div>
+
+    <!-- 10. CLICK COUNTER -->
+    <div class="panel">
+      <h2>Click-a-Thing Counter</h2>
+      <div class="click-count" id="clickCount">0</div>
+      <button class="big-click" id="bigClick" aria-label="Click me">CLICK<br>ME!</button>
+      <div class="click-next" id="clickNext"></div>
+      <div class="medal-row" id="medalRow"></div>
+    </div>
+
+    <!-- 11. MARBLE RUN -->
+    <div class="panel">
+      <h2>Marble Run</h2>
+      <canvas id="marbleCanvas" width="320" height="300"></canvas>
+      <div class="row-btns">
+        <button class="mini-btn" id="dropMarbleBtn">🔮 Drop a Marble</button>
+        <button class="mini-btn" id="dropFiveBtn">🌈 Drop 5!</button>
+      </div>
+      <small style="margin-top:8px;">Tap the top of the run to drop a marble there</small>
+    </div>
+
+    <!-- 12. SQUISHY SHOP & SECRETS -->
+    <div class="panel">
+      <h2>Squishy Shop</h2>
+      <div class="wrap-hud">You have ⭐ <strong id="shopPoints">0</strong> squish points</div>
+      <div class="shop-list" id="shopList"></div>
+      <h3 class="secrets-title">Secret Surprises: <span id="secretCount">0 / 5</span></h3>
+      <ul class="secret-list" id="secretList"></ul>
+    </div>
   </div>
 
+  <!-- Calm Mode overlay (dims the page, floating stars) -->
+  <div class="calm-overlay" id="calmOverlay" aria-hidden="true"></div>
+  <!-- Pop-up messages for achievements and secrets -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
   <script src="script.js"></script>
+  <script src="extras.js"></script>
 </body>
 </html>
