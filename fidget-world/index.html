@@ -20,6 +20,7 @@
   <title>Fidget World</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="extras2.css">
   <style>
     /* Back to Game Room link (same on every game page) */
     .gameroom-back {
@@ -238,6 +239,57 @@
       <small style="margin-top:8px;">Flip the switches and pull the chains</small>
     </div>
 
+    <!-- 14. NEWTON'S CRADLE -->
+    <div class="panel">
+      <h2>Newton's Cradle</h2>
+      <canvas id="cradleCanvas" width="320" height="230"></canvas>
+      <div class="wrap-hud" style="margin-top:10px;">Clacks: <strong id="clackCount">0</strong></div>
+      <small>Pull 1, 2 or 3 balls out to the side and let go</small>
+    </div>
+
+    <!-- 15. FIDGET CUBE -->
+    <div class="panel">
+      <h2>Fidget Cube</h2>
+      <div class="cube-scene">
+        <div class="cube" id="fidgetCube">
+          <div class="cube-face" data-face="0" id="faceClicker"></div>
+          <div class="cube-face" data-face="1" id="faceRoller"></div>
+          <div class="cube-face" data-face="2" id="faceJoystick"></div>
+          <div class="cube-face" data-face="3" id="faceSwitch"></div>
+          <div class="cube-face" data-face="4" id="faceDial"></div>
+          <div class="cube-face" data-face="5" id="faceRub"></div>
+        </div>
+      </div>
+      <div class="shape-tabs" id="cubeTabs" style="margin-top:14px;">
+        <button class="active" data-face="0">Clicker</button>
+        <button data-face="1">Roller</button>
+        <button data-face="2">Joystick</button>
+        <button data-face="3">Switch</button>
+        <button data-face="4">Dial</button>
+        <button data-face="5">Worry Stone</button>
+      </div>
+      <small>Pick a side to turn the cube</small>
+    </div>
+
+    <!-- 16. SOUND BOARD -->
+    <div class="panel">
+      <h2>Silly Sound Board</h2>
+      <div class="sound-board" id="soundBoard"></div>
+      <small style="margin-top:10px;">Tap a button for a silly sound</small>
+    </div>
+
+    <!-- 17. DAILY MYSTERY TOY -->
+    <div class="panel">
+      <h2>Daily Mystery Toy</h2>
+      <div class="capsule-stage">
+        <div class="capsule" id="capsule"><div class="capsule-top"></div><div class="capsule-bottom"></div></div>
+        <div class="capsule-prize" id="capsulePrize"></div>
+      </div>
+      <button class="reset-btn" id="capsuleBtn">🎁 Open Today's Capsule</button>
+      <div class="click-next" id="capsuleNote"></div>
+      <div class="medal-row" id="mysteryRow"></div>
+    </div>
+
     <!-- 12. SQUISHY SHOP & SECRETS -->
     <div class="panel">
       <h2>Squishy Shop</h2>
@@ -245,6 +297,15 @@
       <div class="shop-list" id="shopList"></div>
       <h3 class="secrets-title">Secret Surprises: <span id="secretCount">0 / 5</span></h3>
       <ul class="secret-list" id="secretList"></ul>
+    </div>
+
+    <!-- 18. STICKER BOOK -->
+    <div class="panel sticker-panel">
+      <h2>Sticker Book</h2>
+      <div class="wrap-hud">Stickers: <strong id="stickerCount">0</strong></div>
+      <div class="sticker-page" id="stickerPage"></div>
+      <div class="sticker-tray" id="stickerTray"></div>
+      <small style="margin-top:8px;">Earn stickers from secrets and big moments. Drag them onto the page!</small>
     </div>
   </div>
 
@@ -255,5 +316,6 @@
 
   <script src="script.js"></script>
   <script src="extras.js"></script>
+  <script src="extras2.js"></script>
 </body>
 </html>

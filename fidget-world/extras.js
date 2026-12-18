@@ -77,6 +77,12 @@
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.14, i * 0.08));
   }
 
+  // Tell other parts of the game (like the Sticker Book) that something
+  // was earned. extras2.js listens for these.
+  function emit(id) {
+    document.dispatchEvent(new CustomEvent('fidget:earn', { detail: id }));
+  }
+
   // ---------- Toasts & confetti ----------
   const toastStack = document.getElementById('toastStack');
   function toast(text) {
@@ -209,6 +215,7 @@
   function findSecret(id) {
     if (foundSecrets.has(id)) return;
     foundSecrets.add(id);
+    emit(`secret-${id}`);
     saveJSON('fidget_secrets', [...foundSecrets]);
     renderSecrets();
     const s = SECRETS.find(x => x.id === id);
@@ -631,6 +638,7 @@
     addPoints(1);
     const hit = MILESTONES.find(m => m.n === clicks);
     if (hit) {
+      emit(`clicks-${hit.n}`);
       playFanfare();
       confettiAt(bigClick);
       toast(`${hit.medal} Achievement: ${hit.title}! (${hit.n.toLocaleString()} clicks) +10 ⭐`);
@@ -771,6 +779,7 @@
       playFanfare();
       confettiAt(marbleCanvas);
       toast('🫙 Jar full! You filled it with 15 marbles! +10 ⭐');
+      emit('jar');
       addPoints(10);
     }
   }
@@ -979,6 +988,7 @@
     localStorage.setItem('fidget_points', String(points));
     owned.add(item.id);
     saveJSON('fidget_unlocked', [...owned]);
+    emit(`buy-${item.id}`);
     const tab = addSquishyTab(item);
     playFanfare();
     confettiAt(btn);
@@ -1024,6 +1034,7 @@
       tone(523, 523, 1.2, 'sine', 0.06);
       tone(392, 392, 1.6, 'sine', 0.05, 0.3);
       toast('🌙 Calm Mode: slow, floaty and cozy. Breathe in... and out...');
+      emit('calm');
     } else {
       ambientSelect.value = ambientBeforeCalm;
       if (ambientBeforeCalm === 'off') stopAmbient();
@@ -1046,6 +1057,13 @@
   // ---------- Start up ----------
   renderSecrets();
   showPoints();
+
+  // Shared helpers for extras2.js (Newton's Cradle, Fidget Cube, Mystery Toy,
+  // Sound Board and Sticker Book).
+  window.FidgetWorld = {
+    addPoints, toast, tone, noise, confetti, confettiAt, playFanfare,
+    addSquishyTab, emit, loadJSON, saveJSON, isCalm: () => calmOn
+  };
 
   function extrasLoop(now) {
     calmGlide();
