@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+    gtag('js', new Date());
+    gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+    gtag('config', 'G-LKE80DYV4C', {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fidget World</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Back to Game Room link (same on every game page) */
+    .gameroom-back {
+      position: absolute; top: 10px; left: 10px; z-index: 1000;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: #7b61ff; color: #fff !important; text-decoration: none;
+      font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+    body { padding-top: 56px !important; position: relative; }
+  </style>
+</head>
+<body data-theme="pastel">
+  <a class="gameroom-back" href="../index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+
+  <header>
+    <h1>Fidget World</h1>
+  </header>
+
+  <div class="controls-bar">
+    <label>
+      Theme:
+      <select id="themeSelect">
+        <option value="pastel">Pastel Rainbow</option>
+        <option value="cyberpunk">Neon Cyberpunk</option>
+        <option value="dark">Cozy Dark Mode</option>
+      </select>
+    </label>
+    <label>
+      Resistance:
+      <input type="range" id="resistance" min="0.04" max="0.45" step="0.01" value="0.15">
+    </label>
+    <label>
+      Volume:
+      <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.7">
+    </label>
+    <label>
+      Ambient:
+      <select id="ambientSelect">
+        <option value="off">Off</option>
+        <option value="rain">Lo-Fi Rain</option>
+        <option value="stream">Calm Stream</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" id="soundToggle" checked> SFX
+    </label>
+    <label>
+      <input type="checkbox" id="hapticToggle" checked> Haptics
+    </label>
+  </div>
+
+  <div class="grid">
+    <!-- 1. BUBBLE POPPER -->
+    <div class="panel">
+      <h2>Bubble Popper</h2>
+      <div class="shape-tabs" id="popModeTabs">
+        <button class="active" data-mode="free">Free Pop</button>
+        <button data-mode="speed">Speed Pop</button>
+      </div>
+      <div class="shape-tabs" id="shapeTabs">
+        <button class="active" data-shape="square">Square</button>
+        <button data-shape="heart">Heart</button>
+        <button data-shape="diamond">Diamond</button>
+      </div>
+      <div class="speed-hud" id="speedHud" hidden>
+        <span>Score: <strong id="popScore">0 / 25</strong></span>
+        <span>Time: <strong id="popTimer">0.00s</strong></span>
+        <span>Best: <strong id="popBest">--</strong></span>
+      </div>
+      <div class="pop-board" id="popBoard"></div>
+      <button class="reset-btn" id="resetBubblesBtn">Reset All Bubbles</button>
+    </div>
+
+    <!-- 2. SLIDER & DIAL -->
+    <div class="panel">
+      <h2>Physics Slider & Rotary Dial</h2>
+      <div class="tactile-group">
+        <div class="slider-track" id="sliderTrack">
+          <div class="slider-thumb" id="sliderThumb">|||</div>
+        </div>
+        <small>Drag & release for spring physics</small>
+
+        <div class="dial-wrapper">
+          <div class="dial" id="dial">
+            <div class="dial-marker"></div>
+          </div>
+        </div>
+        <small>Spin the notched ASMR dial</small>
+      </div>
+    </div>
+
+    <!-- 3. FLUID RIPPLES -->
+    <div class="panel">
+      <h2>Fluid Ripples</h2>
+      <canvas id="rippleCanvas" width="320" height="240"></canvas>
+      <small style="margin-top:8px;">Tap or drag across the water</small>
+    </div>
+
+    <!-- 4. MECHANICAL KEYBOARD FIDGET -->
+    <div class="panel">
+      <h2>Mechanical Keycaps</h2>
+      <div class="shape-tabs" id="switchTabs">
+        <button class="active" data-switch="blue">Clicky Blue</button>
+        <button data-switch="brown">Tactile Brown</button>
+        <button data-switch="linear">Thocky Linear</button>
+      </div>
+      <div class="keycap-housing">
+        <button class="keycap key-pink" data-key="a">A</button>
+        <button class="keycap key-peach" data-key="s">S</button>
+        <button class="keycap key-mint" data-key="d">D</button>
+        <button class="keycap key-lavender" data-key="f">F</button>
+      </div>
+      <small style="margin-top:14px;">Click or press A, S, D, F on your keyboard</small>
+    </div>
+
+    <!-- 5. FIDGET SPINNER -->
+    <div class="panel">
+      <h2>Fidget Spinner</h2>
+      <div class="spinner-stage">
+        <div class="spinner" id="fidgetSpinner">
+          <div class="spinner-arm arm-1"><div class="bearing"></div></div>
+          <div class="spinner-arm arm-2"><div class="bearing"></div></div>
+          <div class="spinner-arm arm-3"><div class="bearing"></div></div>
+          <div class="spinner-center"></div>
+        </div>
+      </div>
+      <small style="margin-top:8px;">Flick or drag any blade to spin</small>
+    </div>
+
+    <!-- 6. PICK-A-SQUISHY -->
+    <div class="panel">
+      <h2>Pick-a-Squishy</h2>
+      <div class="shape-tabs" id="squishyTabs">
+        <button class="active" data-squishy="cat">Mochi Cat</button>
+        <button data-squishy="cloud">Cloud</button>
+        <button data-squishy="boba">Boba Cup</button>
+      </div>
+      <div class="squishy-stage">
+        <div class="squishy squishy-cat" id="squishyToy" role="button" tabindex="0" aria-label="Squish toy">
+          <div class="squishy-face">^ ◡ ^</div>
+        </div>
+      </div>
+      <small style="margin-top:8px;">Press & hold for slow-rising foam</small>
+    </div>
+
+    <!-- 7. ZEN KINETIC SAND -->
+    <div class="panel">
+      <h2>Zen Kinetic Sand</h2>
+      <div class="shape-tabs" id="sandTabs">
+        <button class="active" data-sand="rake">Zen Rake</button>
+        <button data-sand="sculpt">Sculpt Mound</button>
+        <button data-sand="stones">Zen Stones</button>
+      </div>
+      <canvas id="sandCanvas" width="320" height="220"></canvas>
+      <button class="reset-btn" id="smoothSandBtn">Smooth Sand</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

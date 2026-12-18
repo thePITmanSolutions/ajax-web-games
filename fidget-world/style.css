@@ -1,0 +1,592 @@
+:root,
+body[data-theme="pastel"] {
+  --bg-grad: linear-gradient(135deg, #ffe5ec, #e2ece9, #eae4e9);
+  --bar-bg: rgba(255, 255, 255, 0.85);
+  --card: #ffffff;
+  --surface: #f8f0f5;
+  --tab-bg: #f3e8ee;
+  --text: #5a4a5e;
+  --pink: #ffb3c6;
+  --peach: #ffd6a5;
+  --yellow: #fdffb6;
+  --mint: #caffbf;
+  --blue: #9bf6ff;
+  --lavender: #bdb2ff;
+  --card-shadow: 0 10px 25px rgba(189, 178, 255, 0.25);
+  --water-bg: linear-gradient(180deg, #e0fbfc, #f3d5f5);
+}
+
+body[data-theme="cyberpunk"] {
+  --bg-grad: linear-gradient(135deg, #090a1a, #170b2e, #0d1b2a);
+  --bar-bg: rgba(22, 16, 44, 0.88);
+  --card: #141129;
+  --surface: #1e193d;
+  --tab-bg: #261f4d;
+  --text: #f0f4ff;
+  --pink: #ff2a85;
+  --peach: #ff9e00;
+  --yellow: #f9f871;
+  --mint: #00f5d4;
+  --blue: #00bbf9;
+  --lavender: #9b5de5;
+  --card-shadow: 0 10px 28px rgba(0, 245, 212, 0.16);
+  --water-bg: linear-gradient(180deg, #0c1633, #1f113d);
+}
+
+body[data-theme="dark"] {
+  --bg-grad: linear-gradient(135deg, #1b1924, #252131, #1f2428);
+  --bar-bg: rgba(42, 38, 54, 0.9);
+  --card: #282434;
+  --surface: #332e42;
+  --tab-bg: #3d374f;
+  --text: #ebe6f2;
+  --pink: #d9829b;
+  --peach: #dba476;
+  --yellow: #ded18c;
+  --mint: #89bfa3;
+  --blue: #7cb5cc;
+  --lavender: #9d8ec7;
+  --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  --water-bg: linear-gradient(180deg, #22303c, #2f263b);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-grad);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  letter-spacing: 0.5px;
+}
+
+.controls-bar {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--bar-bg);
+  padding: 10px 18px;
+  border-radius: 99px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  margin-bottom: 20px;
+  font-size: 0.86rem;
+  transition: background 0.35s ease;
+}
+
+.controls-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.controls-bar input[type="range"] {
+  width: 78px;
+}
+
+.controls-bar select {
+  border: none;
+  background: var(--tab-bg);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 1050px;
+}
+
+.panel {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+/* --- 1. BUBBLE POPPER & SHARED TABS --- */
+.shape-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.shape-tabs button {
+  border: none;
+  background: var(--tab-bg);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.shape-tabs button.active {
+  background: var(--lavender);
+  color: #fff;
+}
+
+.speed-hud {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  background: var(--surface);
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.speed-hud[hidden] {
+  display: none;
+}
+
+.pop-board {
+  display: grid;
+  grid-template-columns: repeat(5, 46px);
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 20px;
+  transition: background 0.35s ease;
+}
+
+.bubble {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    inset -3px -4px 8px rgba(0, 0, 0, 0.2),
+    inset 3px 4px 8px rgba(255, 255, 255, 0.55),
+    0 3px 6px rgba(0, 0, 0, 0.14);
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.3s ease;
+}
+
+.bubble.popped {
+  transform: scale(0.92);
+  box-shadow:
+    inset 3px 4px 8px rgba(0, 0, 0, 0.32),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.35);
+}
+
+.bubble.target {
+  transform: scale(1.09);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px var(--lavender),
+    0 6px 14px rgba(189, 178, 255, 0.65);
+  z-index: 2;
+}
+
+.bubble.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reset-btn {
+  margin-top: 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+
+.reset-btn:hover {
+  transform: translateY(-1px);
+}
+
+.reset-btn:active {
+  transform: scale(0.96);
+}
+
+/* --- 2. SLIDERS & ROTARY DIAL --- */
+.tactile-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+}
+
+.slider-track {
+  width: 100%;
+  height: 36px;
+  background: linear-gradient(90deg, var(--pink), var(--peach), var(--mint), var(--blue));
+  border-radius: 18px;
+  position: relative;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+
+.slider-thumb {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: -4px;
+  left: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: var(--lavender);
+}
+
+.dial-wrapper {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  margin-top: 6px;
+}
+
+.dial {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--pink),
+    var(--peach),
+    var(--yellow),
+    var(--mint),
+    var(--blue),
+    var(--lavender),
+    var(--pink)
+  );
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 8px rgba(255, 255, 255, 0.45);
+  cursor: grab;
+  position: relative;
+}
+
+.dial:active {
+  cursor: grabbing;
+}
+
+.dial-marker {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* --- 3. FLUID RIPPLES & 7. ZEN KINETIC SAND --- */
+#rippleCanvas {
+  width: 100%;
+  height: 240px;
+  border-radius: 18px;
+  background: var(--water-bg);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#sandCanvas {
+  width: 100%;
+  height: 215px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.18);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* --- 4. MECHANICAL KEYBOARD FIDGET --- */
+.keycap-housing {
+  display: grid;
+  grid-template-columns: repeat(2, 74px);
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border-radius: 24px;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.14);
+  margin: auto 0;
+  transition: background 0.35s ease;
+}
+
+.keycap {
+  width: 74px;
+  height: 74px;
+  border: none;
+  border-radius: 16px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    0 8px 0 rgba(0, 0, 0, 0.28),
+    0 12px 16px rgba(0, 0, 0, 0.18),
+    inset 0 3px 6px rgba(255, 255, 255, 0.55);
+  transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.3s ease;
+}
+
+.key-pink { background: var(--pink); }
+.key-peach { background: var(--peach); }
+.key-mint { background: var(--mint); }
+.key-lavender { background: var(--lavender); }
+
+.keycap.pressed {
+  transform: translateY(6px);
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.28),
+    0 4px 6px rgba(0, 0, 0, 0.15),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35);
+}
+
+/* --- 5. FIDGET SPINNER --- */
+.spinner-stage {
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.spinner {
+  width: 190px;
+  height: 190px;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.spinner:active {
+  cursor: grabbing;
+}
+
+.spinner-arm {
+  position: absolute;
+  width: 66px;
+  height: 92px;
+  left: 62px;
+  top: 6px;
+  transform-origin: 33px 89px;
+  border-radius: 35px;
+  display: flex;
+  justify-content: center;
+  padding-top: 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18), inset 0 3px 6px rgba(255, 255, 255, 0.5);
+  transition: background-color 0.3s ease;
+}
+
+.arm-1 {
+  background: var(--pink);
+  transform: rotate(0deg);
+}
+
+.arm-2 {
+  background: var(--mint);
+  transform: rotate(120deg);
+}
+
+.arm-3 {
+  background: var(--blue);
+  transform: rotate(240deg);
+}
+
+.bearing {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e2e8f0 35%, #94a3b8 38%, #f8fafc 65%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.spinner-center {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff, var(--lavender));
+  top: 66px;
+  left: 66px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22), inset 0 2px 5px rgba(255, 255, 255, 0.8);
+}
+
+/* --- 6. PICK-A-SQUISHY --- */
+.squishy-stage {
+  width: 100%;
+  height: 185px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.squishy {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  touch-action: none;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+}
+
+.squishy.squished {
+  transform: scale(1.28, 0.66) translateY(18px);
+  filter: brightness(0.95);
+  transition: transform 0.14s ease-out, filter 0.14s ease-out;
+}
+
+.squishy-face {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #5a4a5e;
+  pointer-events: none;
+}
+
+/* Mochi Cat */
+.squishy-cat {
+  width: 135px;
+  height: 112px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #ffe5ec 55%, var(--pink));
+  border-radius: 55% 55% 48% 48% / 60% 60% 42% 42%;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.2), inset 0 -8px 14px rgba(0, 0, 0, 0.15);
+}
+
+.squishy-cat::before,
+.squishy-cat::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  width: 34px;
+  height: 36px;
+  background: var(--pink);
+  border-radius: 50% 50% 10% 10%;
+  z-index: -1;
+}
+
+.squishy-cat::before {
+  left: 16px;
+  transform: rotate(-18deg);
+}
+
+.squishy-cat::after {
+  right: 16px;
+  transform: rotate(18deg);
+}
+
+/* Pastel Cloud */
+.squishy-cloud {
+  width: 155px;
+  height: 98px;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #e0fbfc 60%, var(--blue));
+  border-radius: 50px;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.2), inset 0 -8px 14px rgba(0, 0, 0, 0.15);
+}
+
+.squishy-cloud::before,
+.squishy-cloud::after {
+  content: '';
+  position: absolute;
+  background: #e8fcff;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.squishy-cloud::before {
+  width: 68px;
+  height: 68px;
+  top: -26px;
+  left: 22px;
+}
+
+.squishy-cloud::after {
+  width: 54px;
+  height: 54px;
+  top: -18px;
+  right: 24px;
+}
+
+/* Boba Cup */
+.squishy-boba {
+  width: 105px;
+  height: 128px;
+  background: linear-gradient(180deg, #fff8eb 25%, var(--peach) 26%, #d99152 100%);
+  border-radius: 16px 16px 32px 32px;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.22), inset 0 -10px 16px rgba(0, 0, 0, 0.18);
+}
+
+.squishy-boba::before {
+  content: '';
+  position: absolute;
+  top: -26px;
+  right: 26px;
+  width: 14px;
+  height: 32px;
+  background: var(--lavender);
+  border-radius: 6px 6px 0 0;
+  transform: rotate(12deg);
+  z-index: -1;
+}
+
+.squishy-boba::after {
+  content: '• • • •';
+  position: absolute;
+  bottom: 10px;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  color: #3d3140;
+}
