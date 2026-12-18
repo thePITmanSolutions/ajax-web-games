@@ -187,7 +187,8 @@
     { id: 'heli', name: '🚁 Helicopter Spinner', hint: 'Spin the spinner really, REALLY fast...' },
     { id: 'dizzy', name: '😵‍💫 The Dizzy Dial', hint: 'Keep twirling the dial around and around...' },
     { id: 'party', name: '🎉 Keyboard Party', hint: 'Press the keycaps in order, nice and quick...' },
-    { id: 'golden', name: '✨ Golden Bubble', hint: 'Keep popping the bubble wrap...' }
+    { id: 'golden', name: '✨ Golden Bubble', hint: 'Keep popping the bubble wrap...' },
+    { id: 'disco', name: '🪩 Disco Party', hint: 'Flip the light switches into a zig-zag: on, off, on, off, on...' }
   ];
   const foundSecrets = new Set(loadJSON('fidget_secrets', []));
   const secretList = document.getElementById('secretList');
@@ -830,6 +831,89 @@
       mc.arc(m.x, m.y, MR, 0, Math.PI * 2);
       mc.fill();
     }
+  }
+
+  // ---------- 13. LIGHT SWITCH WALL ----------
+  const SWITCH_COUNT = 5;
+  const BULB_COLORS = ['#ff5fa2', '#ffb13b', '#ffe74a', '#5fe08a', '#5fc8ff'];
+  const switchWall = document.getElementById('switchWall');
+  const bulbRow = document.getElementById('bulbRow');
+  const chainRow = document.getElementById('chainRow');
+  const switchPanel = document.getElementById('switchPanel');
+  const switchStates = new Array(SWITCH_COUNT).fill(false);
+  const bulbs = [];
+  let discoUntil = 0;
+
+  function playSwitchClack(on) {
+    triggerHaptic(on ? 16 : 12);
+    noise(0.03, 'bandpass', on ? 3200 : 2600, 1200, 0.35, 0, 2);
+    tone(on ? 260 : 200, 80, 0.05, 'square', 0.06);
+  }
+
+  for (let i = 0; i < SWITCH_COUNT; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    bulb.style.setProperty('--glow', BULB_COLORS[i]);
+    bulbRow.appendChild(bulb);
+    bulbs.push(bulb);
+
+    const plate = document.createElement('button');
+    plate.className = 'switch-plate';
+    plate.setAttribute('aria-label', `Light switch ${i + 1}`);
+    plate.setAttribute('aria-pressed', 'false');
+    plate.innerHTML = '<span class="switch-toggle"></span>';
+    plate.addEventListener('click', () => {
+      switchStates[i] = !switchStates[i];
+      plate.classList.toggle('on', switchStates[i]);
+      plate.setAttribute('aria-pressed', switchStates[i] ? 'true' : 'false');
+      bulb.classList.toggle('lit', switchStates[i]);
+      playSwitchClack(switchStates[i]);
+      addPoints(1);
+      checkDisco();
+    });
+    switchWall.appendChild(plate);
+  }
+
+  // Pull-chains: pull down and let go. Each one turns a lamp on or off.
+  const lamps = [];
+  for (let i = 0; i < 2; i++) {
+    const chain = document.createElement('button');
+    chain.className = 'pull-chain';
+    chain.setAttribute('aria-label', `Pull chain ${i + 1}`);
+    chain.innerHTML = '<span class="chain-links"></span><span class="chain-knob"></span><span class="chain-lamp"></span>';
+    let lampOn = false;
+    chain.addEventListener('click', () => {
+      lampOn = !lampOn;
+      chain.classList.remove('pulled');
+      void chain.offsetWidth;
+      chain.classList.add('pulled');
+      chain.classList.toggle('lamp-on', lampOn);
+      triggerHaptic([10, 30, 14]);
+      noise(0.05, 'highpass', 4000, 2500, 0.18);
+      tone(1500, 900, 0.04, 'triangle', 0.08, 0.12);
+      noise(0.04, 'bandpass', 2000, 900, 0.3, 0.14, 2);
+      addPoints(1);
+    });
+    lamps.push(chain);
+    chainRow.appendChild(chain);
+  }
+
+  function checkDisco() {
+    const zigzag = switchStates.every((on, i) => on === (i % 2 === 0));
+    if (!zigzag || performance.now() < discoUntil) return;
+    discoUntil = performance.now() + 6500;
+    switchPanel.classList.add('disco');
+    toast('🪩 DISCO PARTY! Everybody dance!');
+    findSecret('disco');
+    confettiAt(switchPanel);
+    // A little disco tune: bass + bouncy notes.
+    const tune = [523, 659, 784, 659, 587, 740, 880, 740, 523, 659, 784, 1047];
+    tune.forEach((f, n) => {
+      tone(f, f, 0.18, 'square', 0.05, n * 0.24);
+      if (n % 2 === 0) tone(110, 55, 0.2, 'sine', 0.25, n * 0.24);
+    });
+    triggerHaptic([40, 80, 40, 80, 40, 80, 40]);
+    setTimeout(() => switchPanel.classList.remove('disco'), 6000);
   }
 
   // ---------- 12. SQUISHY SHOP ----------
