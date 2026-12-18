@@ -474,6 +474,19 @@ h1 {
   margin: auto 0;
 }
 
+/* The squash happens on this wrapper, which is always its own layer, so the
+   ears, cloud puffs and straw stay tucked behind the toy whether it's squished
+   or not (squashing the toy itself used to make them pop into view). */
+.squishy-press {
+  isolation: isolate;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.squishy-press.squished {
+  transform: scale(1.28, 0.66) translateY(18px);
+  transition: transform 0.14s ease-out;
+}
+
 .squishy {
   cursor: pointer;
   display: flex;
@@ -481,13 +494,12 @@ h1 {
   justify-content: center;
   position: relative;
   touch-action: none;
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+  transition: filter 0.4s ease;
 }
 
 .squishy.squished {
-  transform: scale(1.28, 0.66) translateY(18px);
   filter: brightness(0.95);
-  transition: transform 0.14s ease-out, filter 0.14s ease-out;
+  transition: filter 0.14s ease-out;
 }
 
 .squishy-face {
