@@ -790,16 +790,18 @@ window.addEventListener('pointerup', () => {
 
 // --- 6. PICK-A-SQUISHY ---
 const squishyToy = document.getElementById('squishyToy');
+const squishyPress = document.getElementById('squishyPress');
 const squishyFaces = {
   cat: { idle: '^ ◡ ^', squished: '> ﹏ <' },
   cloud: { idle: '• ᴗ •', squished: '≧ ◡ ≦' },
-  boba: { idle: 'ᵔ ᵕ ᵔ', squished: '○ д ○' }
+  boba: { idle: 'ᵔ ᵕ ᵔ', squished: '> ᴗ <' }
 };
 let currentSquishy = 'cat';
 
 function compressSquishy() {
   if (squishyToy.classList.contains('squished')) return;
   squishyToy.classList.add('squished');
+  squishyPress.classList.add('squished');
   squishyToy.querySelector('.squishy-face').textContent = squishyFaces[currentSquishy].squished;
   playSquishSound(true);
 }
@@ -807,6 +809,7 @@ function compressSquishy() {
 function releaseSquishy() {
   if (!squishyToy.classList.contains('squished')) return;
   squishyToy.classList.remove('squished');
+  squishyPress.classList.remove('squished');
   squishyToy.querySelector('.squishy-face').textContent = squishyFaces[currentSquishy].idle;
   playSquishSound(false);
 }
@@ -820,6 +823,7 @@ document.querySelectorAll('#squishyTabs button').forEach((tab) => {
     tab.classList.add('active');
     currentSquishy = tab.dataset.squishy;
     squishyToy.className = `squishy squishy-${currentSquishy}`;
+    squishyPress.classList.remove('squished');
     squishyToy.querySelector('.squishy-face').textContent = squishyFaces[currentSquishy].idle;
     triggerHaptic(12);
   });
