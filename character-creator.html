@@ -931,7 +931,11 @@
         // Floppy Dog Ears
         targetCtx.fillStyle = compState.accentColor;
         targetCtx.beginPath();
+        // Each ear is its own path so no line joins them across the face.
         targetCtx.ellipse(91, 152, 14, 30, 0.22, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.beginPath();
         targetCtx.ellipse(189, 152, 14, 30, -0.22, 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.stroke();
@@ -1118,6 +1122,8 @@
         targetCtx.fillStyle = compState.furColor;
         targetCtx.beginPath();
         targetCtx.ellipse(90, 205, 16, 36, 0.25, 0, Math.PI * 2);
+        // moveTo starts a new piece so no line joins the two wings.
+        targetCtx.moveTo(190 + 16 * Math.cos(-0.25), 205 + 16 * Math.sin(-0.25));
         targetCtx.ellipse(190, 205, 16, 36, -0.25, 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.stroke();
