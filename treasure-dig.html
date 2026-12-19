@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treasure Dig</title>
+<style>
+  :root { --ink:#3b2a14; --sand:#f6d98b; --sand2:#eac46a; --dug:#d9a85b; --sea:#2bb3d9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(#8fdcff 0, #bdeeff 160px, #ffe9a8 160px, #ffd98a);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 4px 12px 40px; position: relative; }
+  h1 { text-align: center; margin: 0 0 4px; font-size: clamp(30px, 6vw, 46px); color: #fff; text-shadow: 3px 3px 0 #1d7fa3; }
+  .waves { height: 26px; margin: 0 -12px 8px; background:
+    radial-gradient(circle at 15px -6px, transparent 16px, #fff 17px, #fff 20px, transparent 21px) 0 0 / 30px 26px repeat-x;
+    opacity: .8; animation: wave 3s linear infinite; }
+  @keyframes wave { to { background-position: 30px 0; } }
+  .hidden { display: none !important; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
+  .chip { background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .chip.low { background: #ffe3e3; color: #c92a2a; }
+  .tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tool { border: 3px solid transparent; border-radius: 16px; background: #fff; padding: 6px 12px; font-weight: 700; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .tool.on { border-color: #e8590c; background: #fff4e6; }
+  .tool:disabled { opacity: .45; }
+  .beach { display: grid; gap: 4px; margin: 0 auto; padding: 10px; border-radius: 22px; background: #e7b75c; box-shadow: inset 0 0 0 4px rgba(0,0,0,.06), 0 6px 0 rgba(0,0,0,.1); max-width: 560px; user-select: none; touch-action: manipulation; }
+  .sq { aspect-ratio: 1; border: 0; border-radius: 10px; padding: 0; position: relative; font-size: clamp(16px, 5.4vw, 30px); line-height: 1;
+    background: radial-gradient(circle at 30% 25%, #fff2c4 0 10%, transparent 11%), radial-gradient(circle at 70% 70%, #f0cf7a 0 8%, transparent 9%), var(--sand);
+    box-shadow: inset 0 -4px 0 var(--sand2); transition: transform .1s; display: grid; place-items: center; }
+  .sq:hover:not(.dug) { transform: translateY(-2px); filter: brightness(1.05); }
+  .sq.dug { background: var(--dug); box-shadow: inset 0 4px 6px rgba(0,0,0,.25); cursor: default; }
+  .sq .n { font-weight: 800; font-size: .8em; }
+  .sq .n.c1 { color: #1971c2; } .sq .n.c2 { color: #2b8a3e; } .sq .n.c3 { color: #e8590c; } .sq .n.c4 { color: #c92a2a; } .sq .n.c5 { color: #862e9c; }
+  .sq .claw { position: absolute; right: 2px; bottom: 1px; font-size: .38em; opacity: .8; }
+  .sq.flag::after { content: '🚩'; }
+  .sq.hot { box-shadow: 0 0 0 3px #ff6b6b inset, inset 0 -4px 0 var(--sand2); }
+  .sq.warm { box-shadow: 0 0 0 3px #ffa94d inset, inset 0 -4px 0 var(--sand2); }
+  .sq.cold { box-shadow: 0 0 0 3px #74c0fc inset, inset 0 -4px 0 var(--sand2); }
+  .sq .pop { animation: popin .45s cubic-bezier(.3,1.6,.5,1); display: inline-block; }
+  @keyframes popin { from { transform: scale(0) translateY(20px); } }
+  .puff { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; background: radial-gradient(circle, rgba(255,235,180,.9), transparent 70%); animation: puff .5s forwards; }
+  @keyframes puff { to { transform: scale(1.8); opacity: 0; } }
+  .float { position: fixed; pointer-events: none; z-index: 40; font-weight: 800; font-size: 22px; animation: floatUp 1.1s ease-out forwards; text-shadow: 2px 2px 0 #fff; }
+  @keyframes floatUp { to { transform: translateY(-60px); opacity: 0; } }
+  .crabrun { position: fixed; z-index: 45; font-size: 48px; pointer-events: none; animation: scuttle 1.4s ease-in forwards; }
+  @keyframes scuttle { 0% { transform: scale(1.4); } 20% { transform: scale(1.6) rotate(-10deg); } 40% { transform: scale(1.6) rotate(10deg); } 100% { transform: translateX(110vw) scale(1); } }
+  .msg { text-align: center; font-weight: 700; min-height: 48px; margin: 10px 0 0; font-size: 18px; }
+  .card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.1); margin-top: 12px; text-align: center; }
+  .card h2 { margin: 0 0 8px; }
+  .btn { border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 700; font-size: 18px; background: #e8590c; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); margin: 4px; }
+  .btn.alt { background: #fff4e6; color: var(--ink); }
+  .museum { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
+  .exhibit { background: #fff9ec; border-radius: 14px; padding: 8px 4px; font-size: 13px; font-weight: 700; }
+  .exhibit span { display: block; font-size: 32px; }
+  .exhibit.no { opacity: .35; filter: grayscale(1); }
+  .modal { position: fixed; inset: 0; background: rgba(30,20,0,.45); display: grid; place-items: center; z-index: 80; padding: 16px; }
+  .modal .card { max-width: 440px; width: 100%; margin: 0; animation: popin .35s; }
+  .modal .big { font-size: 70px; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 90; pointer-events: none; animation: fall 2.2s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+  .help { font-size: 15px; text-align: left; line-height: 1.45; }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  body { padding-top: 56px !important; position: relative; }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div class="wrap">
+  <h1>🏝️ Treasure Dig</h1>
+  <div class="waves"></div>
+
+  <section id="title" class="card">
+    <div style="font-size:64px">🦀💰🦀</div>
+    <h2>Dig for pirate loot!</h2>
+    <div class="help">
+      <p>🏴‍☠️ Somewhere on this beach is the <b>Pirate Loot 💰</b>. Find it to beat the level!</p>
+      <p>⛏️ Tap a square to dig. Each dig uses one shovel.</p>
+      <p>🦀 Crabs are hiding in the sand. Dig one up and it <b>pinches</b> you (you lose a ❤️).</p>
+      <p>🔢 Empty holes show how many crabs are hiding <b>right next to</b> them (even corners).</p>
+      <p>🚩 Use <b>Flag</b> to mark spots you think have crabs. 📡 The <b>Detector</b> tells you if the loot is hot, warm or cold, without using a shovel.</p>
+    </div>
+    <button class="btn" id="startBtn" type="button">⛏️ Start digging!</button>
+    <button class="btn alt" id="museumBtn" type="button">🏛️ Beach Museum</button>
+    <p id="bestTxt" style="margin:8px 0 0;font-weight:700"></p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="chip">🗺️ Level <b id="lvl">1</b></span>
+      <span class="chip" id="heartsChip">❤️❤️❤️</span>
+      <span class="chip" id="shovelChip">⛏️ <b id="shovels">0</b></span>
+      <span class="chip">🪙 <b id="coins">0</b></span>
+    </div>
+    <div class="tools">
+      <button class="tool on" data-tool="dig" type="button">⛏️ Dig</button>
+      <button class="tool" data-tool="flag" type="button">🚩 Flag</button>
+      <button class="tool" data-tool="detect" type="button">📡 Detector ×<b id="dets">3</b></button>
+      <button class="tool" id="muteBtn" type="button" title="Sound on/off">🔊</button>
+    </div>
+    <div class="beach" id="beach"></div>
+    <div class="msg" id="msg">Where could the loot be? Start digging!</div>
+  </section>
+
+  <section id="museum" class="card hidden">
+    <h2>🏛️ Beach Museum</h2>
+    <p style="margin:0">Every weird thing you've ever dug up! <b id="museumCount"></b></p>
+    <div class="museum" id="museumGrid"></div>
+    <button class="btn" id="museumBack" type="button" style="margin-top:12px">Back</button>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'treasure_dig_save_v1';
+  const $ = id => document.getElementById(id);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // things you can dig up
+  const LOOT = { id: 'loot', icon: '💰', name: 'Pirate Loot', coins: 50 };
+  const TREASURE = [
+    { id: 'coin', icon: '🪙', name: 'Gold Coin', coins: 5, w: 10 },
+    { id: 'gem', icon: '💎', name: 'Shiny Gem', coins: 15, w: 4 },
+    { id: 'ring', icon: '💍', name: 'Fancy Ring', coins: 20, w: 2 },
+    { id: 'crown', icon: '👑', name: 'Tiny Crown', coins: 30, w: 1 }
+  ];
+  const JUNK = [
+    { id: 'boot', icon: '👢', name: 'Old Boot', coins: 1, line: 'An old boot! It smells like the ocean. And feet.' },
+    { id: 'duck', icon: '🦆', name: 'Rubber Duck', coins: 2, line: 'A rubber duck! It says "quack". Probably.' },
+    { id: 'bottle', icon: '🍾', name: 'Bottle Message', coins: 3, line: null },
+    { id: 'bone', icon: '🦴', name: 'Dino Bone', coins: 3, line: 'A DINOSAUR BONE! ...or a chicken bone. Hard to say.' },
+    { id: 'shell', icon: '🐚', name: 'Seashell', coins: 1, line: 'A seashell! You can hear the ocean. And someone humming?' },
+    { id: 'undies', icon: '🩲', name: 'Lost Swim Trunks', coins: 1, line: 'Somebody lost their swim trunks! Uh oh.' },
+    { id: 'shades', icon: '🕶️', name: 'Cool Sunglasses', coins: 2, line: 'Cool sunglasses! You are now 200% cooler.' },
+    { id: 'spoon', icon: '🥄', name: 'Pirate Spoon', coins: 1, line: 'A pirate spoon. For eating pirate soup.' },
+    { id: 'tooth', icon: '🦷', name: 'Pirate Tooth', coins: 2, line: "A pirate's tooth! He's probably looking for it." },
+    { id: 'sock', icon: '🧦', name: 'Soggy Sock', coins: 1, line: 'A soggy sock. Where is the other one?!' },
+    { id: 'pizza', icon: '🍕', name: 'Ancient Pizza', coins: 2, line: 'A slice of ANCIENT pizza. Do not eat it.' },
+    { id: 'octo', icon: '🐙', name: 'Grumpy Octopus', coins: 2, line: 'A grumpy octopus! It wanted a nap. Sorry!' },
+    { id: 'moai', icon: '🗿', name: 'Tiny Statue', coins: 4, line: 'A tiny stone head. It is judging you.' },
+    { id: 'key', icon: '🗝️', name: 'Mystery Key', coins: 4, line: 'A mystery key! What does it open? Nobody knows!' },
+    { id: 'phone', icon: '📱', name: 'Lost Phone', coins: 3, line: 'A lost phone! It has 47 missed calls from a seagull.' },
+    { id: 'alien', icon: '👽', name: 'Beach Alien', coins: 5, line: 'An ALIEN! It says it is "just here for the waves."' }
+  ];
+  const JOKES = [
+    "Message in a bottle: Why did the crab never share? Because he was SHELLFISH!",
+    "Message in a bottle: What did the ocean say to the beach? Nothing, it just WAVED.",
+    "Message in a bottle: Why are pirates called pirates? Because they ARRRR!",
+    "Message in a bottle: Help! I'm stuck in a bottle! ...just kidding, it's comfy in here.",
+    "Message in a bottle: What do sea monsters eat? FISH and SHIPS!",
+    "Message in a bottle: Where do fish keep their money? In the RIVER BANK!",
+    "Message in a bottle: Dear finder, please feed my goldfish. Thanks, A Pirate."
+  ];
+  const ALL_FINDS = [LOOT, ...TREASURE, ...JUNK, { id: 'crab', icon: '🦀', name: 'Pinchy Crab' }];
+
+  // ---------- save ----------
+  let save = { best: 0, bestLevel: 0, found: {} };
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d && typeof d === 'object') save = Object.assign(save, d); } catch (e) {}
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+  // ---------- sound ----------
+  let ac = null, muted = false;
+  try { muted = localStorage.getItem('treasure_dig_muted') === '1'; } catch (e) {}
+  function actx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+  function tone(f, d = .1, type = 'square', v = .08, slide = 0, delay = 0) {
+    if (muted) return; const c = actx(); if (!c) return; const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02);
+  }
+  function noise(d = .15, v = .12) {
+    if (muted) return; const c = actx(); if (!c) return;
+    const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    s.buffer = b; g.gain.value = v; s.connect(f).connect(g).connect(c.destination); s.start();
+  }
+  const SFX = {
+    dig() { noise(.14, .18); },
+    coin() { tone(988, .07, 'square', .07); tone(1319, .2, 'square', .07, 0, .07); },
+    junk() { tone(300, .1, 'triangle', .1, 200); },
+    pinch() { tone(900, .05, 'square', .1); tone(700, .05, 'square', .1, 0, .08); tone(160, .3, 'sawtooth', .1, -60, .16); },
+    loot() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, 'square', .08, 0, i * .1)); },
+    flag() { tone(660, .06, 'triangle', .08); },
+    beep(n) { for (let i = 0; i < n; i++) tone(1200, .06, 'sine', .1, 0, i * .12); },
+    sad() { [392, 349, 311, 262].forEach((f, i) => tone(f, .25, 'triangle', .1, 0, i * .2)); }
+  };
+
+  // ---------- game ----------
+  let G = null, tool = 'dig';
+  function levelCfg(n) {
+    const size = Math.min(10, 6 + n);
+    return { size, crabs: Math.min(Math.floor(size * size * .2), 4 + n * 2), treasure: 3 + n, junk: 4 + Math.floor(n / 2), shovels: 16 + n * 3 };
+  }
+  function newGame() { G = { level: 1, hearts: 3, coins: 0, dets: 3 }; newLevel(); }
+  function newLevel() {
+    const c = levelCfg(G.level), n = c.size;
+    G.n = n; G.shovels = c.shovels; G.first = true; G.over = false; G.found = false;
+    G.cells = Array.from({ length: n * n }, () => ({ type: 'sand', item: null, dug: false, flag: false, hint: null }));
+    const free = [...Array(n * n).keys()];
+    const take = () => free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    G.cells[take()].type = 'loot';
+    for (let i = 0; i < c.crabs; i++) G.cells[take()].type = 'crab';
+    for (let i = 0; i < c.treasure; i++) { const cell = G.cells[take()]; cell.type = 'treasure'; cell.item = weighted(TREASURE); }
+    for (let i = 0; i < c.junk; i++) { const cell = G.cells[take()]; cell.type = 'junk'; cell.item = pick(JUNK); }
+    renderBeach(); renderHud();
+    say(G.level === 1 ? 'Where could the loot be? Start digging!' : `Level ${G.level}! A bigger beach and more crabs. Good luck, matey!`);
+  }
+  function weighted(list) { const t = list.reduce((s, x) => s + x.w, 0); let r = Math.random() * t; for (const x of list) { r -= x.w; if (r < 0) return x; } return list[0]; }
+  const nbrs = i => { const n = G.n, x = i % n, y = Math.floor(i / n), out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < n && b < n) out.push(b * n + a); } return out; };
+  const crabCount = i => nbrs(i).filter(j => G.cells[j].type === 'crab' && !G.cells[j].dug).length;
+  const dist = (i, j) => { const n = G.n; return Math.max(Math.abs(i % n - j % n), Math.abs(Math.floor(i / n) - Math.floor(j / n))); };
+
+  function renderBeach() {
+    const b = $('beach'); b.innerHTML = ''; b.style.gridTemplateColumns = `repeat(${G.n}, 1fr)`;
+    G.cells.forEach((c, i) => {
+      const s = document.createElement('button'); s.type = 'button'; s.className = 'sq'; s.dataset.i = i;
+      s.setAttribute('aria-label', 'Sand ' + (i + 1));
+      b.appendChild(s); paint(i);
+    });
+  }
+  function paint(i) {
+    const s = $('beach').children[i], c = G.cells[i];
+    s.className = 'sq' + (c.dug ? ' dug' : '') + (c.flag && !c.dug ? ' flag' : '') + (c.heat && !c.dug ? ' ' + c.heat : '');
+    s.innerHTML = '';
+    if (!c.dug) {
+      if (c.heat && !c.flag) { const h = document.createElement('span'); h.className = 'n'; h.style.fontSize = '.55em'; h.textContent = (c.heat === 'hot' ? '🔥' : c.heat === 'warm' ? '♨️' : '🧊') + c.heatD; s.appendChild(h); }
+      return;
+    }
+    if (c.type === 'sand') {
+      const k = crabCount(i);
+      if (k) { const n = document.createElement('span'); n.className = 'n c' + Math.min(5, k); n.textContent = k; s.appendChild(n); const cl = document.createElement('span'); cl.className = 'claw'; cl.textContent = '🦀'; s.appendChild(cl); }
+    } else {
+      const p = document.createElement('span'); p.className = 'pop';
+      p.textContent = c.type === 'loot' ? '💰' : c.type === 'crab' ? '🕳️' : c.item.icon;
+      s.appendChild(p);
+    }
+  }
+  function renderHud() {
+    $('lvl').textContent = G.level;
+    $('heartsChip').textContent = '❤️'.repeat(G.hearts) + '🤍'.repeat(Math.max(0, 3 - G.hearts));
+    $('shovels').textContent = G.shovels; $('coins').textContent = G.coins; $('dets').textContent = G.dets;
+    $('shovelChip').classList.toggle('low', G.shovels <= 3);
+    document.querySelector('[data-tool="detect"]').disabled = G.dets <= 0;
+    if (G.dets <= 0 && tool === 'detect') setTool('dig');
+  }
+  function say(t) { $('msg').textContent = t; }
+  function floatText(t, el, color) {
+    const r = el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'float'; d.textContent = t; d.style.color = color || '#2b8a3e';
+    d.style.left = (r.left + r.width / 2 - 20) + 'px'; d.style.top = r.top + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+  }
+  function setTool(t) { tool = t; document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
+  document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => { actx(); setTool(b.dataset.tool === tool ? 'dig' : b.dataset.tool); });
+  $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; try { localStorage.setItem('treasure_dig_muted', muted ? '1' : '0'); } catch (e) {} };
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+
+  $('beach').addEventListener('click', e => {
+    const s = e.target.closest('.sq'); if (!s || !G || G.over) return;
+    actx();
+    const i = +s.dataset.i, c = G.cells[i];
+    if (c.dug) return;
+    if (tool === 'flag') { c.flag = !c.flag; SFX.flag(); paint(i); return; }
+    if (tool === 'detect') { detect(i, s); return; }
+    if (c.flag) { say('That spot has a 🚩 on it. Switch to 🚩 Flag and tap it to take the flag off.'); return; }
+    dig(i, s);
+  });
+  // long-press / right-click = flag
+  $('beach').addEventListener('contextmenu', e => {
+    const s = e.target.closest('.sq'); if (!s || !G || G.over) return; e.preventDefault();
+    const c = G.cells[+s.dataset.i]; if (c.dug) return; c.flag = !c.flag; SFX.flag(); paint(+s.dataset.i);
+  });
+
+  function detect(i, s) {
+    if (G.dets <= 0) return;
+    G.dets--; setTool('dig');
+    const lootI = G.cells.findIndex(c => c.type === 'loot');
+    const d = dist(i, lootI);
+    const c = G.cells[i]; c.heatD = d;
+    if (d === 0) { c.heat = 'hot'; SFX.beep(5); say('📡 BEEP BEEP BEEP BEEP BEEP! The loot is RIGHT HERE!'); }
+    else if (d === 1) { c.heat = 'hot'; SFX.beep(4); say('📡 BEEP BEEP BEEP! HOT! The loot is right next to this spot!'); }
+    else if (d <= 3) { c.heat = 'warm'; SFX.beep(2); say(`📡 Beep beep. Warm! The loot is ${d} squares away from this spot (diagonal counts as 1).`); }
+    else { c.heat = 'cold'; SFX.beep(1); say(`📡 ...beep. Brrr, cold! The loot is ${d} squares away from here.`); }
+    paint(i); renderHud();
+  }
+
+  function dig(i, s) {
+    if (G.shovels <= 0) return;
+    let c = G.cells[i];
+    // first dig of a level is always safe
+    if (G.first && c.type === 'crab') {
+      const j = G.cells.findIndex((x, k) => x.type === 'sand' && k !== i && !nbrs(i).includes(k));
+      if (j >= 0) { G.cells[j].type = 'crab'; c.type = 'sand'; }
+    }
+    G.first = false;
+    G.shovels--; c.dug = true; c.flag = false; SFX.dig();
+    paint(i);
+    const puff = document.createElement('div'); puff.className = 'puff'; s.appendChild(puff); setTimeout(() => puff.remove(), 520);
+
+    if (c.type === 'crab') {
+      G.hearts--; SFX.pinch();
+      const r = s.getBoundingClientRect(), crab = document.createElement('div'); crab.className = 'crabrun'; crab.textContent = '🦀';
+      crab.style.left = r.left + 'px'; crab.style.top = (r.top - 10) + 'px'; document.body.appendChild(crab); setTimeout(() => crab.remove(), 1500);
+      const b = $('beach'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      say(pick(['🦀 PINCH! Ow ow ow! That crab was NOT happy.', '🦀 SNIP SNAP! A crab got your finger!', '🦀 "Hey! I was napping!" PINCH!']));
+      collect('crab');
+      // neighbors' numbers change because that crab ran away
+      nbrs(i).forEach(j => G.cells[j].dug && paint(j));
+    } else if (c.type === 'loot') {
+      G.coins += LOOT.coins; G.found = true; SFX.loot(); confetti(); floatText('+' + LOOT.coins, s, '#e8590c'); collect('loot');
+      say('💰 YO HO HO! You found the PIRATE LOOT!');
+    } else if (c.type === 'treasure') {
+      G.coins += c.item.coins; SFX.coin(); floatText('+' + c.item.coins, s); collect(c.item.id);
+      say(`${c.item.icon} You found a ${c.item.name}! +${c.item.coins} coins!`);
+    } else if (c.type === 'junk') {
+      G.coins += c.item.coins; SFX.junk(); floatText('+' + c.item.coins, s, '#1971c2'); collect(c.item.id);
+      say(c.item.id === 'bottle' ? '🍾 ' + pick(JOKES) : c.item.icon + ' ' + c.item.line);
+    } else {
+      const k = crabCount(i);
+      say(k === 0 ? pick(['Just sand. Very nice sand, though.', 'Nothing! But no crabs nearby either. 😎', 'Sand, sand, and more sand.']) : `Hmm... ${k} crab${k > 1 ? 's are' : ' is'} hiding next to this hole! 🦀`);
+    }
+    renderHud();
+    if (G.hearts <= 0) { G.over = true; return setTimeout(() => endGame('pinched'), 700); }
+    if (G.found) { G.over = true; return setTimeout(levelDone, 900); }
+    if (G.shovels <= 0) { G.over = true; return setTimeout(() => endGame('shovels'), 700); }
+  }
+  function collect(id) { save.found[id] = (save.found[id] || 0) + 1; persist(); }
+
+  function levelDone() {
+    const bonus = G.shovels * 2;
+    G.coins += bonus;
+    // show where everything was
+    G.cells.forEach((c, i) => { if (!c.dug && c.type === 'crab') { const s = $('beach').children[i]; s.textContent = '🦀'; s.style.opacity = '.6'; } });
+    modal(`<div class="big">🏴‍☠️💰</div><h2>Level ${G.level} complete!</h2>
+      <p>Leftover shovels: ${G.shovels} × 2 = <b>+${bonus}</b> 🪙</p><p>Total coins: <b>${G.coins}</b></p>
+      ${G.hearts < 3 && G.level % 2 === 0 ? '<p>❤️ You found a band-aid! +1 heart</p>' : ''}
+      <p>📡 +1 detector for the next beach!</p>
+      <button class="btn" type="button" data-go="next">⛵ Sail to the next beach!</button>`);
+    if (G.hearts < 3 && G.level % 2 === 0) G.hearts++;
+    G.dets++;
+  }
+  function endGame(why) {
+    G.over = true;
+    G.cells.forEach((c, i) => { if (!c.dug && c.type !== 'sand') { const s = $('beach').children[i]; s.innerHTML = `<span style="opacity:.6">${c.type === 'loot' ? '💰' : c.type === 'crab' ? '🦀' : c.item.icon}</span>`; } });
+    SFX.sad();
+    const isBest = G.coins > save.best;
+    if (isBest) save.best = G.coins;
+    save.bestLevel = Math.max(save.bestLevel || 0, G.level);
+    persist();
+    setTimeout(() => modal(`<div class="big">${why === 'pinched' ? '🦀🦀🦀' : '🌊⛏️'}</div>
+      <h2>${why === 'pinched' ? 'Too many pinches!' : 'Out of shovels!'}</h2>
+      <p>${why === 'pinched' ? 'The crabs win this time. Your fingers need a rest!' : 'The tide is coming in! Time to head home.'}</p>
+      <p>You reached <b>level ${G.level}</b> with <b>${G.coins}</b> 🪙</p>
+      ${isBest && G.coins > 0 ? '<p>🏆 <b>NEW HIGH SCORE!</b></p>' : `<p>Best: ${save.best} 🪙</p>`}
+      <button class="btn" type="button" data-go="again">🔁 Dig again</button><button class="btn alt" type="button" data-go="title">🏠 Menu</button>`), 1400);
+  }
+  function modal(html) {
+    const m = document.createElement('div'); m.className = 'modal';
+    const c = document.createElement('div'); c.className = 'card'; c.innerHTML = html; m.appendChild(c);
+    c.addEventListener('click', e => {
+      const go = e.target.closest('[data-go]'); if (!go) return;
+      m.remove();
+      if (go.dataset.go === 'next') { G.level++; newLevel(); }
+      if (go.dataset.go === 'again') newGame();
+      if (go.dataset.go === 'title') showTitle();
+    });
+    document.body.appendChild(m);
+  }
+  function confetti() {
+    const cols = ['#e8590c', '#ffd43b', '#2bb3d9', '#40c057', '#f06595'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('div'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = pick(cols);
+      c.style.animationDelay = Math.random() * .6 + 's'; c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+    }
+  }
+
+  function showTitle() {
+    $('title').classList.remove('hidden'); $('game').classList.add('hidden'); $('museum').classList.add('hidden');
+    $('bestTxt').textContent = save.best ? `🏆 High score: ${save.best} coins (made it to level ${save.bestLevel})` : '';
+  }
+  function showMuseum() {
+    $('title').classList.add('hidden'); $('museum').classList.remove('hidden');
+    const g = $('museumGrid'); g.innerHTML = '';
+    let have = 0;
+    ALL_FINDS.forEach(f => {
+      const n = save.found[f.id] || 0; if (n) have++;
+      const d = document.createElement('div'); d.className = 'exhibit' + (n ? '' : ' no');
+      d.innerHTML = `<span>${n ? f.icon : '❓'}</span>`; d.appendChild(document.createTextNode(n ? `${f.name} ×${n}` : '???'));
+      g.appendChild(d);
+    });
+    $('museumCount').textContent = `(${have} of ${ALL_FINDS.length} found)`;
+  }
+  $('startBtn').onclick = () => { actx(); $('title').classList.add('hidden'); $('game').classList.remove('hidden'); setTool('dig'); newGame(); };
+  $('museumBtn').onclick = showMuseum;
+  $('museumBack').onclick = showTitle;
+  showTitle();
+})();
+</script>
+</body>
+</html>

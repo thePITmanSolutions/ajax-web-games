@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet Pal</title>
+<style>
+  :root { --ink:#2b2350; --pink:#ff6fae; --purple:#7b61ff; --mint:#3ddc97; --sky:#bde0fe; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(170deg, #fff1c1, #ffd6e8 55%, #c9e8ff);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 8px 14px 40px; }
+  h1 { text-align: center; margin: 4px 0 10px; font-size: clamp(30px, 6vw, 46px); text-shadow: 3px 3px 0 #fff; }
+  .hidden { display: none !important; }
+
+  /* top bar */
+  .topbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 10px; }
+  .chip { background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .chip.small { padding: 6px 10px; border: 0; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; background: #fff; border-radius: 20px;
+    padding: 12px 16px; box-shadow: 0 6px 0 rgba(0,0,0,.08); }
+  .stat { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .stat .lbl { width: 84px; font-size: 15px; white-space: nowrap; }
+  .bar { flex: 1; height: 16px; border-radius: 999px; background: #eee; overflow: hidden; border: 2px solid #ddd; }
+  .bar > i { display: block; height: 100%; width: 50%; border-radius: 999px; transition: width .4s, background .4s; }
+
+  /* stage */
+  .stage { position: relative; margin: 12px 0; height: 340px; border-radius: 26px; overflow: hidden;
+    background: linear-gradient(#a8e6ff 0 62%, #8be08b 62%); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06); user-select: none; }
+  .stage.bathing { touch-action: none; cursor: none; }
+  .stage.night { background: linear-gradient(#1b1747 0 62%, #2c5a3a 62%); }
+  .stage .sun { position: absolute; top: 18px; right: 26px; font-size: 44px; }
+  .stage .cloud { position: absolute; top: 34px; font-size: 40px; opacity: .9; animation: drift 30s linear infinite; }
+  @keyframes drift { from { left: -60px; } to { left: 110%; } }
+  .petbox { position: absolute; left: 50%; bottom: 14px; width: 240px; height: 240px; transform: translateX(-50%); cursor: pointer; }
+  .petbox svg { width: 100%; height: 100%; overflow: visible; animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes breathe { 50% { transform: scale(1.03, .97); } }
+  .petbox.wiggle svg { animation: wiggle .5s ease-in-out 2; }
+  @keyframes wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .petbox.jump svg { animation: jump .6s ease-out 2; }
+  @keyframes jump { 40% { transform: translateY(-50px) scale(.95,1.08); } 80% { transform: translateY(0) scale(1.1,.9); } }
+  .petbox.sleep svg { animation: breathe 4s ease-in-out infinite; }
+  .bubble { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: 86%; background: #fff; border-radius: 18px;
+    padding: 8px 14px; font-weight: 700; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.12); font-size: 17px; z-index: 3; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -10px; border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
+  .fx { position: absolute; pointer-events: none; font-size: 30px; z-index: 4; animation: floatUp 1.2s ease-out forwards; }
+  @keyframes floatUp { to { transform: translateY(-80px) scale(1.4); opacity: 0; } }
+  .flyfood { position: absolute; font-size: 46px; z-index: 4; pointer-events: none; transition: all .55s cubic-bezier(.3,-0.4,.6,1); }
+  .suds { position: absolute; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #d4f0ff 60%, #9fd8ff);
+    opacity: .9; z-index: 3; animation: pop 1.4s ease-out forwards; }
+  @keyframes pop { 80% { opacity: .85; } to { transform: translateY(-30px) scale(1.3); opacity: 0; } }
+  .sponge { position: absolute; font-size: 46px; pointer-events: none; z-index: 5; transform: translate(-50%, -50%); }
+  .zzz { position: absolute; left: 62%; top: 30%; font-size: 30px; color: #fff; z-index: 4; animation: zz 2s ease-in-out infinite; }
+  @keyframes zz { from { transform: translate(0,0); opacity: 0; } 30% { opacity: 1; } to { transform: translate(30px,-60px); opacity: 0; } }
+
+  /* actions */
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .act { border: 0; border-radius: 18px; padding: 12px 6px; font-weight: 700; font-size: 17px; color: #fff; background: var(--c);
+    box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+  .act span { display: block; font-size: 30px; }
+  .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .act:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* panels */
+  .panel { background: #fff; border-radius: 22px; padding: 14px; margin-top: 12px; box-shadow: 0 6px 0 rgba(0,0,0,.08); }
+  .panel h2 { margin: 0 0 10px; font-size: 22px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .tile { border: 3px solid #eee; background: #fafafa; border-radius: 16px; padding: 8px 4px; text-align: center; font-weight: 700; font-size: 14px; }
+  .tile .big { font-size: 34px; display: block; }
+  .tile.on { border-color: var(--purple); background: #efeaff; }
+  .tile.locked { opacity: .75; }
+  .tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { border: 0; border-radius: 999px; padding: 6px 14px; background: #eee; font-weight: 700; }
+  .tab.on { background: var(--purple); color: #fff; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .btn { border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 17px; background: var(--purple); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .btn.alt { background: #eee; color: var(--ink); }
+
+  /* adopt */
+  .adopt label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw { width: 40px; height: 40px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 2px #ccc; }
+  .sw.on { box-shadow: 0 0 0 4px var(--purple); }
+  .namebox { display: flex; gap: 8px; }
+  .namebox input { flex: 1; font: inherit; font-size: 20px; padding: 8px 12px; border-radius: 14px; border: 3px solid #ddd; min-width: 0; }
+  .preview { width: 170px; height: 170px; margin: 0 auto; }
+  .preview svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* mini game */
+  .arena { position: relative; height: 320px; border-radius: 20px; overflow: hidden; background: linear-gradient(#ffe7f3, #e3f3ff); touch-action: manipulation; user-select: none; }
+  .treat { position: absolute; border: 0; background: none; font-size: 44px; padding: 0; line-height: 1; animation: rise linear forwards; }
+  @keyframes rise { from { transform: translateY(0); } to { transform: translateY(-420px); } }
+  .gamehud { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+
+  .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-weight: 700; z-index: 50; animation: toast 2.4s forwards; text-align: center; max-width: 90vw; }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 60; pointer-events: none; animation: fall 2.2s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  @media (max-width: 480px) {
+    .stage { height: 300px; }
+    .petbox { width: 210px; height: 210px; }
+    .stats { grid-template-columns: 1fr; }
+    .act { font-size: 15px; }
+  }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  body { padding-top: 56px !important; position: relative; }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div class="wrap">
+  <h1>🐾 Pet Pal</h1>
+
+  <!-- ADOPT SCREEN -->
+  <section id="adopt" class="panel adopt hidden">
+    <h2>Adopt a Pet Pal!</h2>
+    <div class="preview" id="adoptPreview"></div>
+    <label>1. Pick a critter</label>
+    <div class="grid" id="speciesGrid"></div>
+    <label>2. Pick a color</label>
+    <div class="swatches" id="colorRow"></div>
+    <label for="nameInput">3. Give it a name</label>
+    <div class="namebox">
+      <input id="nameInput" maxlength="22" placeholder="Sir Wiggles">
+      <button class="btn alt" id="randName" type="button">🎲 Silly name</button>
+    </div>
+    <div class="row"><button class="btn" id="adoptBtn" type="button">🏠 Take me home!</button></div>
+  </section>
+
+  <!-- MAIN GAME -->
+  <section id="home" class="hidden">
+    <div class="topbar">
+      <span class="chip" id="nameChip">Pal</span>
+      <span class="chip">⭐ Lv <b id="lvl">1</b> <small id="xpTxt"></small></span>
+      <span class="chip">🪙 <b id="coins">0</b></span>
+      <button class="chip small" id="muteBtn" type="button" title="Sound on/off">🔊</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lbl">🍔 Tummy</span><div class="bar"><i id="b-food"></i></div></div>
+      <div class="stat"><span class="lbl">🎈 Fun</span><div class="bar"><i id="b-fun"></i></div></div>
+      <div class="stat"><span class="lbl">🛁 Clean</span><div class="bar"><i id="b-clean"></i></div></div>
+      <div class="stat"><span class="lbl">⚡ Energy</span><div class="bar"><i id="b-energy"></i></div></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="sun" id="sun">☀️</div>
+      <div class="cloud" style="animation-delay:-8s">☁️</div>
+      <div class="cloud" style="animation-delay:-22s; top:70px; font-size:30px">☁️</div>
+      <div class="bubble" id="say">Hi!</div>
+      <div class="petbox" id="petbox" title="Tickle me!"></div>
+    </div>
+    <div class="actions" id="actions">
+      <button class="act" style="--c:#ff8a3d" data-act="feed" type="button"><span>🍕</span>Feed</button>
+      <button class="act" style="--c:#ff5fa2" data-act="play" type="button"><span>🎾</span>Play</button>
+      <button class="act" style="--c:#36a9ff" data-act="bath" type="button"><span>🧽</span>Bath</button>
+      <button class="act" style="--c:#6c5ce7" data-act="sleep" type="button"><span>🌙</span>Sleep</button>
+      <button class="act" style="--c:#20c997" data-act="dress" type="button"><span>🎩</span>Dress Up</button>
+      <button class="act" style="--c:#8d99ae" data-act="more" type="button"><span>⚙️</span>More</button>
+    </div>
+    <div id="panelArea"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'pet_pal_save_v1';
+
+  // ---------- data ----------
+  const SPECIES = [
+    { id: 'blob',   name: 'Blobby',  icon: '🫧' },
+    { id: 'pup',    name: 'Puppy',   icon: '🐶' },
+    { id: 'kitty',  name: 'Kitty',   icon: '🐱' },
+    { id: 'bunny',  name: 'Bunny',   icon: '🐰' },
+    { id: 'dragon', name: 'Dragon',  icon: '🐲' },
+    { id: 'alien',  name: 'Alien',   icon: '👽' }
+  ];
+  const COLORS = ['#ff9ecd', '#9be7ff', '#b8f28b', '#ffd36e', '#c9a7ff', '#ff9f80', '#f5f5f5', '#7ee0c3'];
+  const SILLY_A = ['Sir', 'Captain', 'Lady', 'Professor', 'Tiny', 'Big', 'Baron', 'Princess', 'DJ', 'Admiral'];
+  const SILLY_B = ['Wiggles', 'Noodle', 'Puddles', 'Snorkel', 'Pickles', 'Bubbles', 'Fuzzbutt', 'Waffles', 'Sprinkles', 'Meatball', 'Tater Tot', 'Banana'];
+
+  const FOODS = [
+    { id: 'apple',  icon: '🍎', name: 'Apple',      food: 18, fun: 2,  clean: 0,  xp: 4, face: 'yum',  say: ['Crunchy munchy!', 'An apple a day keeps the vet away!'] },
+    { id: 'pizza',  icon: '🍕', name: 'Pizza',      food: 28, fun: 6,  clean: -4, xp: 4, face: 'yum',  say: ['PIZZA PARTY IN MY TUMMY!', 'Extra cheese please!'] },
+    { id: 'broc',   icon: '🥦', name: 'Broccoli',   food: 22, fun: -4, clean: 0,  xp: 8, face: 'yuck', say: ['Tiny trees?! ...fine. Bleh.', 'I ate a whole forest. I am a giant now.'] },
+    { id: 'cake',   icon: '🍰', name: 'Cake',       food: 14, fun: 16, clean: -6, xp: 3, face: 'yum',  say: ['Is it my birthday?! It is now!', 'Sugar rush ACTIVATED!'] },
+    { id: 'pepper', icon: '🌶️', name: 'Hot Pepper', food: 10, fun: 10, clean: 0,  xp: 5, face: 'fire', say: ['HOT HOT HOT HOT!!!', 'My face is a volcano!'] },
+    { id: 'beans',  icon: '🫘', name: 'Beans',      food: 20, fun: 6,  clean: -8, xp: 4, face: 'yum',  say: ['Uh oh... these are musical beans.'], toot: true },
+    { id: 'sock',   icon: '🧦', name: 'Old Sock',   food: 2,  fun: 14, clean: -3, xp: 2, face: 'yuck', say: ['...why did you feed me a sock?', 'Tastes like feet. 10 out of 10.'] },
+    { id: 'icecream', icon: '🍦', name: 'Ice Cream', food: 12, fun: 12, clean: -3, xp: 3, face: 'brr', say: ['BRAIN FREEZE!', 'Cold! Cold! Yummy! Cold!'] }
+  ];
+
+  const CLOTHES = {
+    hat: [
+      { id: 'party',  name: 'Party Hat',  icon: '🥳', cost: 0 },
+      { id: 'crown',  name: 'Crown',      icon: '👑', cost: 40 },
+      { id: 'top',    name: 'Top Hat',    icon: '🎩', cost: 25 },
+      { id: 'chef',   name: 'Chef Hat',   icon: '👨‍🍳', cost: 20 },
+      { id: 'prop',   name: 'Propeller',  icon: '🚁', cost: 30 },
+      { id: 'flower', name: 'Flower',     icon: '🌼', cost: 10 }
+    ],
+    face: [
+      { id: 'shades', name: 'Cool Shades', icon: '😎', cost: 15 },
+      { id: 'nerd',   name: 'Nerd Specs',  icon: '🤓', cost: 10 },
+      { id: 'stache', name: 'Mustache',    icon: '🥸', cost: 20 },
+      { id: 'clown',  name: 'Clown Nose',  icon: '🤡', cost: 5 },
+      { id: 'monocle', name: 'Monocle',    icon: '🧐', cost: 35 }
+    ],
+    neck: [
+      { id: 'bow',    name: 'Bow Tie',    icon: '🎀', cost: 0 },
+      { id: 'scarf',  name: 'Scarf',      icon: '🧣', cost: 15 },
+      { id: 'medal',  name: 'Gold Medal', icon: '🥇', cost: 50 },
+      { id: 'cape',   name: 'Super Cape', icon: '🦸', cost: 45 }
+    ]
+  };
+
+  const CHATTER = {
+    happy: ['You are my favorite human!', 'I learned to whistle! ...no I did not.', 'Boop! 👉', 'I love you more than pizza. Almost.', 'Wanna see me do a backflip? ...maybe later.', 'Today is a GREAT day!', 'I think I am a little bit famous.'],
+    food: ['My tummy is doing the rumble dance...', 'I could eat a whole sock right now.', 'Is that... FOOD? No? Oh.'],
+    fun: ['I am SO bored I counted my toes. Twice.', 'Play with meeee!', 'Boredom level: MAXIMUM.'],
+    clean: ['I smell like a sock that ate a sock.', 'Flies are following me. Rude.', 'Bath time? Maybe? Please?'],
+    energy: ['*yaaaaawn*', 'So... sleepy...', 'My eyelids weigh a million pounds.']
+  };
+
+  // ---------- state ----------
+  let S = null;
+  function freshPet(species, color, name) {
+    return {
+      v: 1, species, color, name,
+      stats: { food: 70, fun: 70, clean: 80, energy: 80 },
+      xp: 0, level: 1, coins: 20,
+      owned: ['party', 'bow'], wear: { hat: null, face: null, neck: null },
+      asleep: false, last: Date.now(), born: Date.now()
+    };
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || !d.stats || !d.species) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function save() { try { S.last = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+  const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const $ = id => document.getElementById(id);
+
+  // ---------- sound ----------
+  let ctx = null, muted = false;
+  function ac() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+  function tone(freq, dur = 0.12, type = 'sine', vol = 0.18, slide = 0, delay = 0) {
+    if (muted) return; const c = ac(); if (!c) return;
+    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const SFX = {
+    chomp() { tone(180, .08, 'square', .12, -60); tone(160, .08, 'square', .12, -60, .14); tone(150, .08, 'square', .12, -50, .28); },
+    giggle() { [0, 1, 2, 3, 4].forEach(i => tone(600 + i * 90 + Math.random() * 60, .07, 'triangle', .14, 120, i * .08)); },
+    coin() { tone(988, .07, 'square', .08); tone(1319, .18, 'square', .08, 0, .07); },
+    pop() { tone(500 + Math.random() * 400, .06, 'sine', .2, 400); },
+    toot() { tone(110, .45, 'sawtooth', .16, -50); tone(95, .3, 'sawtooth', .1, 30, .25); },
+    yuck() { tone(300, .3, 'sawtooth', .1, -200); },
+    level() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .16, 0, i * .11)); },
+    snore() { tone(90, .8, 'sine', .12, 50); },
+    splash() { for (let i = 0; i < 6; i++) tone(800 + Math.random() * 900, .05, 'sine', .08, -300, i * .04); },
+    bad() { tone(200, .25, 'square', .1, -100); }
+  };
+
+  // ---------- pet drawing (SVG) ----------
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) + amt, g = ((n >> 8) & 255) + amt, b = (n & 255) + amt;
+    r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+  function petSVG(p, face, opts = {}) {
+    const c = p.color, dk = shade(c, -45), lt = shade(c, 40);
+    const sp = p.species;
+    let back = '', ears = '', extra = '';
+    if (sp === 'pup') {
+      ears = `<ellipse cx="42" cy="92" rx="18" ry="38" fill="${dk}" transform="rotate(18 42 92)"/><ellipse cx="158" cy="92" rx="18" ry="38" fill="${dk}" transform="rotate(-18 158 92)"/>`;
+    } else if (sp === 'kitty') {
+      ears = `<path d="M48 78 L58 30 L88 60 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/><path d="M152 78 L142 30 L112 60 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M60 64 L63 44 L76 58 Z" fill="#ffb3c7"/><path d="M140 64 L137 44 L124 58 Z" fill="#ffb3c7"/>`;
+      extra = `<g stroke="${dk}" stroke-width="3" stroke-linecap="round"><path d="M50 122 L22 116"/><path d="M50 130 L22 134"/><path d="M150 122 L178 116"/><path d="M150 130 L178 134"/></g>`;
+    } else if (sp === 'bunny') {
+      ears = `<ellipse cx="74" cy="30" rx="16" ry="46" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(-10 74 30)"/><ellipse cx="126" cy="30" rx="16" ry="46" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(10 126 30)"/>
+        <ellipse cx="74" cy="34" rx="7" ry="32" fill="#ffb3c7" transform="rotate(-10 74 34)"/><ellipse cx="126" cy="34" rx="7" ry="32" fill="#ffb3c7" transform="rotate(10 126 34)"/>`;
+    } else if (sp === 'dragon') {
+      back = `<path d="M40 110 Q-6 70 6 130 Q20 118 34 140 Z" fill="${dk}"/><path d="M160 110 Q206 70 194 130 Q180 118 166 140 Z" fill="${dk}"/>`;
+      ears = `<path d="M66 66 Q58 36 76 30 Q72 50 82 60 Z" fill="#fff6d5" stroke="${dk}" stroke-width="3"/><path d="M134 66 Q142 36 124 30 Q128 50 118 60 Z" fill="#fff6d5" stroke="${dk}" stroke-width="3"/>`;
+      extra = `<circle cx="92" cy="122" r="2.5" fill="${dk}"/><circle cx="108" cy="122" r="2.5" fill="${dk}"/>`;
+    } else if (sp === 'alien') {
+      ears = `<path d="M84 60 Q78 30 64 22" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="64" cy="22" r="9" fill="#ffe14d" stroke="${dk}" stroke-width="3"/>
+        <path d="M116 60 Q122 30 136 22" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="136" cy="22" r="9" fill="#ff6fd8" stroke="${dk}" stroke-width="3"/>`;
+    } else {
+      ears = `<path d="M100 52 Q98 34 104 24" stroke="#3a8f3a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="24" rx="14" ry="8" fill="#5fd35f" transform="rotate(-20 116 24)"/>`;
+    }
+    const body = `
+      <ellipse cx="100" cy="190" rx="70" ry="8" fill="rgba(0,0,0,.15)"/>
+      ${back}${ears}
+      <ellipse cx="68" cy="180" rx="22" ry="12" fill="${dk}"/><ellipse cx="132" cy="180" rx="22" ry="12" fill="${dk}"/>
+      <path d="M100 50 C 160 50 172 100 170 135 C 168 172 140 184 100 184 C 60 184 32 172 30 135 C 28 100 40 50 100 50 Z" fill="${c}" stroke="${dk}" stroke-width="4"/>
+      <ellipse cx="100" cy="150" rx="40" ry="28" fill="${lt}" opacity=".8"/>
+      <ellipse cx="34" cy="138" rx="10" ry="16" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(20 34 138)"/>
+      <ellipse cx="166" cy="138" rx="10" ry="16" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(-20 166 138)"/>
+      ${extra}`;
+
+    // eyes
+    let eyes = '';
+    const eye = (x) => `<circle cx="${x}" cy="98" r="14" fill="#fff" stroke="#2b2350" stroke-width="3"/><circle cx="${x + 2}" cy="100" r="7" fill="#2b2350"/><circle cx="${x + 5}" cy="96" r="2.5" fill="#fff"/>`;
+    if (face === 'sleep') eyes = `<path d="M62 100 Q74 110 86 100" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M114 100 Q126 110 138 100" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    else if (face === 'giggle' || face === 'yum') eyes = `<path d="M62 102 Q74 88 86 102" stroke="#2b2350" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M114 102 Q126 88 138 102" stroke="#2b2350" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    else if (face === 'yuck') eyes = `<path d="M64 92 L84 104 M84 92 L64 104" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/><path d="M116 92 L136 104 M136 92 L116 104" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>`;
+    else if (face === 'wow' || face === 'fire' || face === 'brr') eyes = `<circle cx="74" cy="98" r="16" fill="#fff" stroke="#2b2350" stroke-width="3"/><circle cx="74" cy="98" r="5" fill="#2b2350"/><circle cx="126" cy="98" r="16" fill="#fff" stroke="#2b2350" stroke-width="3"/><circle cx="126" cy="98" r="5" fill="#2b2350"/>`;
+    else eyes = eye(72) + eye(124);
+    if (sp === 'alien' && !['sleep', 'giggle', 'yum', 'yuck'].includes(face)) eyes += `<circle cx="100" cy="74" r="9" fill="#fff" stroke="#2b2350" stroke-width="3"/><circle cx="101" cy="75" r="4" fill="#2b2350"/>`;
+    let brows = '';
+    if (face === 'sad') brows = `<path d="M60 80 L84 86" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/><path d="M140 80 L116 86" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>`;
+    const cheeks = `<ellipse cx="56" cy="122" rx="11" ry="7" fill="${face === 'fire' ? '#ff3b3b' : '#ff7aa8'}" opacity="${face === 'fire' ? .9 : .5}"/><ellipse cx="144" cy="122" rx="11" ry="7" fill="${face === 'fire' ? '#ff3b3b' : '#ff7aa8'}" opacity="${face === 'fire' ? .9 : .5}"/>`;
+
+    // nose + mouth
+    let nose = '';
+    if (sp === 'pup') nose = `<ellipse cx="100" cy="114" rx="9" ry="6" fill="#2b2350"/>`;
+    else if (sp === 'kitty' || sp === 'bunny') nose = `<path d="M94 112 L106 112 L100 119 Z" fill="#ff7aa8"/>`;
+    let mouth;
+    switch (face) {
+      case 'sad': mouth = `<path d="M84 136 Q100 124 116 136" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/>`; break;
+      case 'meh': mouth = `<path d="M86 130 L114 130" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>`; break;
+      case 'sleep': mouth = `<ellipse cx="100" cy="132" rx="5" ry="6" fill="#2b2350"/>`; break;
+      case 'yum': mouth = `<path d="M80 124 Q100 152 120 124 Z" fill="#7a1f3d" stroke="#2b2350" stroke-width="3"/><ellipse cx="100" cy="138" rx="9" ry="5" fill="#ff7aa8"/>`; break;
+      case 'giggle': mouth = `<path d="M78 122 Q100 158 122 122 Z" fill="#7a1f3d" stroke="#2b2350" stroke-width="3"/><ellipse cx="100" cy="140" rx="10" ry="6" fill="#ff7aa8"/>`; break;
+      case 'yuck': mouth = `<path d="M82 130 Q90 124 98 130 Q106 136 114 130" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M104 132 Q110 148 118 136" fill="#ff7aa8" stroke="#2b2350" stroke-width="3"/>`; break;
+      case 'fire': mouth = `<ellipse cx="100" cy="134" rx="13" ry="11" fill="#7a1f3d" stroke="#2b2350" stroke-width="3"/><text x="100" y="172" font-size="34" text-anchor="middle">🔥</text>`; break;
+      case 'brr': mouth = `<path d="M84 132 L90 126 L96 132 L102 126 L108 132 L114 126" stroke="#2b2350" stroke-width="4" fill="none" stroke-linejoin="round"/>`; break;
+      case 'wow': mouth = `<ellipse cx="100" cy="134" rx="10" ry="12" fill="#7a1f3d" stroke="#2b2350" stroke-width="3"/>`; break;
+      default: mouth = `<path d="M84 126 Q100 144 116 126" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    }
+
+    // dirt
+    let dirt = '';
+    if (!opts.noDirt && p.stats && p.stats.clean < 35) {
+      dirt = `<ellipse cx="62" cy="158" rx="12" ry="8" fill="#8a6a42" opacity=".7"/><ellipse cx="140" cy="76" rx="9" ry="6" fill="#8a6a42" opacity=".7"/><ellipse cx="128" cy="166" rx="7" ry="5" fill="#8a6a42" opacity=".7"/>
+        <g stroke="#7d8f3a" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"><path d="M20 60 q6 -8 0 -16 q-6 -8 0 -16"/><path d="M180 60 q6 -8 0 -16 q-6 -8 0 -16"/></g>`;
+    }
+
+    // clothes
+    const w = p.wear || {};
+    let neck = '', faceAcc = '', hat = '';
+    if (w.neck === 'bow') neck = `<path d="M100 176 L76 164 L76 188 Z M100 176 L124 164 L124 188 Z" fill="#ff3d7f" stroke="#a3124a" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="176" r="7" fill="#ff7aa8" stroke="#a3124a" stroke-width="3"/>`;
+    if (w.neck === 'scarf') neck = `<path d="M44 162 Q100 186 156 162 L156 176 Q100 200 44 176 Z" fill="#ff5d5d" stroke="#a32222" stroke-width="3"/><path d="M130 172 L140 206 L124 206 L118 176 Z" fill="#ff5d5d" stroke="#a32222" stroke-width="3"/>`;
+    if (w.neck === 'medal') neck = `<path d="M74 150 L100 178 L126 150" stroke="#3d7bff" stroke-width="8" fill="none"/><circle cx="100" cy="182" r="14" fill="#ffd43b" stroke="#b8860b" stroke-width="3"/><text x="100" y="188" font-size="15" text-anchor="middle" fill="#8a5a00" font-weight="bold">1</text>`;
+    if (w.neck === 'cape') { neck = `<path d="M60 160 Q100 172 140 160 L136 170 Q100 182 64 170 Z" fill="#e63946"/><path d="M92 168 L100 176 L108 168 L100 160 Z" fill="#ffd43b"/>`; }
+    const capeBack = w.neck === 'cape' ? `<path d="M56 110 Q100 120 144 110 L184 196 Q100 214 16 196 Z" fill="#e63946" stroke="#9d0208" stroke-width="4"/>` : '';
+    if (w.face === 'shades') faceAcc = `<path d="M52 90 L148 90" stroke="#111" stroke-width="5"/><rect x="54" y="88" width="38" height="24" rx="8" fill="#111"/><rect x="108" y="88" width="38" height="24" rx="8" fill="#111"/><path d="M60 94 L72 94" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+    if (w.face === 'nerd') faceAcc = `<circle cx="73" cy="99" r="19" fill="none" stroke="#333" stroke-width="5"/><circle cx="127" cy="99" r="19" fill="none" stroke="#333" stroke-width="5"/><path d="M92 99 L108 99" stroke="#333" stroke-width="5"/><rect x="94" y="94" width="12" height="10" fill="#fff" stroke="#333" stroke-width="2"/>`;
+    if (w.face === 'stache') faceAcc = `<path d="M100 120 C 88 112 70 116 64 130 C 76 124 88 128 100 124 C 112 128 124 124 136 130 C 130 116 112 112 100 120 Z" fill="#4a2c16"/>`;
+    if (w.face === 'clown') faceAcc = `<circle cx="100" cy="116" r="12" fill="#ff2d2d"/><circle cx="96" cy="112" r="3.5" fill="#fff" opacity=".7"/>`;
+    if (w.face === 'monocle') faceAcc = `<circle cx="126" cy="99" r="18" fill="rgba(200,230,255,.3)" stroke="#c9a227" stroke-width="4"/><path d="M144 104 Q150 140 140 170" stroke="#c9a227" stroke-width="2" fill="none"/>`;
+    if (w.hat === 'party') hat = `<path d="M100 2 L76 62 L124 62 Z" fill="#7b61ff" stroke="#4b33c9" stroke-width="3" stroke-linejoin="round"/><circle cx="92" cy="40" r="4" fill="#ffd43b"/><circle cx="106" cy="26" r="4" fill="#3ddc97"/><circle cx="108" cy="50" r="4" fill="#ff6fae"/><circle cx="100" cy="2" r="8" fill="#ffd43b"/>`;
+    if (w.hat === 'crown') hat = `<path d="M68 62 L64 22 L82 40 L100 14 L118 40 L136 22 L132 62 Z" fill="#ffd43b" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="46" r="6" fill="#e63946"/><circle cx="80" cy="52" r="4" fill="#3d7bff"/><circle cx="120" cy="52" r="4" fill="#3ddc97"/>`;
+    if (w.hat === 'top') hat = `<rect x="58" y="54" width="84" height="10" rx="4" fill="#222"/><rect x="72" y="6" width="56" height="52" rx="4" fill="#222"/><rect x="72" y="40" width="56" height="10" fill="#e63946"/>`;
+    if (w.hat === 'chef') hat = `<rect x="70" y="40" width="60" height="22" rx="4" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="78" cy="30" r="18" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="100" cy="20" r="22" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="122" cy="30" r="18" fill="#fff" stroke="#bbb" stroke-width="3"/><rect x="72" y="38" width="56" height="10" fill="#fff"/>`;
+    if (w.hat === 'prop') hat = `<path d="M64 62 Q100 18 136 62 Z" fill="#3d7bff" stroke="#1d4ed8" stroke-width="3"/><path d="M100 22 L100 34" stroke="#555" stroke-width="4"/><g class="prop-spin" style="transform-origin:100px 22px; animation: spin .4s linear infinite"><ellipse cx="82" cy="22" rx="18" ry="5" fill="#ff5d5d"/><ellipse cx="118" cy="22" rx="18" ry="5" fill="#ffd43b"/></g><path d="M64 62 Q100 18 136 62" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="6 8"/>`;
+    if (w.hat === 'flower') hat = `<g transform="translate(130 58)"><circle cx="0" cy="-12" r="9" fill="#fff"/><circle cx="11" cy="-4" r="9" fill="#fff"/><circle cx="7" cy="10" r="9" fill="#fff"/><circle cx="-7" cy="10" r="9" fill="#fff"/><circle cx="-11" cy="-4" r="9" fill="#fff"/><circle cx="0" cy="0" r="8" fill="#ffd43b"/></g>`;
+
+    return `<svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spin{to{transform:rotate(360deg)}}</style>${capeBack}${body}${dirt}${cheeks}${eyes}${brows}${nose}${mouth}${faceAcc}${neck}${hat}</svg>`;
+  }
+
+  // ---------- adopt screen ----------
+  let draft = { species: 'blob', color: COLORS[0], name: '' };
+  function sillyName() { return pick(SILLY_A) + ' ' + pick(SILLY_B); }
+  function renderAdopt() {
+    $('adopt').classList.remove('hidden'); $('home').classList.add('hidden');
+    const sg = $('speciesGrid'); sg.innerHTML = '';
+    SPECIES.forEach(s => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'tile' + (draft.species === s.id ? ' on' : '');
+      b.innerHTML = `<span class="big">${s.icon}</span>`; b.appendChild(document.createTextNode(s.name));
+      b.onclick = () => { draft.species = s.id; SFX.pop(); renderAdopt(); };
+      sg.appendChild(b);
+    });
+    const cr = $('colorRow'); cr.innerHTML = '';
+    COLORS.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (draft.color === c ? ' on' : '');
+      b.style.background = c; b.title = 'Color'; b.setAttribute('aria-label', 'Color ' + c);
+      b.onclick = () => { draft.color = c; SFX.pop(); renderAdopt(); };
+      cr.appendChild(b);
+    });
+    $('adoptPreview').innerHTML = petSVG({ species: draft.species, color: draft.color, wear: {}, stats: { clean: 100 } }, 'happy');
+  }
+  $('randName').onclick = () => { $('nameInput').value = sillyName(); SFX.giggle(); };
+  $('adoptBtn').onclick = () => {
+    const name = ($('nameInput').value.trim() || sillyName()).slice(0, 22);
+    S = freshPet(draft.species, draft.color, name);
+    save(); ac(); SFX.level(); confetti();
+    startHome();
+    say(`Hi! I'm ${name}! Let's be best friends forever!`, 'giggle');
+  };
+
+  // ---------- home ----------
+  let tempFace = null, tempUntil = 0, mode = 'idle', lastChat = 0;
+  function moodFace() {
+    if (S.asleep) return 'sleep';
+    if (tempFace && Date.now() < tempUntil) return tempFace;
+    const m = Math.min(S.stats.food, S.stats.fun, S.stats.clean, S.stats.energy);
+    if (m < 25) return 'sad';
+    if (m < 45) return 'meh';
+    return 'happy';
+  }
+  function drawPet() { $('petbox').innerHTML = petSVG(S, moodFace()); }
+  function setFace(f, ms = 1600) { tempFace = f; tempUntil = Date.now() + ms; drawPet(); setTimeout(drawPet, ms + 30); }
+  function anim(cls) { const pb = $('petbox'); pb.classList.remove('wiggle', 'jump'); void pb.offsetWidth; pb.classList.add(cls); setTimeout(() => pb.classList.remove(cls), 1300); }
+
+  function say(text, face) {
+    const b = $('say'); b.textContent = text; b.classList.remove('hidden');
+    if (face) setFace(face);
+    clearTimeout(say.t); say.t = setTimeout(() => b.classList.add('hidden'), 3800);
+    lastChat = Date.now();
+  }
+  function fx(emoji, x, y) {
+    const st = $('stage'), d = document.createElement('div'); d.className = 'fx'; d.textContent = emoji;
+    const r = st.getBoundingClientRect();
+    d.style.left = (x ?? r.width / 2 + (Math.random() * 120 - 60)) + 'px';
+    d.style.top = (y ?? r.height / 2 + (Math.random() * 60 - 30)) + 'px';
+    st.appendChild(d); setTimeout(() => d.remove(), 1300);
+  }
+  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2500); }
+  function confetti() {
+    const cols = ['#ff6fae', '#7b61ff', '#3ddc97', '#ffd43b', '#36a9ff'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = pick(cols);
+      c.style.animationDelay = Math.random() * .6 + 's'; c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+    }
+  }
+
+  function xpNeed(l) { return 40 + l * 20; }
+  function gain(stats = {}, xp = 0, coins = 0) {
+    for (const k in stats) S.stats[k] = clamp(S.stats[k] + stats[k]);
+    if (coins) { S.coins += coins; }
+    if (xp) {
+      S.xp += xp;
+      while (S.xp >= xpNeed(S.level)) {
+        S.xp -= xpNeed(S.level); S.level++; S.coins += 20;
+        setTimeout(() => { SFX.level(); confetti(); anim('jump'); toast(`🎉 ${S.name} reached level ${S.level}! +20 🪙`); }, 400);
+      }
+    }
+    renderStats(); save();
+  }
+  function renderStats() {
+    for (const k of ['food', 'fun', 'clean', 'energy']) {
+      const v = S.stats[k], el = $('b-' + k);
+      el.style.width = v + '%';
+      el.style.background = v > 60 ? '#3ddc97' : v > 30 ? '#ffc23d' : '#ff5d5d';
+    }
+    $('lvl').textContent = S.level; $('xpTxt').textContent = `(${S.xp}/${xpNeed(S.level)})`;
+    $('coins').textContent = S.coins; $('nameChip').textContent = S.name;
+    const sleeping = S.asleep;
+    document.querySelectorAll('.act').forEach(b => { b.disabled = sleeping && b.dataset.act !== 'sleep'; });
+    const sb = document.querySelector('[data-act="sleep"]');
+    sb.innerHTML = sleeping ? '<span>☀️</span>Wake Up' : '<span>🌙</span>Sleep';
+    $('stage').classList.toggle('night', sleeping); $('sun').textContent = sleeping ? '🌙' : '☀️';
+    $('petbox').classList.toggle('sleep', sleeping);
+    let z = document.querySelector('.zzz');
+    if (sleeping && !z) { z = document.createElement('div'); z.className = 'zzz'; z.textContent = 'Z z z'; $('stage').appendChild(z); }
+    if (!sleeping && z) z.remove();
+  }
+
+  // time passing (per second rates)
+  const DECAY = { food: 0.06, fun: 0.08, clean: 0.04, energy: 0.045 };
+  function applyTime(seconds, away) {
+    if (seconds <= 0) return;
+    for (const k in DECAY) {
+      let rate = DECAY[k];
+      if (S.asleep) rate = k === 'energy' ? -0.6 : rate * 0.3;
+      let v = S.stats[k] - rate * seconds;
+      // while you're away, your pal never drops below 15 (no sad emergencies)
+      if (away) v = Math.max(Math.min(S.stats[k], 15), v);
+      S.stats[k] = clamp(v);
+    }
+    if (S.asleep && S.stats.energy >= 100 && away) S.asleep = false;
+  }
+  let lastTick = Date.now();
+  function tick() {
+    if (mode === 'game') { lastTick = Date.now(); return; }
+    const now = Date.now(); applyTime((now - lastTick) / 1000, false); lastTick = now;
+    if (S.asleep && S.stats.energy >= 100) { S.asleep = false; say('*BIG stretch* I feel AMAZING!', 'giggle'); SFX.giggle(); }
+    renderStats(); drawPet(); save();
+    if (!S.asleep && mode === 'idle' && now - lastChat > 14000) {
+      const low = Object.entries(S.stats).sort((a, b) => a[1] - b[1])[0];
+      if (low[1] < 35) say(pick(CHATTER[low[0]]));
+      else if (Math.random() < 0.25) {
+        say(pick(CHATTER.happy));
+      } else if (Math.random() < 0.08) {
+        toot();
+      }
+    }
+  }
+  function toot() {
+    SFX.toot(); fx('💨', null, null); setFace('wow', 1400);
+    say(pick(['Pfffft! ...that was the dog. I mean, me. Sorry.', 'Excuse me! 💨', 'Oops! My tummy said hello!']));
+    gain({ fun: 4, clean: -3 });
+  }
+
+  // tickle
+  let tickles = 0;
+  $('petbox').addEventListener('click', e => {
+    if (mode !== 'idle') return;
+    ac();
+    if (S.asleep) { SFX.snore(); say('Zzz... five more minutes... zzz', null); return; }
+    tickles++;
+    SFX.giggle(); anim('wiggle'); setFace('giggle', 1200);
+    const r = $('stage').getBoundingClientRect();
+    fx(pick(['💖', '✨', '😆', '💕']), e.clientX - r.left, e.clientY - r.top - 20);
+    gain({ fun: 3 }, tickles % 3 === 0 ? 1 : 0);
+    if (Math.random() < 0.35) say(pick(['Hee hee! That tickles!', 'Stop it! No, keep going!', 'Ahahaha!', 'My belly is ticklish!', 'Boop me again!']));
+  });
+
+  // ---------- actions ----------
+  $('actions').addEventListener('click', e => {
+    const b = e.target.closest('.act'); if (!b || b.disabled) return;
+    ac(); SFX.pop();
+    const a = b.dataset.act;
+    if (a === 'sleep') return toggleSleep();
+    if (curPanel === a) return closePanel();
+    if (a === 'feed') openFeed();
+    if (a === 'play') openPlay();
+    if (a === 'bath') openBath();
+    if (a === 'dress') openDress();
+    if (a === 'more') openMore();
+  });
+  let curPanel = null;
+  function closePanel() { endBath(true); $('panelArea').innerHTML = ''; curPanel = null; mode = 'idle'; }
+  function panel(name, title) {
+    closePanel(); curPanel = name;
+    const p = document.createElement('div'); p.className = 'panel';
+    const h = document.createElement('h2'); h.textContent = title; p.appendChild(h);
+    $('panelArea').appendChild(p);
+    setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+    return p;
+  }
+
+  function toggleSleep() {
+    closePanel();
+    S.asleep = !S.asleep;
+    if (S.asleep) { say('Good night! Zzz...', 'sleep'); SFX.snore(); }
+    else { say(S.stats.energy < 60 ? 'Huh? Already? *grumble*' : 'Good morning, sunshine!', 'wow'); }
+    renderStats(); drawPet(); save();
+  }
+
+  // feed
+  let feeding = false;
+  function openFeed() {
+    const p = panel('feed', `What should ${S.name} eat?`);
+    const g = document.createElement('div'); g.className = 'grid'; p.appendChild(g);
+    FOODS.forEach(f => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
+      b.innerHTML = `<span class="big">${f.icon}</span>`; b.appendChild(document.createTextNode(f.name));
+      b.onclick = () => feed(f, b);
+      g.appendChild(b);
+    });
+  }
+  function feed(f, srcBtn) {
+    if (feeding) return;
+    if (S.stats.food >= 98 && f.food > 5) { say("I'm SO full. If I eat one more bite I'll pop!", 'meh'); SFX.bad(); return; }
+    feeding = true;
+    const st = $('stage'), sr = st.getBoundingClientRect(), br = srcBtn.getBoundingClientRect(), pr = $('petbox').getBoundingClientRect();
+    const d = document.createElement('div'); d.className = 'flyfood'; d.textContent = f.icon;
+    d.style.left = (br.left - sr.left + br.width / 2 - 23) + 'px'; d.style.top = (br.top - sr.top) + 'px';
+    st.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      d.style.left = (pr.left - sr.left + pr.width / 2 - 23) + 'px';
+      d.style.top = (pr.top - sr.top + pr.height * 0.5) + 'px';
+      d.style.transform = 'scale(.4)';
+    }));
+    setTimeout(() => {
+      d.remove(); feeding = false;
+      SFX.chomp(); if (f.face === 'yuck') setTimeout(SFX.yuck, 350);
+      setFace(f.face, 1800); anim('wiggle');
+      say(pick(f.say));
+      fx(f.face === 'fire' ? '🔥' : f.face === 'yuck' ? '🤢' : '😋');
+      gain({ food: f.food, fun: f.fun, clean: f.clean }, f.xp);
+      if (f.toot) setTimeout(toot, 2600);
+    }, 600);
+  }
+
+  // play: Treat Catch
+  function openPlay() {
+    if (S.stats.energy < 15) { say("Too... tired... to play... need nap...", 'sad'); return; }
+    const p = panel('play', `🎾 Treat Catch with ${S.name}`);
+    const info = document.createElement('p'); info.style.textAlign = 'center'; info.style.margin = '0 0 10px';
+    info.textContent = 'Tap the treats before they float away! ⭐ = 3 coins, 🍪🍬🦴 = 1 coin. Do NOT tap the stinky fish 🐟!';
+    p.appendChild(info);
+    const row = document.createElement('div'); row.className = 'row';
+    const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.textContent = '▶ Start (20 seconds)';
+    go.onclick = () => runCatch(p); row.appendChild(go); p.appendChild(row);
+  }
+  function runCatch(p) {
+    mode = 'game';
+    p.querySelectorAll('p, .row').forEach(n => n.remove());
+    const hud = document.createElement('div'); hud.className = 'gamehud';
+    hud.innerHTML = '<span>⏱ <b id="cTime">20</b></span><span>🪙 <b id="cScore">0</b></span>';
+    const arena = document.createElement('div'); arena.className = 'arena';
+    p.append(hud, arena);
+    let score = 0, timeLeft = 20, alive = true;
+    const spawn = () => {
+      if (!alive) return;
+      const r = Math.random();
+      const kind = r < 0.12 ? '⭐' : r < 0.3 ? '🐟' : pick(['🍪', '🍬', '🦴']);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'treat'; b.textContent = kind;
+      const w = arena.clientWidth;
+      b.style.left = Math.random() * (w - 50) + 'px'; b.style.top = '330px';
+      const dur = Math.max(1.6, 3.4 - (20 - timeLeft) * 0.06);
+      b.style.animationDuration = dur + 's';
+      b.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        if (!alive) return;
+        const ar = arena.getBoundingClientRect(), bx = b.getBoundingClientRect();
+        const burst = document.createElement('div'); burst.className = 'fx';
+        burst.style.left = (bx.left - ar.left) + 'px'; burst.style.top = (bx.top - ar.top) + 'px';
+        if (kind === '🐟') { score = Math.max(0, score - 2); SFX.bad(); burst.textContent = '🤢-2'; }
+        else { const v = kind === '⭐' ? 3 : 1; score += v; SFX.coin(); burst.textContent = '+' + v; }
+        arena.appendChild(burst); setTimeout(() => burst.remove(), 1200);
+        b.remove(); $('cScore').textContent = score;
+      });
+      b.addEventListener('animationend', () => b.remove());
+      arena.appendChild(b);
+      setTimeout(spawn, 380 + Math.random() * 380);
+    };
+    spawn();
+    const timer = setInterval(() => {
+      timeLeft--; const t = $('cTime'); if (t) t.textContent = timeLeft;
+      if (timeLeft <= 0 || curPanel !== 'play') {
+        clearInterval(timer); alive = false;
+        if (curPanel !== 'play') { mode = 'idle'; return; }
+        arena.innerHTML = '';
+        const done = document.createElement('div'); done.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:700;padding:16px';
+        done.innerHTML = `<div>⏰ Time's up!<br>You caught <b>${score}</b> coins! 🪙<br><small>${S.name} had a blast!</small></div>`;
+        arena.appendChild(done);
+        mode = 'idle';
+        gain({ fun: 28, energy: -10, food: -4 }, 10 + Math.floor(score / 3), score);
+        SFX.level(); anim('jump'); say(score >= 25 ? 'WOW you are a treat-catching LEGEND!' : 'That was SO fun! Again! Again!', 'giggle');
+        const row = document.createElement('div'); row.className = 'row';
+        const again = document.createElement('button'); again.className = 'btn'; again.type = 'button'; again.textContent = '🔁 Play again';
+        again.onclick = () => openPlay();
+        const close = document.createElement('button'); close.className = 'btn alt'; close.type = 'button'; close.textContent = 'Done';
+        close.onclick = closePanel;
+        row.append(again, close); p.appendChild(row);
+      }
+    }, 1000);
+  }
+
+  // bath
+  let bathOn = false, sponge = null, lastSud = 0, scrubbed = 0;
+  function openBath() {
+    const p = panel('bath', '🧽 Bath Time!');
+    const info = document.createElement('p'); info.style.cssText = 'text-align:center;margin:0';
+    info.textContent = `Rub the sponge all over ${S.name} to make bubbles! (Drag with your finger or mouse.)`;
+    const row = document.createElement('div'); row.className = 'row';
+    const done = document.createElement('button'); done.className = 'btn'; done.type = 'button'; done.textContent = '🚿 Rinse & finish';
+    done.onclick = () => { endBath(false); closePanel(); };
+    row.appendChild(done); p.append(info, row);
+    bathOn = true; scrubbed = 0; mode = 'bath'; $('stage').classList.add('bathing');
+    sponge = document.createElement('div'); sponge.className = 'sponge'; sponge.textContent = '🧽';
+    sponge.style.left = '20%'; sponge.style.top = '60%';
+    $('stage').appendChild(sponge);
+    say(pick(['Bath time? Do I HAVE to?', 'Make it bubbly!', 'Not the ears! ...ok fine, the ears.']), 'meh');
+    $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function endBath(silent) {
+    if (!bathOn) return;
+    bathOn = false; $('stage').classList.remove('bathing'); if (sponge) sponge.remove(); sponge = null;
+    document.querySelectorAll('.suds').forEach(s => s.remove());
+    if (!silent) {
+      SFX.splash();
+      for (let i = 0; i < 5; i++) setTimeout(() => fx(pick(['✨', '💧', '🫧'])), i * 120);
+      if (scrubbed > 10) { say(S.stats.clean > 90 ? 'Squeaky clean! I smell like flowers! 🌸' : 'A little cleaner! Wanna scrub more later?', 'giggle'); gain({}, 6); }
+    }
+    mode = 'idle';
+  }
+  function scrubAt(e) {
+    if (!bathOn || !sponge) return;
+    const st = $('stage'), r = st.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    sponge.style.left = x + 'px'; sponge.style.top = y + 'px';
+    if (!(e.buttons & 1) && e.pointerType === 'mouse') return;
+    const pr = $('petbox').getBoundingClientRect();
+    const onPet = e.clientX > pr.left + 10 && e.clientX < pr.right - 10 && e.clientY > pr.top + 20 && e.clientY < pr.bottom;
+    const now = performance.now();
+    if (onPet && now - lastSud > 45) {
+      lastSud = now; scrubbed++;
+      const s = document.createElement('div'); s.className = 'suds';
+      const sz = 14 + Math.random() * 26; s.style.width = s.style.height = sz + 'px';
+      s.style.left = (x - sz / 2 + Math.random() * 30 - 15) + 'px'; s.style.top = (y - sz / 2 + Math.random() * 30 - 15) + 'px';
+      st.appendChild(s); setTimeout(() => s.remove(), 1500);
+      if (scrubbed % 4 === 0) SFX.pop();
+      const before = S.stats.clean;
+      S.stats.clean = clamp(S.stats.clean + 1.2);
+      if (scrubbed % 10 === 0) { renderStats(); drawPet(); save(); }
+      if (before < 100 && S.stats.clean >= 100) { renderStats(); drawPet(); say('SPARKLY! ✨ You can stop now!', 'giggle'); gain({ fun: 5 }, 4); }
+      if (scrubbed % 40 === 0) say(pick(['Hee hee, bubbles!', 'Scrub-a-dub-dub!', 'Behind the ears too!']), 'giggle');
+    }
+  }
+  $('stage').addEventListener('pointermove', scrubAt);
+  $('stage').addEventListener('pointerdown', e => { if (bathOn) { e.preventDefault(); scrubAt(Object.assign({}, { clientX: e.clientX, clientY: e.clientY, buttons: 1, pointerType: e.pointerType })); } });
+
+  // dress up
+  let dressTab = 'hat';
+  function openDress() {
+    const p = panel('dress', `🎩 ${S.name}'s Closet`);
+    const tabs = document.createElement('div'); tabs.className = 'tabs';
+    [['hat', '🎩 Hats'], ['face', '😎 Face'], ['neck', '🎀 Neck']].forEach(([id, lbl]) => {
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'tab' + (dressTab === id ? ' on' : ''); t.textContent = lbl;
+      t.onclick = () => { dressTab = id; openDress(); }; tabs.appendChild(t);
+    });
+    const g = document.createElement('div'); g.className = 'grid';
+    const none = document.createElement('button'); none.type = 'button'; none.className = 'tile' + (!S.wear[dressTab] ? ' on' : '');
+    none.innerHTML = '<span class="big">🚫</span>Nothing'; none.onclick = () => { S.wear[dressTab] = null; save(); drawPet(); openDress(); };
+    g.appendChild(none);
+    CLOTHES[dressTab].forEach(it => {
+      const own = S.owned.includes(it.id);
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'tile' + (S.wear[dressTab] === it.id ? ' on' : '') + (own ? '' : ' locked');
+      b.innerHTML = `<span class="big">${it.icon}</span>`;
+      b.appendChild(document.createTextNode(it.name));
+      const small = document.createElement('div'); small.style.fontSize = '13px';
+      small.textContent = own ? (S.wear[dressTab] === it.id ? 'Wearing!' : 'Tap to wear') : `🪙 ${it.cost}`;
+      b.appendChild(small);
+      b.onclick = () => {
+        if (!own) {
+          if (S.coins < it.cost) { SFX.bad(); toast(`You need ${it.cost - S.coins} more coins! Play Treat Catch to earn some.`); return; }
+          S.coins -= it.cost; S.owned.push(it.id); SFX.coin(); toast(`Bought the ${it.name}!`);
+        }
+        S.wear[dressTab] = S.wear[dressTab] === it.id ? null : it.id;
+        save(); renderStats(); drawPet(); anim('jump'); SFX.giggle();
+        if (S.wear[dressTab]) say(pick(['Do I look fabulous? I look fabulous.', 'Strike a pose! 📸', 'So fancy!', 'Everyone will be SO jealous.']), 'giggle');
+        openDress();
+      };
+      g.appendChild(b);
+    });
+    p.append(tabs, g);
+  }
+
+  // more
+  function openMore() {
+    const p = panel('more', '⚙️ More stuff');
+    const age = Math.max(0, Math.floor((Date.now() - (S.born || Date.now())) / 86400000));
+    const info = document.createElement('p'); info.style.textAlign = 'center';
+    info.textContent = `${S.name} the ${SPECIES.find(s => s.id === S.species)?.name || 'pet'} is ${age} day${age === 1 ? '' : 's'} old and level ${S.level}.`;
+    const row = document.createElement('div'); row.className = 'row';
+    const ren = document.createElement('button'); ren.className = 'btn alt'; ren.type = 'button'; ren.textContent = '✏️ Rename';
+    ren.onclick = () => {
+      const n = prompt('New name for your pet?', S.name);
+      if (n && n.trim()) { S.name = n.trim().slice(0, 22); save(); renderStats(); say(`${S.name}? I LOVE it!`, 'giggle'); openMore(); }
+    };
+    const color = document.createElement('button'); color.className = 'btn alt'; color.type = 'button'; color.textContent = '🎨 New color';
+    color.onclick = () => { const i = COLORS.indexOf(S.color); S.color = COLORS[(i + 1) % COLORS.length]; save(); drawPet(); SFX.pop(); say('Ooh, a new look!', 'wow'); };
+    const adoptNew = document.createElement('button'); adoptNew.className = 'btn alt'; adoptNew.type = 'button'; adoptNew.textContent = '🏠 Adopt a different pet';
+    adoptNew.onclick = () => {
+      if (!confirm(`Start over with a new pet? ${S.name} will go live on a happy farm with lots of snacks. (Coins and clothes reset too.)`)) return;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      S = null; closePanel(); draft = { species: 'blob', color: COLORS[0], name: '' }; $('nameInput').value = ''; renderAdopt();
+    };
+    row.append(ren, color, adoptNew); p.append(info, row);
+  }
+
+  $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; try { localStorage.setItem('pet_pal_muted', muted ? '1' : '0'); } catch (e) {} };
+
+  function startHome() {
+    $('adopt').classList.add('hidden'); $('home').classList.remove('hidden');
+    lastTick = Date.now(); mode = 'idle'; curPanel = null; $('panelArea').innerHTML = '';
+    renderStats(); drawPet();
+  }
+
+  // ---------- boot ----------
+  try { muted = localStorage.getItem('pet_pal_muted') === '1'; } catch (e) {}
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  S = load();
+  if (S) {
+    S.wear = S.wear || {}; S.owned = S.owned || ['party', 'bow'];
+    const away = (Date.now() - (S.last || Date.now())) / 1000;
+    applyTime(Math.min(away, 3 * 86400), true);
+    startHome();
+    say(away > 3600 ? `${S.name} missed you SO much! 💖` : `Welcome back! ${S.name} did a happy dance!`, 'giggle');
+  } else {
+    renderAdopt();
+  }
+  setInterval(() => { if (S) tick(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (S && document.visibilityState === 'hidden') save(); });
+})();
+</script>
+</body>
+</html>

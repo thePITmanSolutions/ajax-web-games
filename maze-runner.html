@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maze Runner</title>
+<style>
+  :root { --ink:#1f2a44; --hedge:#2f9e44; --hedge2:#237a34; --path:#f4ecd0; --acc:#ff7a1a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(165deg, #d3f9d8, #fff3bf 50%, #ffd8a8);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 6px 12px 40px; }
+  h1 { text-align: center; margin: 2px 0 4px; font-size: clamp(30px, 6vw, 46px); text-shadow: 3px 3px 0 #fff; }
+  .sub { text-align: center; margin: 0 0 10px; font-size: 17px; }
+  .hidden { display: none !important; }
+  .modes { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mode { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 17px; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  .mode.on { background: var(--acc); color: #fff; }
+  .layout { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  .board { background: #fff; border-radius: 22px; padding: 10px; box-shadow: 0 6px 0 rgba(0,0,0,.1); position: relative; }
+  canvas { display: block; margin: 0 auto; width: 100%; max-width: 600px; height: auto; border-radius: 12px; touch-action: none; image-rendering: auto; }
+  .side { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 6px 0 rgba(0,0,0,.1); }
+  .side h3 { margin: 4px 0 8px; font-size: 18px; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tool { border: 3px solid #eee; border-radius: 14px; background: #fafafa; padding: 6px 2px; font-size: 13px; font-weight: 700; }
+  .tool span { display: block; font-size: 24px; }
+  .tool.on { border-color: var(--acc); background: #fff1e6; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .btn { border: 0; border-radius: 999px; padding: 9px 14px; font-weight: 700; background: var(--acc); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .btn.alt { background: #eef; color: var(--ink); }
+  .btn.green { background: #2f9e44; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+  .avatars { display: flex; flex-wrap: wrap; gap: 4px; }
+  .av { border: 3px solid transparent; background: #f5f5f5; border-radius: 12px; font-size: 26px; padding: 2px 6px; }
+  .av.on { border-color: var(--acc); }
+  .hud { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; font-weight: 700; font-size: 18px; margin: 4px 0 8px; }
+  .hud .p2 { color: #d6336c; }
+  .hud .p1 { color: #1c7ed6; }
+  .pads { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
+  .pad button { border: 0; border-radius: 14px; font-size: 24px; background: var(--c, #1c7ed6); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.25); touch-action: none; user-select: none; }
+  .pad button:active, .pad button.held { transform: translateY(2px); filter: brightness(1.15); }
+  .pad .lbl { display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--c); }
+  .pads.solo { justify-content: center; }
+  .list { max-height: 200px; overflow: auto; }
+  .item { display: flex; align-items: center; gap: 4px; padding: 4px 0; border-bottom: 1px dashed #ddd; font-size: 15px; }
+  .item b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item button { border: 0; border-radius: 8px; padding: 4px 8px; background: #eef; font-weight: 700; }
+  .msg { min-height: 24px; text-align: center; font-weight: 700; margin-top: 6px; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.82); border-radius: 22px; z-index: 5; text-align: center; padding: 20px; }
+  .overlay .big { font-size: 64px; }
+  .overlay h2 { margin: 4px 0; font-size: 28px; }
+  .overlay p { margin: 6px 0; font-size: 18px; }
+  .count { font-size: 110px; font-weight: 800; color: var(--acc); text-shadow: 4px 4px 0 #fff; }
+  .help { font-size: 14px; opacity: .85; margin: 8px 0 0; }
+  input.name { width: 100%; padding: 7px 10px; border-radius: 10px; border: 2px solid #ddd; }
+  .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-weight: 700; z-index: 50; animation: toast 2.6s forwards; text-align: center; max-width: 90vw; }
+  @keyframes toast { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 60; pointer-events: none; animation: fall 2.2s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  body { padding-top: 56px !important; position: relative; }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div class="wrap">
+  <h1>🏃 Maze Runner</h1>
+  <p class="sub">Draw a maze, then race through it. Watch out for ghosts!</p>
+  <div class="modes">
+    <button class="mode on" data-mode="build" type="button">✏️ Build</button>
+    <button class="mode" data-mode="solo" type="button">🏃 Race (1 player)</button>
+    <button class="mode" data-mode="duo" type="button">⚔️ Race (2 players)</button>
+  </div>
+
+  <div class="layout">
+    <div class="board" id="board">
+      <div class="hud hidden" id="hud"></div>
+      <canvas id="cv" width="600" height="600"></canvas>
+      <div class="pads hidden" id="pads"></div>
+      <div class="overlay hidden" id="overlay"></div>
+    </div>
+
+    <div class="side" id="buildSide">
+      <h3>🧰 Tools</h3>
+      <div class="tools" id="tools"></div>
+      <p class="help">Tap or drag on the maze to draw. Every maze needs a 🏁 the runner can reach!</p>
+      <div class="btns">
+        <button class="btn" id="randBtn" type="button">🎲 Random maze</button>
+        <button class="btn alt" id="clearBtn" type="button">🧹 Clear</button>
+        <button class="btn alt" id="sizeBtn" type="button">📏 Size: 15</button>
+      </div>
+      <h3 style="margin-top:14px">💾 My mazes</h3>
+      <input class="name" id="mazeName" maxlength="24" placeholder="Name your maze">
+      <div class="btns">
+        <button class="btn green" id="saveBtn" type="button">Save</button>
+        <button class="btn alt" id="shareBtn" type="button">🔗 Share link</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="side hidden" id="playSide">
+      <h3>🙂 Pick your runner</h3>
+      <div id="avPick"></div>
+      <div class="btns">
+        <button class="btn" id="goBtn" type="button">▶ Start race</button>
+        <button class="btn alt" id="editBtn" type="button">✏️ Edit maze</button>
+      </div>
+      <p class="help" id="keysHelp"></p>
+      <div class="msg" id="bestMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'maze_runner_save_v1';
+  const E = 0, WALL = 1, STAR = 2, BANANA = 3, PORTAL = 4, GHOST = 5;
+  const TOOLS = [
+    { id: 'wall',   icon: '🧱', name: 'Wall' },
+    { id: 'erase',  icon: '🧽', name: 'Eraser' },
+    { id: 'start',  icon: '🚩', name: 'Start' },
+    { id: 'finish', icon: '🏁', name: 'Finish' },
+    { id: 'star',   icon: '⭐', name: 'Star' },
+    { id: 'banana', icon: '🍌', name: 'Banana' },
+    { id: 'portal', icon: '🌀', name: 'Portal' },
+    { id: 'ghost',  icon: '👻', name: 'Ghost' }
+  ];
+  const AVATARS = ['🐸', '🦖', '🐱', '🤖', '🦄', '🐷', '🐧', '🦊', '🐵', '🐢'];
+  const ICON = { [STAR]: '⭐', [BANANA]: '🍌', [PORTAL]: '🌀', [GHOST]: '👻' };
+  const $ = id => document.getElementById(id);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // ---------- save ----------
+  let store = { mazes: [], best: {}, av1: '🐸', av2: '🦖', draft: null };
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d && Array.isArray(d.mazes)) store = Object.assign(store, d); } catch (e) {}
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch (e) {} };
+
+  // ---------- maze ----------
+  let N = 15;
+  let M = null; // { n, cells:Array, start:[x,y], finish:[x,y] }
+  function blank(n) { return { n, cells: new Array(n * n).fill(E), start: [0, 0], finish: [n - 1, n - 1] }; }
+  const idx = (x, y) => y * M.n + x;
+  const inb = (x, y) => x >= 0 && y >= 0 && x < M.n && y < M.n;
+
+  function randomMaze(n, extras = true) {
+    const m = blank(n); m.cells.fill(WALL);
+    const at = (x, y) => y * n + x;
+    const stack = [[1, 1]]; m.cells[at(1, 1)] = E;
+    while (stack.length) {
+      const [x, y] = stack[stack.length - 1];
+      const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy, x + dx / 2, y + dy / 2])
+        .filter(([a, b]) => a > 0 && b > 0 && a < n - 1 && b < n - 1 && m.cells[at(a, b)] === WALL);
+      if (!nb.length) { stack.pop(); continue; }
+      const [a, b, mx, my] = pick(nb);
+      m.cells[at(mx, my)] = E; m.cells[at(a, b)] = E; stack.push([a, b]);
+    }
+    // knock out a few extra walls so there are loops (more fun to race)
+    for (let i = 0; i < n; i++) {
+      const x = 1 + Math.floor(Math.random() * (n - 2)), y = 1 + Math.floor(Math.random() * (n - 2));
+      if (m.cells[at(x, y)] === WALL && ((x % 2) !== (y % 2))) m.cells[at(x, y)] = E;
+    }
+    m.start = [1, 1]; m.finish = [n - 2, n - 2];
+    if (extras) {
+      const open = []; for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (m.cells[at(x, y)] === E && !(x === 1 && y === 1) && !(x === n - 2 && y === n - 2) && x + y > 5) open.push([x, y]);
+      const place = (code, k) => { for (let i = 0; i < k && open.length; i++) { const j = Math.floor(Math.random() * open.length); const [x, y] = open.splice(j, 1)[0]; m.cells[at(x, y)] = code; } };
+      place(STAR, Math.round(n / 3)); place(BANANA, Math.round(n / 7)); place(GHOST, n >= 15 ? 2 : 1);
+      if (Math.random() < 0.6) place(PORTAL, 2);
+    }
+    return m;
+  }
+
+  function reachable(m) {
+    const n = m.n, seen = new Uint8Array(n * n), q = [m.start];
+    const at = (x, y) => y * n + x;
+    seen[at(...m.start)] = 1;
+    const portals = []; m.cells.forEach((c, i) => { if (c === PORTAL) portals.push([i % n, Math.floor(i / n)]); });
+    while (q.length) {
+      const [x, y] = q.shift();
+      if (x === m.finish[0] && y === m.finish[1]) return true;
+      const next = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+      if (m.cells[at(x, y)] === PORTAL && portals.length > 1) next.push(...portals);
+      for (const [a, b] of next) {
+        if (a < 0 || b < 0 || a >= n || b >= n || seen[at(a, b)] || m.cells[at(a, b)] === WALL) continue;
+        seen[at(a, b)] = 1; q.push([a, b]);
+      }
+    }
+    return false;
+  }
+
+  // share code: size + one char per cell + start/finish
+  const CH = '.xsbpg';
+  function encode(m) { return m.n + '-' + m.cells.map(c => CH[c]).join('') + '-' + m.start.join('.') + '-' + m.finish.join('.'); }
+  function decode(s) {
+    try {
+      const [n, body, st, fi] = s.split('-'); const k = parseInt(n, 10);
+      if (!(k >= 7 && k <= 25) || body.length !== k * k) return null;
+      const m = blank(k); m.cells = body.split('').map(ch => Math.max(0, CH.indexOf(ch)));
+      m.start = st.split('.').map(Number); m.finish = fi.split('.').map(Number);
+      if (![...m.start, ...m.finish].every(v => v >= 0 && v < k)) return null;
+      return m;
+    } catch (e) { return null; }
+  }
+
+  // ---------- sound ----------
+  let ac = null;
+  function actx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+  function tone(f, d = .1, type = 'square', v = .08, slide = 0, delay = 0) {
+    const c = actx(); if (!c) return; const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02);
+  }
+  const SFX = {
+    step() { tone(220 + Math.random() * 40, .03, 'triangle', .04); },
+    bump() { tone(90, .08, 'square', .06); },
+    star() { tone(1047, .08, 'square', .07); tone(1568, .15, 'square', .07, 0, .07); },
+    whee() { tone(400, .5, 'sine', .12, 700); },
+    portal() { tone(300, .35, 'sine', .12, 900); tone(1200, .35, 'sine', .06, -900); },
+    boo() { tone(160, .5, 'sawtooth', .1, -90); },
+    beep() { tone(660, .12, 'square', .08); },
+    go() { tone(990, .3, 'square', .09); },
+    win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .16, 'square', .08, 0, i * .12)); },
+    draw() { tone(500 + Math.random() * 200, .03, 'sine', .04); }
+  };
+
+  // ---------- canvas ----------
+  const cv = $('cv'), g = cv.getContext('2d');
+  let CS = 40;
+  function sizeCanvas() {
+    const css = Math.min(600, cv.parentElement.clientWidth - 20);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    CS = css / M.n;
+    cv.style.width = css + 'px'; cv.style.height = css + 'px';
+    cv.width = Math.round(css * dpr); cv.height = Math.round(css * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function emoji(ch, x, y, scale = .78, dy = 0) {
+    g.font = `${CS * scale}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+    g.fillText(ch, x * CS + CS / 2, y * CS + CS / 2 + CS * .04 + dy);
+  }
+  function drawBoard(game) {
+    const n = M.n, t = performance.now();
+    g.fillStyle = '#f4ecd0'; g.fillRect(0, 0, n * CS, n * CS);
+    // checker path
+    g.fillStyle = 'rgba(0,0,0,.035)';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if ((x + y) % 2) g.fillRect(x * CS, y * CS, CS, CS);
+    const cells = game ? game.cells : M.cells;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const c = cells[y * n + x];
+      if (c === WALL) {
+        g.fillStyle = '#237a34'; roundRect(x * CS + 1, y * CS + 2, CS - 2, CS - 2, CS * .25);
+        g.fillStyle = '#40c057'; roundRect(x * CS + 1, y * CS + 1, CS - 2, CS - 5, CS * .25);
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x * CS + CS * .32, y * CS + CS * .32, CS * .12, 0, 7); g.fill();
+      } else if (c === GHOST && !game) emoji('👻', x, y, .72);
+      else if (c === PORTAL) {
+        g.save(); g.translate(x * CS + CS / 2, y * CS + CS / 2); g.rotate(t / 400); g.translate(-(x * CS + CS / 2), -(y * CS + CS / 2));
+        emoji('🌀', x, y, .8); g.restore();
+      } else if (c && ICON[c]) emoji(ICON[c], x, y, c === STAR ? .66 + Math.sin(t / 250 + x) * .05 : .7);
+    }
+    emoji('🚩', M.start[0], M.start[1], .7);
+    emoji('🏁', M.finish[0], M.finish[1], .75);
+    if (game) {
+      for (const gh of game.ghosts) emoji('👻', gh.x, gh.y, .74, Math.sin(t / 200 + gh.x) * CS * .06);
+      game.players.forEach((p, i) => {
+        const off = game.players.length > 1 ? (i ? CS * .14 : -CS * .14) : 0;
+        g.save(); g.translate(off, 0);
+        if (p.flash > t) g.globalAlpha = (Math.floor(t / 80) % 2) ? .3 : 1;
+        g.fillStyle = i ? 'rgba(214,51,108,.35)' : 'rgba(28,126,214,.35)';
+        g.beginPath(); g.ellipse(p.x * CS + CS / 2, p.y * CS + CS * .85, CS * .3, CS * .1, 0, 0, 7); g.fill();
+        emoji(p.av, p.x, p.y, .8, -Math.abs(Math.sin(t / 120)) * CS * (p.moving ? .12 : .03));
+        g.restore();
+      });
+    }
+  }
+  function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }
+
+  // ---------- build mode ----------
+  let mode = 'build', tool = 'wall', painting = false, lastCell = -1;
+  function renderTools() {
+    const t = $('tools'); t.innerHTML = '';
+    TOOLS.forEach(tl => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tool' + (tool === tl.id ? ' on' : '');
+      b.innerHTML = `<span>${tl.icon}</span>${tl.name}`; b.onclick = () => { tool = tl.id; renderTools(); };
+      t.appendChild(b);
+    });
+  }
+  function cellFromEvent(e) {
+    const r = cv.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / (r.width / M.n)), y = Math.floor((e.clientY - r.top) / (r.height / M.n));
+    return inb(x, y) ? [x, y] : null;
+  }
+  let paintValue = null;
+  function applyTool(x, y, first) {
+    const i = idx(x, y);
+    const isSF = (x === M.start[0] && y === M.start[1]) || (x === M.finish[0] && y === M.finish[1]);
+    if (tool === 'start') { if (x === M.finish[0] && y === M.finish[1]) return; M.start = [x, y]; M.cells[i] = E; }
+    else if (tool === 'finish') { if (x === M.start[0] && y === M.start[1]) return; M.finish = [x, y]; M.cells[i] = E; }
+    else if (tool === 'erase') M.cells[i] = E;
+    else {
+      if (isSF) return;
+      const code = { wall: WALL, star: STAR, banana: BANANA, portal: PORTAL, ghost: GHOST }[tool];
+      // tapping a wall again with the wall tool removes it (drag keeps the first choice)
+      if (first) paintValue = (tool === 'wall' && M.cells[i] === WALL) ? E : code;
+      M.cells[i] = paintValue;
+    }
+    SFX.draw(); saveDraft();
+  }
+  cv.addEventListener('pointerdown', e => {
+    actx();
+    if (mode !== 'build') return swipeStart(e);
+    const c = cellFromEvent(e); if (!c) return;
+    painting = true; cv.setPointerCapture(e.pointerId); lastCell = idx(...c); applyTool(c[0], c[1], true);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (mode !== 'build' || !painting) return;
+    if (['start', 'finish'].includes(tool)) return;
+    const c = cellFromEvent(e); if (!c) return;
+    const i = idx(...c); if (i === lastCell) return; lastCell = i; applyTool(c[0], c[1], false);
+  });
+  cv.addEventListener('pointerup', e => { painting = false; if (mode !== 'build') swipeEnd(e); });
+  cv.addEventListener('pointercancel', () => { painting = false; });
+
+  function saveDraft() { store.draft = encode(M); persist(); }
+  $('randBtn').onclick = () => { M = randomMaze(N); sizeCanvas(); saveDraft(); SFX.whee(); $('mazeName').value = ''; };
+  $('clearBtn').onclick = () => { M = blank(N); sizeCanvas(); saveDraft(); };
+  $('sizeBtn').onclick = () => {
+    const sizes = [11, 15, 19, 23]; N = sizes[(sizes.indexOf(N) + 1) % sizes.length];
+    $('sizeBtn').textContent = '📏 Size: ' + N; M = randomMaze(N); sizeCanvas(); saveDraft();
+  };
+  $('saveBtn').onclick = () => {
+    if (!reachable(M)) return toast("Uh oh! The 🏁 can't be reached from the 🚩. Erase a wall or two!");
+    const name = ($('mazeName').value.trim() || ('Maze #' + (store.mazes.length + 1))).slice(0, 24);
+    const code = encode(M);
+    const ex = store.mazes.find(m => m.name === name);
+    if (ex) ex.code = code; else store.mazes.unshift({ name, code });
+    store.mazes = store.mazes.slice(0, 20); persist(); renderList(); toast('💾 Saved "' + name + '"!'); SFX.star();
+  };
+  $('shareBtn').onclick = async () => {
+    if (!reachable(M)) return toast("Fix your maze first: the 🏁 can't be reached!");
+    const url = location.href.split('#')[0] + '#maze=' + encode(M);
+    try { await navigator.clipboard.writeText(url); toast('🔗 Link copied! Send it to a friend to race your maze.'); }
+    catch (e) { prompt('Copy this link and send it to a friend:', url); }
+  };
+  function renderList() {
+    const l = $('list'); l.innerHTML = '';
+    if (!store.mazes.length) { l.innerHTML = '<p class="help">No saved mazes yet.</p>'; return; }
+    store.mazes.forEach((mz, i) => {
+      const row = document.createElement('div'); row.className = 'item';
+      const b = document.createElement('b'); b.textContent = mz.name; row.appendChild(b);
+      const best = store.best[mz.code]; if (best) { const s = document.createElement('small'); s.textContent = '🏆' + best.toFixed(1) + 's'; row.appendChild(s); }
+      const ld = document.createElement('button'); ld.type = 'button'; ld.textContent = 'Load';
+      ld.onclick = () => { const m = decode(mz.code); if (m) { M = m; N = m.n; $('sizeBtn').textContent = '📏 Size: ' + N; $('mazeName').value = mz.name; sizeCanvas(); saveDraft(); toast('Loaded "' + mz.name + '"'); } };
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = '🗑️';
+      del.onclick = () => { if (confirm('Delete "' + mz.name + '"?')) { store.mazes.splice(i, 1); persist(); renderList(); } };
+      row.append(ld, del); l.appendChild(row);
+    });
+  }
+
+  // ---------- play mode ----------
+  let game = null;
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const KEYS1 = { w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+  const KEYS2 = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+  function setMode(m) {
+    if (m !== 'build' && !reachable(M)) { toast("Your maze has no way to the 🏁! Fix it in Build mode first."); return; }
+    stopGame();
+    mode = m;
+    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    $('buildSide').classList.toggle('hidden', m !== 'build');
+    $('playSide').classList.toggle('hidden', m === 'build');
+    $('hud').classList.toggle('hidden', m === 'build');
+    $('pads').classList.toggle('hidden', m === 'build');
+    $('overlay').classList.add('hidden');
+    if (m !== 'build') { renderAvPick(); buildPads(); renderHud(); showBest(); readyOverlay(); }
+    $('keysHelp').textContent = m === 'duo'
+      ? 'Player 1 (blue): W A S D keys or the left buttons. Player 2 (pink): arrow keys or the right buttons. First to the 🏁 wins!'
+      : 'Move with the arrow keys, W A S D, swipe on the maze, or the buttons. Grab ⭐ to shave a second off your time!';
+    sizeCanvas();
+  }
+  document.querySelectorAll('.mode').forEach(b => b.onclick = () => { actx(); setMode(b.dataset.mode); });
+  $('editBtn').onclick = () => setMode('build');
+  $('goBtn').onclick = () => { actx(); startGame(); };
+
+  function renderAvPick() {
+    const box = $('avPick'); box.innerHTML = '';
+    const players = mode === 'duo' ? [['av1', 'Player 1'], ['av2', 'Player 2']] : [['av1', 'You']];
+    players.forEach(([k, label]) => {
+      const lbl = document.createElement('div'); lbl.style.fontWeight = '700'; lbl.style.margin = '6px 0 2px'; lbl.textContent = label;
+      const row = document.createElement('div'); row.className = 'avatars';
+      AVATARS.forEach(a => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'av' + (store[k] === a ? ' on' : ''); b.textContent = a;
+        b.onclick = () => { store[k] = a; persist(); renderAvPick(); if (!game) { renderHud(); readyOverlay(); } };
+        row.appendChild(b);
+      });
+      box.append(lbl, row);
+    });
+  }
+  function buildPads() {
+    const pads = $('pads'); pads.innerHTML = ''; pads.classList.toggle('solo', mode !== 'duo');
+    const make = (pi, color, label) => {
+      const pad = document.createElement('div'); pad.className = 'pad'; pad.style.setProperty('--c', color);
+      const layout = [null, 'up', null, 'left', 'lbl', 'right', null, 'down', null];
+      const arrows = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' };
+      layout.forEach(d => {
+        if (!d) { pad.appendChild(document.createElement('span')); return; }
+        if (d === 'lbl') { const s = document.createElement('span'); s.className = 'lbl'; s.textContent = label; pad.appendChild(s); return; }
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = arrows[d]; b.setAttribute('aria-label', d);
+        b.addEventListener('pointerdown', e => { e.preventDefault(); actx(); b.classList.add('held'); press(pi, d); });
+        const up = () => { b.classList.remove('held'); release(pi, d); };
+        b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+        pad.appendChild(b);
+      });
+      return pad;
+    };
+    pads.appendChild(make(0, '#1c7ed6', mode === 'duo' ? 'P1' : ''));
+    if (mode === 'duo') pads.appendChild(make(1, '#d6336c', 'P2'));
+  }
+  function renderHud() {
+    const h = $('hud');
+    if (!game) { h.innerHTML = mode === 'duo' ? '<span class="p1">P1 ' + store.av1 + '</span><span>vs</span><span class="p2">P2 ' + store.av2 + '</span>' : '<span>⏱ 0.0s</span><span>⭐ 0</span>'; return; }
+    const el = game.started ? ((game.endT || performance.now()) - game.t0) / 1000 : 0;
+    if (mode === 'duo') h.innerHTML = `<span class="p1">${game.players[0].av} ⭐${game.players[0].stars}</span><span>⏱ ${el.toFixed(1)}s</span><span class="p2">${game.players[1].av} ⭐${game.players[1].stars}</span>`;
+    else h.innerHTML = `<span>⏱ ${el.toFixed(1)}s</span><span>⭐ ${game.players[0].stars} / ${game.totalStars}</span>`;
+  }
+  function showBest() {
+    const b = store.best[encode(M)];
+    $('bestMsg').textContent = b ? '🏆 Best on this maze: ' + b.toFixed(1) + 's' : '';
+  }
+
+  function startGame() {
+    stopGame();
+    const cells = M.cells.slice();
+    const ghosts = [];
+    cells.forEach((c, i) => { if (c === GHOST) { ghosts.push({ x: i % M.n, y: Math.floor(i / M.n), dir: pick(Object.values(DIRS)) }); cells[i] = E; } });
+    const mk = av => ({ x: M.start[0], y: M.start[1], av, stars: 0, held: [], next: 0, slide: null, flash: 0, done: false, moving: false, onPortal: false });
+    game = {
+      cells, ghosts, players: mode === 'duo' ? [mk(store.av1), mk(store.av2)] : [mk(store.av1)],
+      started: false, t0: 0, endT: 0, ghostNext: 0, over: false,
+      totalStars: cells.filter(c => c === STAR).length,
+      portals: cells.map((c, i) => c === PORTAL ? [i % M.n, Math.floor(i / M.n)] : null).filter(Boolean)
+    };
+    // countdown
+    const ov = $('overlay'); ov.classList.remove('hidden');
+    let n = 3; ov.innerHTML = `<div class="count">${n}</div>`; SFX.beep();
+    const iv = setInterval(() => {
+      if (!game) { clearInterval(iv); return; }
+      n--;
+      if (n > 0) { ov.innerHTML = `<div class="count">${n}</div>`; SFX.beep(); }
+      else { clearInterval(iv); ov.innerHTML = '<div class="count">GO!</div>'; SFX.go(); game.started = true; game.t0 = performance.now(); setTimeout(() => { if (game && !game.over) ov.classList.add('hidden'); }, 450); }
+    }, 700);
+    renderHud();
+  }
+  function stopGame() { game = null; $('overlay').classList.add('hidden'); }
+  function readyOverlay() {
+    const ov = $('overlay'); ov.classList.remove('hidden');
+    ov.innerHTML = `<div><div class="big">${mode === 'duo' ? store.av1 + ' ⚔️ ' + store.av2 : store.av1 + '💨'}</div><h2>${mode === 'duo' ? 'Race your friend!' : 'Ready to run?'}</h2>
+      <p>${mode === 'duo' ? 'First one to the 🏁 wins!' : 'Get to the 🏁 as fast as you can!'}</p><button class="btn" type="button" id="readyBtn">▶ Start race</button></div>`;
+    $('readyBtn').onclick = () => { actx(); startGame(); };
+  }
+
+  function press(pi, d) {
+    if (!game) return;
+    const p = game.players[pi]; if (!p) return;
+    p.held = p.held.filter(x => x !== d); p.held.push(d);
+    if (game.started && !game.over && performance.now() >= p.next - 60) { tryMove(pi, d); p.next = performance.now() + 170; }
+  }
+  function release(pi, d) { if (!game) return; const p = game.players[pi]; if (p) p.held = p.held.filter(x => x !== d); }
+
+  document.addEventListener('keydown', e => {
+    if (mode === 'build' || e.target.tagName === 'INPUT') return;
+    let pi = -1, d = null;
+    if (KEYS2[e.key]) { d = KEYS2[e.key]; pi = mode === 'duo' ? 1 : 0; }
+    else if (KEYS1[e.key]) { d = KEYS1[e.key]; pi = 0; }
+    else if ((e.key === ' ' || e.key === 'Enter') && (!game || game.over)) { e.preventDefault(); startGame(); return; }
+    if (!d) return;
+    e.preventDefault(); if (e.repeat) return;
+    actx(); press(pi, d);
+  });
+  document.addEventListener('keyup', e => {
+    if (mode === 'build') return;
+    if (KEYS2[e.key]) release(mode === 'duo' ? 1 : 0, KEYS2[e.key]);
+    else if (KEYS1[e.key]) release(0, KEYS1[e.key]);
+  });
+  window.addEventListener('blur', () => { if (game) game.players.forEach(p => p.held = []); });
+
+  let sw = null;
+  function swipeStart(e) { sw = { x: e.clientX, y: e.clientY }; }
+  function swipeEnd(e) {
+    if (!sw || !game) { sw = null; return; }
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    // in 2-player mode a swipe moves whoever's side of the screen it was on
+    let pi = 0;
+    if (mode === 'duo') { const r = cv.getBoundingClientRect(); pi = e.clientX > r.left + r.width / 2 ? 1 : 0; }
+    // swipe = run until you reach a turn or a wall
+    if (game.started && !game.over) runSwipe(pi, d);
+  }
+  function runSwipe(pi, d) {
+    const p = game.players[pi]; let steps = 0;
+    const go = () => {
+      if (!game || game.over || p.done || p.slide) return;
+      if (!tryMove(pi, d)) return;
+      steps++;
+      // stop at junctions
+      const [dx, dy] = DIRS[d];
+      const sides = dx ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+      const openSide = sides.some(([sx, sy]) => inb(p.x + sx, p.y + sy) && game.cells[idx(p.x + sx, p.y + sy)] !== WALL);
+      if (steps < 30 && !openSide) setTimeout(go, 70);
+    };
+    go();
+  }
+
+  function blocked(x, y) { return !inb(x, y) || game.cells[idx(x, y)] === WALL; }
+  function tryMove(pi, d) {
+    const p = game.players[pi];
+    if (p.done || p.slide) return false;
+    const [dx, dy] = DIRS[d];
+    const nx = p.x + dx, ny = p.y + dy;
+    if (blocked(nx, ny)) { SFX.bump(); return false; }
+    p.x = nx; p.y = ny; p.moving = true; clearTimeout(p.mt); p.mt = setTimeout(() => p.moving = false, 200);
+    SFX.step(); landOn(pi, d);
+    return true;
+  }
+  function landOn(pi, d) {
+    const p = game.players[pi], i = idx(p.x, p.y), c = game.cells[i];
+    if (c === STAR) { game.cells[i] = E; p.stars++; SFX.star(); }
+    if (c !== PORTAL) p.onPortal = false;
+    if (c === PORTAL && !p.onPortal && game.portals.length > 1) {
+      const k = game.portals.findIndex(([x, y]) => x === p.x && y === p.y);
+      const [tx, ty] = game.portals[(k + 1) % game.portals.length];
+      p.x = tx; p.y = ty; p.onPortal = true; SFX.portal();
+    }
+    if (c === BANANA) { p.slide = d; SFX.whee(); slideStep(pi); return; }
+    checkGhost(pi); checkFinish(pi);
+  }
+  function slideStep(pi) {
+    const p = game && game.players[pi]; if (!p || !p.slide || game.over) return;
+    const d = p.slide, [dx, dy] = DIRS[d];
+    if (blocked(p.x + dx, p.y + dy)) { p.slide = null; checkGhost(pi); checkFinish(pi); return; }
+    p.x += dx; p.y += dy; p.slide = null;
+    const i = idx(p.x, p.y), c = game.cells[i];
+    if (c === STAR) { game.cells[i] = E; p.stars++; SFX.star(); }
+    if (p.x === M.finish[0] && p.y === M.finish[1]) { checkFinish(pi); return; }
+    if (c === PORTAL) { landOn(pi, d); return; }   // a portal stops the slide and zaps you
+    p.slide = d;                                     // keep sliding (more bananas = more WHEEE)
+    checkGhost(pi);                                  // a ghost can stop you mid-slide
+    if (p.slide) setTimeout(() => slideStep(pi), 55);
+  }
+  function checkGhost(pi) {
+    const p = game.players[pi];
+    if (p.done || p.flash > performance.now()) return;
+    if (game.ghosts.some(gh => gh.x === p.x && gh.y === p.y)) {
+      SFX.boo(); p.x = M.start[0]; p.y = M.start[1]; p.slide = null; p.flash = performance.now() + 1200;
+      const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      toast(pick(['👻 BOO! Back to the start!', '👻 Spooked! Back you go!', '👻 The ghost said "BOO!" and you ran home!']));
+    }
+  }
+  function checkFinish(pi) {
+    const p = game.players[pi];
+    if (p.done || p.x !== M.finish[0] || p.y !== M.finish[1]) return;
+    p.done = true; game.over = true; game.endT = performance.now();
+    const t = (game.endT - game.t0) / 1000;
+    SFX.win(); confetti();
+    const ov = $('overlay'); ov.classList.remove('hidden');
+    if (mode === 'duo') {
+      ov.innerHTML = `<div><div class="big">${p.av}🏆</div><h2>Player ${pi + 1} wins!</h2><p>Finished in ${t.toFixed(1)} seconds.</p><p>${pick(['Zoom zoom!', 'Speedy legs!', 'Unstoppable!', 'The crowd goes wild!'])}</p><button class="btn" type="button" id="againBtn">🔁 Rematch</button></div>`;
+    } else {
+      const final = Math.max(0, t - p.stars);
+      const code = encode(M), prev = store.best[code];
+      const isBest = !prev || final < prev;
+      if (isBest) { store.best[code] = final; persist(); }
+      ov.innerHTML = `<div><div class="big">${p.av}🏁</div><h2>${isBest ? 'NEW BEST TIME!' : 'You made it!'}</h2>
+        <p>Time: ${t.toFixed(1)}s &nbsp; ⭐ x${p.stars} = −${p.stars}s</p><p><b>Final: ${final.toFixed(1)}s</b>${prev && !isBest ? ' (best ' + prev.toFixed(1) + 's)' : ''}</p>
+        <button class="btn" type="button" id="againBtn">🔁 Try again</button></div>`;
+      showBest(); renderList();
+    }
+    $('againBtn').onclick = () => startGame();
+    renderHud();
+  }
+
+  function ghostStep() {
+    for (const gh of game.ghosts) {
+      const opts = Object.values(DIRS).filter(([dx, dy]) => !blocked(gh.x + dx, gh.y + dy));
+      if (!opts.length) continue;
+      const fwd = opts.find(([dx, dy]) => dx === gh.dir[0] && dy === gh.dir[1]);
+      const nonBack = opts.filter(([dx, dy]) => !(dx === -gh.dir[0] && dy === -gh.dir[1]));
+      gh.dir = (fwd && Math.random() < .6) ? fwd : (nonBack.length ? pick(nonBack) : opts[0]);
+      gh.x += gh.dir[0]; gh.y += gh.dir[1];
+    }
+    game.players.forEach((_, i) => checkGhost(i));
+  }
+
+  function loop() {
+    const now = performance.now();
+    if (game && game.started && !game.over) {
+      game.players.forEach((p, i) => {
+        if (p.held.length && now >= p.next) { tryMove(i, p.held[p.held.length - 1]); p.next = now + 125; }
+      });
+      if (now >= game.ghostNext) { if (game.ghostNext) ghostStep(); game.ghostNext = now + 420; }
+      renderHud();
+    }
+    if (M) drawBoard(mode === 'build' ? null : game);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- misc ----------
+  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2700); }
+  function confetti() {
+    const cols = ['#ff7a1a', '#40c057', '#1c7ed6', '#ffd43b', '#d6336c'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('div'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = pick(cols);
+      c.style.animationDelay = Math.random() * .6 + 's'; c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+    }
+  }
+  window.addEventListener('resize', () => { if (M) sizeCanvas(); });
+
+  // ---------- boot ----------
+  const shared = location.hash.startsWith('#maze=') ? decode(decodeURIComponent(location.hash.slice(6))) : null;
+  if (shared) { M = shared; setTimeout(() => toast('🎉 Someone shared a maze with you! Press Race to play it.'), 300); history.replaceState(null, '', location.pathname); }
+  else if (store.draft && decode(store.draft)) M = decode(store.draft);
+  else M = randomMaze(15);
+  N = M.n; $('sizeBtn').textContent = '📏 Size: ' + N;
+  renderTools(); renderList(); sizeCanvas(); saveDraft();
+  if (shared) setMode('solo');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
