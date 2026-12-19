@@ -105,6 +105,11 @@
   .sw.on { box-shadow: 0 0 0 4px var(--purple); }
   .namebox { display: flex; gap: 8px; }
   .namebox input { flex: 1; font: inherit; font-size: 20px; padding: 8px 12px; border-radius: 14px; border: 3px solid #ddd; min-width: 0; }
+  .ccbox { background: #f3efff; border-radius: 18px; padding: 4px 12px 10px; margin: 8px 0 4px; }
+  .ccbox .tile { background: #fff; }
+  .ccbox .tile svg { width: 72px; height: 72px; display: block; margin: 0 auto; overflow: visible; }
+  .cchelp { margin: 8px 0 0; font-size: 15px; }
+  .cchelp a { color: var(--purple); font-weight: 700; }
   .preview { width: 170px; height: 170px; margin: 0 auto; }
   .preview svg { width: 100%; height: 100%; overflow: visible; }
 
@@ -148,6 +153,11 @@
   <section id="adopt" class="panel adopt hidden">
     <h2>Adopt a Pet Pal!</h2>
     <div class="preview" id="adoptPreview"></div>
+    <div id="ccBox" class="ccbox">
+      <label>🎨 Adopt a pet you made in the Character Creator</label>
+      <div class="grid" id="ccGrid"></div>
+      <p class="cchelp" id="ccHelp"></p>
+    </div>
     <label>1. Pick a critter</label>
     <div class="grid" id="speciesGrid"></div>
     <label>2. Pick a color</label>
@@ -205,8 +215,41 @@
     { id: 'kitty',  name: 'Kitty',   icon: '🐱' },
     { id: 'bunny',  name: 'Bunny',   icon: '🐰' },
     { id: 'dragon', name: 'Dragon',  icon: '🐲' },
-    { id: 'alien',  name: 'Alien',   icon: '👽' }
+    { id: 'alien',  name: 'Alien',   icon: '👽' },
+    { id: 'wolf',   name: 'Wolf',    icon: '🐺' },
+    { id: 'owl',    name: 'Owl',     icon: '🦉' }
   ];
+  // Character Creator companions (its "characterArtGallery" save, read only) -> Pet Pal species
+  const CC_SPECIES = { dog: 'pup', cat: 'kitty', wolf: 'wolf', dragon: 'dragon', slime: 'blob', owl: 'owl' };
+  const CC_GEAR = { collar: ['neck', 'collar'], bandana: ['neck', 'bandana'], crown: ['hat', 'crown'], wizard: ['hat', 'wizard'] };
+  // the Character Creator file is named differently in the home folder and on the website
+  const CC_HREF = location.protocol === 'file:' ? 'character_creator.html' : 'character-creator.html';
+  const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  function readCompanions() {
+    let g = [];
+    try { g = JSON.parse(localStorage.getItem('characterArtGallery') || '[]'); } catch (e) { g = []; }
+    if (!Array.isArray(g)) return [];
+    return g.filter(it => it && it.data && it.data.kind === 'companion' && CC_SPECIES[it.data.species || 'dog']).map(it => {
+      const d = it.data, gear = CC_GEAR[d.compGear] || null;
+      return {
+        id: String(it.id), name: String(d.name || 'Buddy').slice(0, 22),
+        species: CC_SPECIES[d.species || 'dog'],
+        color: isHex(d.furColor) ? d.furColor.toLowerCase() : '#c68642',
+        accent: isHex(d.accentColor) ? d.accentColor.toLowerCase() : null,
+        gearColor: isHex(d.gearColor) ? d.gearColor.toLowerCase() : '#ef4444',
+        gear
+      };
+    });
+  }
+  // turn a pet (new or existing) into the companion's look; progress, coins and clothes stay
+  function applyCompanion(pet, cc) {
+    pet.species = cc.species; pet.color = cc.color; pet.accent = cc.accent; pet.gearColor = cc.gearColor;
+    pet.name = cc.name; pet.ccId = cc.id;
+    pet.wear = pet.wear || {}; pet.owned = pet.owned || [];
+    if (cc.gear) { const [slot, item] = cc.gear; if (!pet.owned.includes(item)) pet.owned.push(item); pet.wear[slot] = item; }
+    return pet;
+  }
+  function companionPreview(cc) { return petSVG(applyCompanion({ wear: {}, owned: [], stats: { clean: 100 } }, cc), 'happy', { noDirt: true }); }
   const COLORS = ['#ff9ecd', '#9be7ff', '#b8f28b', '#ffd36e', '#c9a7ff', '#ff9f80', '#f5f5f5', '#7ee0c3'];
   const SILLY_A = ['Sir', 'Captain', 'Lady', 'Professor', 'Tiny', 'Big', 'Baron', 'Princess', 'DJ', 'Admiral'];
   const SILLY_B = ['Wiggles', 'Noodle', 'Puddles', 'Snorkel', 'Pickles', 'Bubbles', 'Fuzzbutt', 'Waffles', 'Sprinkles', 'Meatball', 'Tater Tot', 'Banana'];
@@ -229,7 +272,8 @@
       { id: 'top',    name: 'Top Hat',    icon: '🎩', cost: 25 },
       { id: 'chef',   name: 'Chef Hat',   icon: '👨‍🍳', cost: 20 },
       { id: 'prop',   name: 'Propeller',  icon: '🚁', cost: 30 },
-      { id: 'flower', name: 'Flower',     icon: '🌼', cost: 10 }
+      { id: 'flower', name: 'Flower',     icon: '🌼', cost: 10 },
+      { id: 'wizard', name: 'Wizard Hat', icon: '🧙', cost: 30 }
     ],
     face: [
       { id: 'shades', name: 'Cool Shades', icon: '😎', cost: 15 },
@@ -242,7 +286,9 @@
       { id: 'bow',    name: 'Bow Tie',    icon: '🎀', cost: 0 },
       { id: 'scarf',  name: 'Scarf',      icon: '🧣', cost: 15 },
       { id: 'medal',  name: 'Gold Medal', icon: '🥇', cost: 50 },
-      { id: 'cape',   name: 'Super Cape', icon: '🦸', cost: 45 }
+      { id: 'cape',   name: 'Super Cape', icon: '🦸', cost: 45 },
+      { id: 'collar', name: 'Collar',     icon: '📿', cost: 10 },
+      { id: 'bandana', name: 'Bandana',   icon: '🔺', cost: 10 }
     ]
   };
 
@@ -312,14 +358,14 @@
     return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
   }
   function petSVG(p, face, opts = {}) {
-    const c = p.color, dk = shade(c, -45), lt = shade(c, 40);
+    const c = p.color, dk = shade(c, -45), lt = p.accent || shade(c, 40), inner = p.accent || '#ffb3c7', gc = p.gearColor || '#ef4444', gdk = shade(gc, -60);
     const sp = p.species;
     let back = '', ears = '', extra = '';
     if (sp === 'pup') {
-      ears = `<ellipse cx="42" cy="92" rx="18" ry="38" fill="${dk}" transform="rotate(18 42 92)"/><ellipse cx="158" cy="92" rx="18" ry="38" fill="${dk}" transform="rotate(-18 158 92)"/>`;
+      ears = `<ellipse cx="42" cy="92" rx="18" ry="38" fill="${p.accent || dk}" stroke="${dk}" stroke-width="${p.accent ? 4 : 0}" transform="rotate(18 42 92)"/><ellipse cx="158" cy="92" rx="18" ry="38" fill="${p.accent || dk}" stroke="${dk}" stroke-width="${p.accent ? 4 : 0}" transform="rotate(-18 158 92)"/>`;
     } else if (sp === 'kitty') {
       ears = `<path d="M48 78 L58 30 L88 60 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/><path d="M152 78 L142 30 L112 60 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M60 64 L63 44 L76 58 Z" fill="#ffb3c7"/><path d="M140 64 L137 44 L124 58 Z" fill="#ffb3c7"/>`;
+        <path d="M60 64 L63 44 L76 58 Z" fill="${inner}"/><path d="M140 64 L137 44 L124 58 Z" fill="${inner}"/>`;
       extra = `<g stroke="${dk}" stroke-width="3" stroke-linecap="round"><path d="M50 122 L22 116"/><path d="M50 130 L22 134"/><path d="M150 122 L178 116"/><path d="M150 130 L178 134"/></g>`;
     } else if (sp === 'bunny') {
       ears = `<ellipse cx="74" cy="30" rx="16" ry="46" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(-10 74 30)"/><ellipse cx="126" cy="30" rx="16" ry="46" fill="${c}" stroke="${dk}" stroke-width="4" transform="rotate(10 126 30)"/>
@@ -331,6 +377,14 @@
     } else if (sp === 'alien') {
       ears = `<path d="M84 60 Q78 30 64 22" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="64" cy="22" r="9" fill="#ffe14d" stroke="${dk}" stroke-width="3"/>
         <path d="M116 60 Q122 30 136 22" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="136" cy="22" r="9" fill="#ff6fd8" stroke="${dk}" stroke-width="3"/>`;
+    } else if (sp === 'wolf') {
+      ears = `<path d="M44 84 L50 18 L92 56 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/><path d="M156 84 L150 18 L108 56 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M56 70 L58 36 L80 58 Z" fill="${inner}"/><path d="M144 70 L142 36 L120 58 Z" fill="${inner}"/>`;
+      extra = `<ellipse cx="100" cy="124" rx="26" ry="16" fill="#f8fafc" opacity=".9"/>`;
+    } else if (sp === 'owl') {
+      back = `<ellipse cx="30" cy="128" rx="16" ry="40" fill="${dk}" transform="rotate(14 30 128)"/><ellipse cx="170" cy="128" rx="16" ry="40" fill="${dk}" transform="rotate(-14 170 128)"/>`;
+      ears = `<path d="M50 74 L44 34 L80 58 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/><path d="M150 74 L156 34 L120 58 Z" fill="${c}" stroke="${dk}" stroke-width="4" stroke-linejoin="round"/>`;
+      extra = `<path d="M92 108 L108 108 L100 122 Z" fill="#f59e0b" stroke="#a15c07" stroke-width="2" stroke-linejoin="round"/>`;
     } else {
       ears = `<path d="M100 52 Q98 34 104 24" stroke="#3a8f3a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="24" rx="14" ry="8" fill="#5fd35f" transform="rotate(-20 116 24)"/>`;
     }
@@ -359,7 +413,7 @@
 
     // nose + mouth
     let nose = '';
-    if (sp === 'pup') nose = `<ellipse cx="100" cy="114" rx="9" ry="6" fill="#2b2350"/>`;
+    if (sp === 'pup' || sp === 'wolf') nose = `<ellipse cx="100" cy="114" rx="9" ry="6" fill="#2b2350"/>`;
     else if (sp === 'kitty' || sp === 'bunny') nose = `<path d="M94 112 L106 112 L100 119 Z" fill="#ff7aa8"/>`;
     let mouth;
     switch (face) {
@@ -389,6 +443,8 @@
     if (w.neck === 'scarf') neck = `<path d="M44 162 Q100 186 156 162 L156 176 Q100 200 44 176 Z" fill="#ff5d5d" stroke="#a32222" stroke-width="3"/><path d="M130 172 L140 206 L124 206 L118 176 Z" fill="#ff5d5d" stroke="#a32222" stroke-width="3"/>`;
     if (w.neck === 'medal') neck = `<path d="M74 150 L100 178 L126 150" stroke="#3d7bff" stroke-width="8" fill="none"/><circle cx="100" cy="182" r="14" fill="#ffd43b" stroke="#b8860b" stroke-width="3"/><text x="100" y="188" font-size="15" text-anchor="middle" fill="#8a5a00" font-weight="bold">1</text>`;
     if (w.neck === 'cape') { neck = `<path d="M60 160 Q100 172 140 160 L136 170 Q100 182 64 170 Z" fill="#e63946"/><path d="M92 168 L100 176 L108 168 L100 160 Z" fill="#ffd43b"/>`; }
+    if (w.neck === 'collar') neck = `<path d="M52 160 Q100 178 148 160 L146 172 Q100 190 54 172 Z" fill="${gc}" stroke="${gdk}" stroke-width="3"/><circle cx="100" cy="184" r="8" fill="#facc15" stroke="#a16207" stroke-width="3"/>`;
+    if (w.neck === 'bandana') neck = `<path d="M54 158 Q100 172 146 158 L100 202 Z" fill="${gc}" stroke="${gdk}" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="172" r="3" fill="#fff" opacity=".8"/><circle cx="112" cy="176" r="3" fill="#fff" opacity=".8"/>`;
     const capeBack = w.neck === 'cape' ? `<path d="M56 110 Q100 120 144 110 L184 196 Q100 214 16 196 Z" fill="#e63946" stroke="#9d0208" stroke-width="4"/>` : '';
     if (w.face === 'shades') faceAcc = `<path d="M52 90 L148 90" stroke="#111" stroke-width="5"/><rect x="54" y="88" width="38" height="24" rx="8" fill="#111"/><rect x="108" y="88" width="38" height="24" rx="8" fill="#111"/><path d="M60 94 L72 94" stroke="#fff" stroke-width="3" opacity=".6"/>`;
     if (w.face === 'nerd') faceAcc = `<circle cx="73" cy="99" r="19" fill="none" stroke="#333" stroke-width="5"/><circle cx="127" cy="99" r="19" fill="none" stroke="#333" stroke-width="5"/><path d="M92 99 L108 99" stroke="#333" stroke-width="5"/><rect x="94" y="94" width="12" height="10" fill="#fff" stroke="#333" stroke-width="2"/>`;
@@ -400,6 +456,7 @@
     if (w.hat === 'top') hat = `<rect x="58" y="54" width="84" height="10" rx="4" fill="#222"/><rect x="72" y="6" width="56" height="52" rx="4" fill="#222"/><rect x="72" y="40" width="56" height="10" fill="#e63946"/>`;
     if (w.hat === 'chef') hat = `<rect x="70" y="40" width="60" height="22" rx="4" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="78" cy="30" r="18" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="100" cy="20" r="22" fill="#fff" stroke="#bbb" stroke-width="3"/><circle cx="122" cy="30" r="18" fill="#fff" stroke="#bbb" stroke-width="3"/><rect x="72" y="38" width="56" height="10" fill="#fff"/>`;
     if (w.hat === 'prop') hat = `<path d="M64 62 Q100 18 136 62 Z" fill="#3d7bff" stroke="#1d4ed8" stroke-width="3"/><path d="M100 22 L100 34" stroke="#555" stroke-width="4"/><g class="prop-spin" style="transform-origin:100px 22px; animation: spin .4s linear infinite"><ellipse cx="82" cy="22" rx="18" ry="5" fill="#ff5d5d"/><ellipse cx="118" cy="22" rx="18" ry="5" fill="#ffd43b"/></g><path d="M64 62 Q100 18 136 62" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="6 8"/>`;
+    if (w.hat === 'wizard') hat = `<path d="M54 62 L146 62 L104 -6 Z" fill="${gc}" stroke="${gdk}" stroke-width="3" stroke-linejoin="round"/><text x="96" y="44" font-size="16" text-anchor="middle" fill="#ffe14d">★</text><text x="112" y="24" font-size="11" text-anchor="middle" fill="#ffe14d">★</text>`;
     if (w.hat === 'flower') hat = `<g transform="translate(130 58)"><circle cx="0" cy="-12" r="9" fill="#fff"/><circle cx="11" cy="-4" r="9" fill="#fff"/><circle cx="7" cy="10" r="9" fill="#fff"/><circle cx="-7" cy="10" r="9" fill="#fff"/><circle cx="-11" cy="-4" r="9" fill="#fff"/><circle cx="0" cy="0" r="8" fill="#ffd43b"/></g>`;
 
     return `<svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spin{to{transform:rotate(360deg)}}</style>${capeBack}${body}${dirt}${cheeks}${eyes}${brows}${nose}${mouth}${faceAcc}${neck}${hat}</svg>`;
@@ -426,6 +483,27 @@
       cr.appendChild(b);
     });
     $('adoptPreview').innerHTML = petSVG({ species: draft.species, color: draft.color, wear: {}, stats: { clean: 100 } }, 'happy');
+    renderCompanionPicker($('ccGrid'), $('ccHelp'), cc => adoptCompanion(cc));
+  }
+  function renderCompanionPicker(grid, help, onPick) {
+    const list = readCompanions();
+    grid.innerHTML = '';
+    list.forEach(cc => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.id = cc.id;
+      b.innerHTML = companionPreview(cc);
+      b.appendChild(document.createTextNode(cc.name));
+      b.onclick = () => { ac(); onPick(cc); };
+      grid.appendChild(b);
+    });
+    help.innerHTML = '';
+    const a = document.createElement('a'); a.href = CC_HREF; a.textContent = 'Character Creator';
+    if (list.length) help.append('Tap one to bring it home! Make more in the ', a, ' (switch to Companion, then "Put in Art Gallery").');
+    else help.append('No pets there yet! Go to the ', a, ', switch to Companion, make a pet and press "Put in Art Gallery". Then come back here.');
+  }
+  function adoptCompanion(cc) {
+    S = applyCompanion(freshPet(cc.species, cc.color, cc.name), cc);
+    save(); SFX.level(); confetti(); startHome();
+    say(`${cc.name} hopped out of the Character Creator! Hi, new friend!`, 'giggle');
   }
   $('randName').onclick = () => { $('nameInput').value = sillyName(); SFX.giggle(); };
   $('adoptBtn').onclick = () => {
@@ -801,7 +879,30 @@
       try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
       S = null; closePanel(); draft = { species: 'blob', color: COLORS[0], name: '' }; $('nameInput').value = ''; renderAdopt();
     };
-    row.append(ren, color, adoptNew); p.append(info, row);
+    const fromCC = document.createElement('button'); fromCC.className = 'btn alt'; fromCC.type = 'button'; fromCC.textContent = '🎨 Look like a Character Creator pet';
+    fromCC.onclick = () => openCCSwap();
+    row.append(ren, color, fromCC, adoptNew); p.append(info, row);
+  }
+  function openCCSwap(only) {
+    const p = panel('more', '🎨 Pets from the Character Creator');
+    const info = document.createElement('p'); info.style.cssText = 'text-align:center;margin:0 0 10px';
+    info.textContent = `Pick one and ${S.name} will turn into it! You keep your level, coins and clothes.`;
+    const g = document.createElement('div'); g.className = 'grid';
+    const help = document.createElement('p'); help.className = 'cchelp'; help.style.textAlign = 'center';
+    p.append(info, g, help);
+    renderCompanionPicker(g, help, cc => {
+      const old = S.name; applyCompanion(S, cc); save(); renderStats(); drawPet(); closePanel();
+      SFX.level(); confetti(); anim('jump');
+      say(old === cc.name ? `Ta-da! I look just like my Character Creator picture!` : `${old} is now ${cc.name}! Ta-da!`, 'giggle');
+    });
+    if (only) {
+      [...g.children].forEach(t => { if (t.dataset.id !== only.id) t.remove(); });
+      help.remove();
+      info.textContent = `${only.name} from the Character Creator wants to be your pet! Tap it and ${S.name} turns into ${only.name}. You keep your level, coins and clothes.`;
+      const row = document.createElement('div'); row.className = 'row';
+      const no = document.createElement('button'); no.className = 'btn alt'; no.type = 'button'; no.textContent = 'Not now'; no.onclick = closePanel;
+      row.appendChild(no); p.appendChild(row);
+    }
   }
 
   $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; try { localStorage.setItem('pet_pal_muted', muted ? '1' : '0'); } catch (e) {} };
@@ -816,12 +917,18 @@
   try { muted = localStorage.getItem('pet_pal_muted') === '1'; } catch (e) {}
   $('muteBtn').textContent = muted ? '🔇' : '🔊';
   S = load();
-  if (S) {
+  // "Adopt in Pet Pal" button in the Character Creator links here with ?adopt=<gallery id>
+  const wantId = new URLSearchParams(location.search).get('adopt');
+  const wanted = wantId ? readCompanions().find(c => c.id === wantId) : null;
+  if (wantId) history.replaceState(null, '', location.pathname);
+  if (wanted && !S) { adoptCompanion(wanted); }
+  else if (S) {
     S.wear = S.wear || {}; S.owned = S.owned || ['party', 'bow'];
     const away = (Date.now() - (S.last || Date.now())) / 1000;
     applyTime(Math.min(away, 3 * 86400), true);
     startHome();
     say(away > 3600 ? `${S.name} missed you SO much! 💖` : `Welcome back! ${S.name} did a happy dance!`, 'giggle');
+    if (wanted && S.ccId !== wanted.id) openCCSwap(wanted);
   } else {
     renderAdopt();
   }
