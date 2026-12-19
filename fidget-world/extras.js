@@ -4,17 +4,17 @@
 (() => {
   'use strict';
 
-  // ---------- Saving (sessionStorage, all keys start with fidget_) ----------
+  // ---------- Saving (localStorage, all keys start with fidget_) ----------
   function loadJSON(key, fallback) {
     try {
-      const raw = sessionStorage.getItem(key);
+      const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
     } catch (e) {
       return fallback;
     }
   }
   function saveJSON(key, value) {
-    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or blocked */ }
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or blocked */ }
   }
 
   // ---------- Sound helpers (use script.js's audio context) ----------
@@ -156,7 +156,7 @@
   }
 
   // ---------- Squish points ----------
-  let points = Number(sessionStorage.getItem('fidget_points')) || 0;
+  let points = Number(localStorage.getItem('fidget_points')) || 0;
   const pointsEl = document.getElementById('pointsCount');
   const shopPointsEl = document.getElementById('shopPoints');
   const badgeEl = pointsEl.parentElement;
@@ -169,7 +169,7 @@
 
   function addPoints(n) {
     points += n;
-    sessionStorage.setItem('fidget_points', String(points));
+    localStorage.setItem('fidget_points', String(points));
     showPoints();
     if (n >= 5) {
       badgeEl.classList.remove('bump');
@@ -234,11 +234,11 @@
   }
 
   // Secret 1: every 50th squish makes the squishy sneeze.
-  let squishCount = Number(sessionStorage.getItem('fidget_squishes')) || 0;
+  let squishCount = Number(localStorage.getItem('fidget_squishes')) || 0;
   const squishStage = document.querySelector('.squishy-stage');
   squishyToy.addEventListener('pointerdown', () => {
     squishCount += 1;
-    sessionStorage.setItem('fidget_squishes', String(squishCount));
+    localStorage.setItem('fidget_squishes', String(squishCount));
     if (squishCount % 50 === 0) setTimeout(sneeze, 250);
   });
 
@@ -348,7 +348,7 @@
     ocean: ['#d8fbff', '#3cc4ef', '#1478b8']
   };
   let slimeColor = 'bubblegum';
-  let glitterOn = sessionStorage.getItem('fidget_glitter') === '1';
+  let glitterOn = localStorage.getItem('fidget_glitter') === '1';
   const SLIME_N = 48;
   const SLIME_R = 72;
   const slimeCx = slimeCanvas.width / 2;
@@ -444,7 +444,7 @@
   }
   glitterBtn.addEventListener('click', () => {
     glitterOn = !glitterOn;
-    sessionStorage.setItem('fidget_glitter', glitterOn ? '1' : '0');
+    localStorage.setItem('fidget_glitter', glitterOn ? '1' : '0');
     showGlitterBtn();
     tone(1400, 2200, 0.15, 'sine', 0.08);
   });
@@ -536,7 +536,7 @@
   // ---------- 9. ENDLESS BUBBLE WRAP ----------
   const wrapRoll = document.getElementById('wrapRoll');
   const wrapCountEl = document.getElementById('wrapCount');
-  let wrapPopped = Number(sessionStorage.getItem('fidget_wrap_popped')) || 0;
+  let wrapPopped = Number(localStorage.getItem('fidget_wrap_popped')) || 0;
   wrapCountEl.textContent = wrapPopped;
   const WRAP_COLS = 6;
   let goldenSinceLast = 0;
@@ -565,7 +565,7 @@
     b.classList.add('popped');
     wrapPopped += 1;
     wrapCountEl.textContent = wrapPopped;
-    sessionStorage.setItem('fidget_wrap_popped', String(wrapPopped));
+    localStorage.setItem('fidget_wrap_popped', String(wrapPopped));
     if (b.classList.contains('golden')) {
       b.classList.remove('golden');
       playFanfare();
@@ -609,7 +609,7 @@
     { n: 10000, medal: '👑', title: 'The Button Bows to You' },
     { n: 25000, medal: '🌌', title: 'Clicker of the Galaxy' }
   ];
-  let clicks = Number(sessionStorage.getItem('fidget_clicks')) || 0;
+  let clicks = Number(localStorage.getItem('fidget_clicks')) || 0;
   const clickCountEl = document.getElementById('clickCount');
   const clickNextEl = document.getElementById('clickNext');
   const medalRow = document.getElementById('medalRow');
@@ -632,7 +632,7 @@
 
   bigClick.addEventListener('click', () => {
     clicks += 1;
-    sessionStorage.setItem('fidget_clicks', String(clicks));
+    localStorage.setItem('fidget_clicks', String(clicks));
     tone(500 + (clicks % 8) * 40, 180, 0.06, 'square', 0.07);
     triggerHaptic(12);
     addPoints(1);
@@ -985,7 +985,7 @@
   function buy(item, btn) {
     if (owned.has(item.id) || points < item.price) return;
     points -= item.price;
-    sessionStorage.setItem('fidget_points', String(points));
+    localStorage.setItem('fidget_points', String(points));
     owned.add(item.id);
     saveJSON('fidget_unlocked', [...owned]);
     emit(`buy-${item.id}`);

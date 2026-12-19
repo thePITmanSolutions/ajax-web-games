@@ -1,16 +1,3 @@
-// --- FRESH START IN EVERY NEW TAB ---
-// Fidget World saves progress in sessionStorage, so refreshing keeps it but
-// closing the tab (or opening the game in a new tab) starts again from zero.
-// Older versions saved to localStorage; remove those leftovers once.
-// Only keys starting with "fidget_" are touched, so other games are safe.
-try {
-  Object.keys(localStorage)
-    .filter((k) => k.startsWith('fidget_'))
-    .forEach((k) => localStorage.removeItem(k));
-} catch (e) {
-  // Storage blocked: nothing to clean up
-}
-
 // --- THEME DEFINITIONS ---
 const themes = {
   pastel: {
@@ -51,7 +38,7 @@ const themes = {
   }
 };
 
-let currentThemeKey = sessionStorage.getItem('fidget_theme') || 'pastel';
+let currentThemeKey = localStorage.getItem('fidget_theme') || 'pastel';
 if (!themes[currentThemeKey]) currentThemeKey = 'pastel';
 
 // --- HAPTICS, MASTER VOLUME & WEB AUDIO SYNTHESIZER ---
@@ -96,10 +83,10 @@ function ensureAudio() {
 }
 
 if (volumeSlider) {
-  const savedVol = sessionStorage.getItem('fidget_volume');
+  const savedVol = localStorage.getItem('fidget_volume');
   if (savedVol !== null) volumeSlider.value = savedVol;
   volumeSlider.addEventListener('input', () => {
-    sessionStorage.setItem('fidget_volume', volumeSlider.value);
+    localStorage.setItem('fidget_volume', volumeSlider.value);
     updateMasterGain();
   });
 }
@@ -473,7 +460,7 @@ function getBestKey(shape) {
 }
 
 function loadBestTime(shape) {
-  const saved = sessionStorage.getItem(getBestKey(shape));
+  const saved = localStorage.getItem(getBestKey(shape));
   return saved ? parseFloat(saved) : null;
 }
 
@@ -535,7 +522,7 @@ function handleBubblePress(btn) {
     const finalTime = (performance.now() - speedStartTime) / 1000;
     const prevBest = loadBestTime(currentShape);
     if (prevBest === null || finalTime < prevBest) {
-      sessionStorage.setItem(getBestKey(currentShape), finalTime.toFixed(2));
+      localStorage.setItem(getBestKey(currentShape), finalTime.toFixed(2));
     }
     updateSpeedHud(finalTime);
     playVictoryChime();
@@ -1099,7 +1086,7 @@ function applyTheme(themeKey) {
   currentThemeKey = themeKey;
   document.body.dataset.theme = themeKey;
   if (themeSelect) themeSelect.value = themeKey;
-  sessionStorage.setItem('fidget_theme', themeKey);
+  localStorage.setItem('fidget_theme', themeKey);
   recolorBubbles();
   drawSand();
 }
