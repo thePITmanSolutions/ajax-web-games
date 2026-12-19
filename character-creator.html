@@ -137,6 +137,8 @@
     .btn-gallery { background: #10b981; color: #fff; }
     .btn-trash { background: #ef4444; color: #fff; }
     .btn-update { background: #0ea5e9; color: #fff; }
+    .btn-petpal { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #c026d3; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.85rem; text-align: center; }
+    .btn-petpal:hover { filter: brightness(1.1); }
     .gallery-warning { background: #7f1d1d; color: #fff; padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-size: 0.9rem; }
 
     /* Art Gallery Section */
@@ -1436,6 +1438,15 @@
           updatePreview();
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
+
+        // Companions can be adopted as a pet in Pet Pal (it only reads the gallery, never changes it)
+        if (item.data.kind === "companion") {
+          const adopt = document.createElement("a");
+          adopt.className = "btn-petpal";
+          adopt.href = "pet-pal.html?adopt=" + encodeURIComponent(String(item.id));
+          adopt.textContent = "🐾 Adopt in Pet Pal";
+          card.querySelector(".card-btns").after(adopt);
+        }
 
         card.querySelector(".btn-del").addEventListener("click", () => {
           const idx = gallery.findIndex((g) => g.id === item.id);
