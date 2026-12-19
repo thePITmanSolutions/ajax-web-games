@@ -46,6 +46,27 @@
   .play { margin-top: auto; background: var(--c); color: #fff; font-weight: 700; font-size: 20px;
     padding: 10px 28px; border-radius: 999px; }
   footer { text-align: center; padding-bottom: 28px; font-size: 15px; opacity: .7; }
+  .reset-wrap { text-align: center; padding: 0 16px 18px; }
+  .reset-all { font: inherit; font-size: 16px; font-weight: 700; color: #7a2840; background: #fff;
+    border: 3px solid #f43f5e; border-radius: 999px; padding: 8px 22px; cursor: pointer;
+    box-shadow: 0 4px 0 #f43f5e; }
+  .reset-all:hover, .reset-all:focus-visible { background: #ffe4ea; outline: none; }
+  .reset-all:active { transform: translateY(3px); box-shadow: 0 1px 0 #f43f5e; }
+  .reset-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(43, 35, 80, .55); padding: 16px; }
+  .reset-modal[hidden] { display: none; }
+  .reset-box { background: #fff; color: var(--ink); border-radius: 24px; max-width: 420px; width: 100%;
+    padding: 24px 22px 20px; text-align: center; border: 5px solid #f43f5e; box-shadow: 0 10px 0 #f43f5e; }
+  .reset-box h2 { margin: 0 0 8px; font-size: 26px; }
+  .reset-box p { margin: 0 0 10px; font-size: 16px; }
+  .reset-box ul { text-align: left; margin: 0 0 12px; padding-left: 22px; font-size: 15px; }
+  .reset-box .tip { font-size: 14px; opacity: .75; }
+  .reset-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .reset-actions button { font: inherit; font-size: 17px; font-weight: 700; border-radius: 999px; padding: 10px 20px;
+    cursor: pointer; border: none; }
+  .reset-cancel { background: #e9e4ff; color: var(--ink); }
+  .reset-yes { background: #f43f5e; color: #fff; }
+  .reset-done { margin-top: 10px; font-weight: 700; color: #15803d; min-height: 1.2em; }
 </style>
 </head>
 <body>
@@ -77,6 +98,63 @@
     <a class="card" href="music-maker.html" style="--c:#4f46e5">
       <div class="icon">🎹</div><h2>Music Maker</h2><p>Tap beats and notes to make a song</p><span class="play">Play</span></a>
   </main>
+  <div class="reset-wrap">
+    <button type="button" class="reset-all" id="resetAllBtn">🔄 Reset All Games</button>
+    <div class="reset-done" id="resetDone" role="status"></div>
+  </div>
+  <div class="reset-modal" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="reset-box">
+      <h2 id="resetTitle">Reset everything?</h2>
+      <p>This erases saved progress in <b>every game</b> on this device, including:</p>
+      <ul>
+        <li>Characters and pets in the Character Creator gallery</li>
+        <li>Your Pet Pal pet, island, house, mazes and songs</li>
+        <li>Fidget World points, stickers and unlocks</li>
+        <li>Tokens, coins and high scores</li>
+      </ul>
+      <p class="tip">It can't be undone. Close any other game tabs first, or they may save again.</p>
+      <div class="reset-actions">
+        <button type="button" class="reset-cancel" id="resetCancel">No, keep my stuff</button>
+        <button type="button" class="reset-yes" id="resetYes">Yes, reset everything</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Reset All Games: removes only the save keys these games use, so nothing
+    // else stored on this website address is touched.
+    (function () {
+      var KEYS = [
+        'characterArtGallery', 'house_decorator_save_v1', 'maze_runner_save_v1',
+        'music_maker_save_v1', 'neon_ttt_save_v2', 'pet_pal_save_v1', 'pet_pal_muted',
+        'treasure_dig_save_v1', 'treasure_dig_muted', 'wyr_seen_v1', 'tiny_island_v7'
+      ];
+      var PREFIXES = ['arcade_', 'fidget_'];
+      var modal = document.getElementById('resetModal');
+      var done = document.getElementById('resetDone');
+      function isGameKey(k) {
+        return KEYS.indexOf(k) !== -1 || PREFIXES.some(function (p) { return k.indexOf(p) === 0; });
+      }
+      function wipe(store) {
+        try {
+          Object.keys(store).filter(isGameKey).forEach(function (k) { store.removeItem(k); });
+        } catch (e) { /* storage blocked */ }
+      }
+      document.getElementById('resetAllBtn').addEventListener('click', function () {
+        done.textContent = '';
+        modal.hidden = false;
+        document.getElementById('resetCancel').focus();
+      });
+      document.getElementById('resetCancel').addEventListener('click', function () { modal.hidden = true; });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.hidden = true; });
+      document.getElementById('resetYes').addEventListener('click', function () {
+        wipe(localStorage);
+        wipe(sessionStorage);
+        modal.hidden = true;
+        done.textContent = '✨ All games are reset. Have fun starting fresh!';
+      });
+    })();
+  </script>
   <footer>Made by Ajax 💜</footer>
 </body>
 </html>
