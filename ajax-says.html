@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajax Says</title>
+<style>
+  :root { --ink:#2b2350; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink);
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: radial-gradient(circle at 15% 10%, #fff3b0, transparent 45%), radial-gradient(circle at 85% 90%, #b5f2ff, transparent 45%), linear-gradient(160deg, #ffd6f0, #d8ccff);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 12px 36px; text-align: center; }
+  h1 { margin: 0; font-size: clamp(32px, 8vw, 50px); letter-spacing: 1px; text-shadow: 3px 3px 0 #fff, 6px 6px 0 #ff7ac6; }
+  .sub { margin: 2px 0 10px; font-size: 16px; opacity: .8; }
+
+  /* Ajax the host */
+  .host { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 10px; min-height: 110px; }
+  .ajax { width: 104px; height: 104px; flex: none; transition: transform .15s; }
+  .ajax.bounce { animation: bounce .35s; }
+  .ajax.shake { animation: shake .45s; }
+  @keyframes bounce { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-14px) scale(1.06, .94); } 70% { transform: translateY(0) scale(.95, 1.05); } }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+  .bubble { position: relative; background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 10px 14px; font-size: 18px; font-weight: 700;
+    max-width: 330px; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; box-shadow: 0 5px 0 rgba(43,35,80,.25); }
+  .bubble::before { content: ""; position: absolute; left: -16px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right: 12px solid var(--ink); border-left: 0; }
+  .bubble::after { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right: 9px solid #fff; border-left: 0; }
+
+  .stats { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { background: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: 16px; box-shadow: 0 3px 0 rgba(43,35,80,.2); }
+
+  /* pads */
+  .board { position: relative; display: grid; gap: 12px; margin: 0 auto; width: min(100%, 440px, 60vh); grid-template-columns: 1fr 1fr; touch-action: manipulation; }
+  .board.six { grid-template-columns: 1fr 1fr 1fr; width: min(100%, 560px, 90vh); }
+  .pad { position: relative; aspect-ratio: 1 / 1; border: 6px solid rgba(0,0,0,.18); border-radius: 30px; background: var(--c);
+    box-shadow: 0 8px 0 var(--d), inset 0 -10px 0 rgba(0,0,0,.12); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    filter: saturate(.7) brightness(.82); transition: filter .08s, transform .08s, box-shadow .08s; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation; padding: 0; overflow: hidden; }
+  .pad .emo { font-size: clamp(34px, 11vw, 62px); line-height: 1; pointer-events: none; transition: transform .1s; }
+  .pad .lbl { font-size: clamp(13px, 3.6vw, 18px); font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); margin-top: 4px; pointer-events: none; }
+  .pad .key { position: absolute; top: 8px; right: 12px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.75); pointer-events: none; }
+  .pad.lit { filter: saturate(1.25) brightness(1.18); transform: translateY(5px) scale(.98); box-shadow: 0 3px 0 var(--d), 0 0 34px 8px var(--c), inset 0 -4px 0 rgba(0,0,0,.1); }
+  .pad.lit .emo { transform: scale(1.25) rotate(-8deg); }
+  .board.wait .pad { cursor: default; }
+  .board.wait.dim .pad:not(.lit) { filter: saturate(.55) brightness(.72); }
+  .board.six .pad .emo { font-size: clamp(30px, 8.5vw, 54px); }
+  .pad:focus-visible { outline: 4px dashed var(--ink); outline-offset: 3px; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 8px; }
+  .btn { border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 18px; background: #fff; color: var(--ink);
+    box-shadow: 0 5px 0 rgba(43,35,80,.3); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43,35,80,.3); }
+  .btn.big { background: #ff4fa3; color: #fff; font-size: 24px; padding: 12px 34px; box-shadow: 0 6px 0 #b8226e; }
+  .btn.big:active { box-shadow: 0 2px 0 #b8226e; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 3px 0 rgba(43,35,80,.2); flex-wrap: wrap; justify-content: center; }
+  .seg button { border: none; background: transparent; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 15px; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .seg button:disabled { opacity: .4; cursor: not-allowed; }
+  .seg .lock { font-size: 12px; }
+  .note { font-size: 14px; opacity: .75; margin: 6px 0 0; }
+
+  /* game over card */
+  .modal { position: fixed; inset: 0; background: rgba(43,35,80,.5); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+  .card { background: #fff; border-radius: 28px; padding: 22px 20px; max-width: 380px; width: 100%; text-align: center; border: 5px solid #ff4fa3; box-shadow: 0 10px 0 #ff4fa3;
+    animation: pop .3s; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card h2 { margin: 0 0 6px; font-size: 30px; }
+  .card .bigNum { font-size: 54px; font-weight: 700; margin: 4px 0; }
+  .card p { margin: 6px 0; font-size: 17px; }
+  .card .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+  .toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 999px;
+    font-weight: 700; z-index: 70; animation: toast 2.8s forwards; text-align: center; max-width: 92vw; box-shadow: 0 4px 0 rgba(43,35,80,.25); }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+  .confetti { position: fixed; top: -20px; font-size: 26px; pointer-events: none; z-index: 65; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .mute { position: absolute; top: 10px; right: 10px; z-index: 1000; border: none; border-radius: 999px; background: #fff; padding: 6px 12px; font-size: 18px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  body { padding-top: 56px !important; position: relative; }
+  @media (max-width: 480px) {
+    .board.six { grid-template-columns: 1fr 1fr; width: min(100%, 360px, 37vh); }
+    .host { min-height: 90px; }
+    .ajax { width: 84px; height: 84px; }
+    .bubble { font-size: 16px; }
+    .board { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<button class="mute" id="muteBtn" type="button" aria-label="Sound on or off">🔊</button>
+<div class="wrap">
+  <h1>Ajax Says</h1>
+  <p class="sub">Watch, listen, then copy! It gets longer every round.</p>
+
+  <div class="host">
+    <svg class="ajax" id="ajax" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="112" rx="40" ry="6" fill="rgba(43,35,80,.18)"/>
+      <path d="M60 10 C96 10 110 40 108 70 C106 98 86 108 60 108 C34 108 14 98 12 70 C10 40 24 10 60 10 Z" fill="#7bdcb5" stroke="#2b2350" stroke-width="4"/>
+      <path d="M44 12 Q40 0 50 4 M70 10 Q78 -2 82 8" stroke="#2b2350" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="74" r="7" fill="#ff9ccf" opacity=".7"/><circle cx="90" cy="74" r="7" fill="#ff9ccf" opacity=".7"/>
+      <g id="eyes">
+        <circle cx="44" cy="52" r="13" fill="#fff" stroke="#2b2350" stroke-width="3"/>
+        <circle cx="76" cy="52" r="13" fill="#fff" stroke="#2b2350" stroke-width="3"/>
+        <circle id="pupilL" cx="44" cy="52" r="6" fill="#2b2350"/>
+        <circle id="pupilR" cx="76" cy="52" r="6" fill="#2b2350"/>
+      </g>
+      <path id="mouth" d="M42 78 Q60 96 78 78" stroke="#2b2350" stroke-width="4" fill="#ff6b8b" stroke-linejoin="round"/>
+    </svg>
+    <div class="bubble" id="bubble" role="status" aria-live="polite">Hi! I'm Ajax! Press Start and copy me!</div>
+  </div>
+
+  <div class="stats">
+    <span class="chip">Round: <b id="roundOut">0</b></span>
+    <span class="chip">Best: <b id="bestOut">0</b></span>
+    <span class="chip" id="livesChip">Do-overs: <b id="livesOut">1</b></span>
+  </div>
+
+  <div class="board wait" id="board"></div>
+
+  <div class="controls">
+    <button class="btn big" id="startBtn" type="button">▶ Start</button>
+    <button class="btn" id="replayBtn" type="button" disabled>👀 Show me again</button>
+  </div>
+
+  <div id="setup">
+    <div class="opts">
+      <div class="seg" id="levelSeg" role="group" aria-label="Level">
+        <button type="button" data-level="easy">🐢 Easy</button>
+        <button type="button" data-level="normal">🐰 Normal</button>
+        <button type="button" data-level="wild">🐆 Wild (6 pads)</button>
+      </div>
+    </div>
+    <div class="opts">
+      <div class="seg" id="packSeg" role="group" aria-label="Sounds"></div>
+    </div>
+    <p class="note" id="packNote"></p>
+    <p class="note">Keys: press 1, 2, 3, 4 (and 5, 6 on Wild) to tap the pads.</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="overModal" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+  <div class="card">
+    <h2 id="overTitle">Oopsie!</h2>
+    <p id="overMsg"></p>
+    <div class="bigNum" id="overNum">0</div>
+    <p id="overBest"></p>
+    <div class="row">
+      <button class="btn big" id="againBtn" type="button">Play again</button>
+      <button class="btn" id="closeOver" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'ajax_says_save_v1';
+
+  // ---------- pads and sound packs ----------
+  const PADS = [
+    { c: '#ff4d6d', d: '#b3203f' },
+    { c: '#3a86ff', d: '#1c4fb0' },
+    { c: '#2ec760', d: '#18823a' },
+    { c: '#ffc300', d: '#b88a00' },
+    { c: '#a24dff', d: '#6a1fc0' },
+    { c: '#ff8a1f', d: '#b85600' }
+  ];
+  // Unlock a pack by reaching that best round on any level.
+  const PACKS = [
+    { id: 'silly', name: '🤪 Silly', need: 0,
+      pads: [['🦘', 'Boing'], ['🦆', 'Quack'], ['💨', 'Toot'], ['🎺', 'Wheee'], ['⚡', 'Pew'], ['🔨', 'Bonk']] },
+    { id: 'music', name: '🎵 Music', need: 0,
+      pads: [['🎹', 'Do'], ['🎻', 'Re'], ['🎷', 'Mi'], ['🎸', 'So'], ['🥁', 'La'], ['🔔', 'Do!']] },
+    { id: 'robot', name: '🤖 Robot', need: 5,
+      pads: [['🤖', 'Beep'], ['📡', 'Boop'], ['🔋', 'Bzzt'], ['💾', 'Blip'], ['🛸', 'Wub'], ['⚙️', 'Clank']] },
+    { id: 'zoo', name: '🐷 Barnyard', need: 10,
+      pads: [['🐷', 'Oink'], ['🐱', 'Mew'], ['🐮', 'Moo'], ['🐤', 'Tweet'], ['🐸', 'Ribbit'], ['🐝', 'Bzz']] },
+    { id: 'space', name: '🚀 Space', need: 15,
+      pads: [['🚀', 'Zoom'], ['🌟', 'Twinkle'], ['👽', 'Warble'], ['🪐', 'Wobble'], ['☄️', 'Whoosh'], ['🌙', 'Hum']] }
+  ];
+  const LEVELS = {
+    easy:   { pads: 4, on: 620, gap: 260, speedup: 0,  min: 620 },
+    normal: { pads: 4, on: 480, gap: 180, speedup: 12, min: 300 },
+    wild:   { pads: 6, on: 420, gap: 150, speedup: 14, min: 230 }
+  };
+
+  // ---------- save ----------
+  let store = { best: { easy: 0, normal: 0, wild: 0 }, level: 'normal', pack: 'silly', muted: false, games: 0 };
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (d && typeof d === 'object') {
+      store = Object.assign(store, d);
+      store.best = Object.assign({ easy: 0, normal: 0, wild: 0 }, d.best || {});
+    }
+  } catch (e) {}
+  if (!LEVELS[store.level]) store.level = 'normal';
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch (e) {} };
+  const topBest = () => Math.max(store.best.easy, store.best.normal, store.best.wild);
+  const unlocked = p => topBest() >= p.need;
+  if (!PACKS.some(p => p.id === store.pack && unlocked(p))) store.pack = 'silly';
+
+  // ---------- audio ----------
+  let ac = null, master = null, noiseBuf = null;
+  function actx() {
+    if (store.muted) return null;
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        master = ac.createGain(); master.gain.value = .6;
+        const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      } catch (e) { ac = null; }
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function gainEnv(t, a, peak, dur, dest) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.setValueAtTime(peak, t + Math.max(a, dur * .6));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(dest || master);
+    return g;
+  }
+  function osc(type, f, t, dur, dest) {
+    const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    o.connect(dest); o.start(t); o.stop(t + dur + .05); return o;
+  }
+  function lfo(rate, depth, target, t, dur, type) {
+    const l = ac.createOscillator(), lg = ac.createGain();
+    l.type = type || 'sine'; l.frequency.value = rate; lg.gain.value = depth;
+    l.connect(lg); lg.connect(target); l.start(t); l.stop(t + dur + .05);
+  }
+  function noise(t, dur, dest) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.connect(dest); s.start(t); s.stop(t + dur); return s; }
+  function filt(type, f, q, dest) { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 1; b.connect(dest); return b; }
+
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  const SOUNDS = {
+    silly: [
+      (t, d) => { const g = gainEnv(t, .01, .5, d); const o = osc('sine', 140, t, d, g); o.frequency.exponentialRampToValueAtTime(520, t + d * .5); o.frequency.exponentialRampToValueAtTime(260, t + d); lfo(14, 40, o.frequency, t, d); },
+      (t, d) => { for (let k = 0; k < 2; k++) { const s = t + k * d * .45, dd = d * .4; const g = gainEnv(s, .01, .5, dd); const f = filt('bandpass', 1100, 3, g); const o = osc('sawtooth', 620, s, dd, f); o.frequency.exponentialRampToValueAtTime(380, s + dd); } },
+      (t, d) => { const len = d * 1.1; const g = gainEnv(t, .03, .75, len); const f = filt('lowpass', 500, 2, g); const o = osc('sawtooth', 95, t, len, f); o.frequency.linearRampToValueAtTime(70, t + len); lfo(28, 30, o.frequency, t, len, 'square'); },
+      (t, d) => { const g = gainEnv(t, .02, .35, d); const o = osc('sine', 450, t, d, g); o.frequency.exponentialRampToValueAtTime(1500, t + d); lfo(7, 25, o.frequency, t, d); },
+      (t, d) => { const g = gainEnv(t, .005, .25, d * .8); const o = osc('square', 1800, t, d, g); o.frequency.exponentialRampToValueAtTime(160, t + d * .8); },
+      (t, d) => { const g = gainEnv(t, .003, .7, d * .6); const o = osc('triangle', 320, t, d, g); o.frequency.exponentialRampToValueAtTime(70, t + d * .5);
+        const g2 = gainEnv(t, .002, .4, .08); noise(t, .08, filt('bandpass', 2500, 1, g2)); }
+    ],
+    music: NOTES.map(f => (t, d) => { const g = gainEnv(t, .006, .4, d * 1.4); osc('triangle', f, t, d * 1.4, g); const g2 = gainEnv(t, .004, .08, d * .6); osc('sine', f * 2, t, d * .6, g2); }),
+    robot: [0, 1, 2, 3, 4, 5].map(i => (t, d) => {
+      const base = [880, 660, 220, 1320, 110, 440][i];
+      if (i === 2) { const g = gainEnv(t, .005, .2, d); const o = osc('sawtooth', base, t, d, g); lfo(45, 60, o.frequency, t, d, 'square'); return; }
+      if (i === 4) { const g = gainEnv(t, .02, .35, d); const f = filt('lowpass', 400, 6, g); osc('sawtooth', base, t, d, f); lfo(6, 350, f.frequency, t, d); return; }
+      if (i === 5) { for (let k = 0; k < 3; k++) { const s = t + k * d / 3.5; const g = gainEnv(s, .002, .3, .07); noise(s, .07, filt('bandpass', 3000 - k * 700, 4, g)); } return; }
+      const steps = 3; for (let k = 0; k < steps; k++) { const s = t + k * d / steps; const g = gainEnv(s, .003, .17, d / steps * .9); osc('square', base * [1, 1.5, 1.25][k], s, d / steps, g); }
+    }),
+    zoo: [
+      (t, d) => { const g = gainEnv(t, .01, .5, d); const f = filt('bandpass', 700, 2.5, g); const o = osc('sawtooth', 220, t, d, f); o.frequency.linearRampToValueAtTime(170, t + d); lfo(40, 70, o.frequency, t, d, 'square'); const gn = gainEnv(t, .01, .15, d * .9); noise(t, d, filt('bandpass', 900, 3, gn)); },
+      (t, d) => { const g = gainEnv(t, .04, .3, d); const f = filt('bandpass', 1500, 4, g); const o = osc('sawtooth', 600, t, d, f); o.frequency.linearRampToValueAtTime(900, t + d * .4); o.frequency.linearRampToValueAtTime(500, t + d); f.frequency.linearRampToValueAtTime(900, t + d); },
+      (t, d) => { const len = d * 1.3; const g = gainEnv(t, .06, .55, len); const f = filt('lowpass', 600, 3, g); const o = osc('sawtooth', 160, t, len, f); o.frequency.linearRampToValueAtTime(120, t + len); f.frequency.linearRampToValueAtTime(350, t + len); lfo(5, 4, o.frequency, t, len); },
+      (t, d) => { for (let k = 0; k < 3; k++) { const s = t + k * d / 3; const g = gainEnv(s, .004, .2, d / 3.4); const o = osc('sine', 2600, s, d / 3, g); o.frequency.exponentialRampToValueAtTime(3800, s + d / 6); o.frequency.exponentialRampToValueAtTime(2400, s + d / 3.4); } },
+      (t, d) => { for (let k = 0; k < 2; k++) { const s = t + k * d * .5; const g = gainEnv(s, .01, .45, d * .42); const f = filt('bandpass', 500, 2, g); const o = osc('square', 110, s, d * .42, f); lfo(60, 40, o.frequency, s, d * .42, 'square'); } },
+      (t, d) => { const g = gainEnv(t, .03, .22, d); const o = osc('sawtooth', 210, t, d, filt('lowpass', 1200, 1, g)); lfo(18, 25, o.frequency, t, d); osc('sawtooth', 214, t, d, filt('lowpass', 1200, 1, g)); }
+    ],
+    space: [
+      (t, d) => { const g = gainEnv(t, .02, .2, d); const n = noise(t, d, filt('bandpass', 400, 2, g)); const o = osc('sine', 200, t, d, g); o.frequency.exponentialRampToValueAtTime(1600, t + d); n.playbackRate.setValueAtTime(.5, t); n.playbackRate.linearRampToValueAtTime(2, t + d); },
+      (t, d) => { [1568, 2093, 2637, 3136].forEach((f, k) => { const s = t + k * d / 5; const g = gainEnv(s, .002, .14, .35); osc('sine', f, s, .35, g); }); },
+      (t, d) => { const g = gainEnv(t, .02, .3, d); const o = osc('sine', 700, t, d, g); lfo(9, 260, o.frequency, t, d); },
+      (t, d) => { const g = gainEnv(t, .02, .35, d * 1.2); const o = osc('triangle', 300, t, d * 1.2, g); lfo(4, 120, o.frequency, t, d * 1.2); },
+      (t, d) => { const g = gainEnv(t, .1, .45, d * 1.1); const f = filt('bandpass', 300, 1.5, g); noise(t, d * 1.1, f); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5000, t + d * .6); f.frequency.exponentialRampToValueAtTime(600, t + d * 1.1); },
+      (t, d) => { const g = gainEnv(t, .08, .3, d * 1.3); osc('sine', 110, t, d * 1.3, g); osc('sine', 165, t, d * 1.3, g); osc('sine', 220.8, t, d * 1.3, g); }
+    ]
+  };
+  function playPad(i, ms) {
+    if (!actx()) return;
+    try { (SOUNDS[store.pack] || SOUNDS.silly)[i](ac.currentTime + .01, Math.max(.18, ms / 1000)); } catch (e) {}
+  }
+  function sadTrombone() {
+    if (!actx()) return;
+    const t = ac.currentTime + .02;
+    [392, 370, 349, 311].forEach((f, k) => {
+      const s = t + k * .34, len = k === 3 ? .9 : .3;
+      const g = gainEnv(s, .02, .32, len); const fl = filt('lowpass', 1100, 1, g);
+      const o = osc('sawtooth', f, s, len, fl);
+      if (k === 3) lfo(6, 10, o.frequency, s, len);
+    });
+  }
+  function yay() {
+    if (!actx()) return;
+    const t = ac.currentTime + .02;
+    [523, 659, 784, 1047].forEach((f, k) => { const g = gainEnv(t + k * .07, .005, .22, .25); osc('square', f, t + k * .07, .25, filt('lowpass', 3000, 1, g)); });
+  }
+  function fanfare() {
+    if (!actx()) return;
+    const t = ac.currentTime + .02;
+    [[523, 0], [659, .12], [784, .24], [1047, .36], [784, .52], [1047, .64]].forEach(([f, s]) => { const g = gainEnv(t + s, .01, .25, .3); osc('sawtooth', f, t + s, .3, filt('lowpass', 2500, 1, g)); });
+  }
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const board = $('board'), bubble = $('bubble'), ajax = $('ajax'), mouth = $('mouth');
+  const startBtn = $('startBtn'), replayBtn = $('replayBtn');
+  let padEls = [];
+
+  const MOUTHS = {
+    happy: 'M42 78 Q60 96 78 78',
+    talk: 'M48 76 Q60 98 72 76 Q60 70 48 76 Z',
+    wow: 'M52 80 Q60 66 68 80 Q60 94 52 80 Z',
+    sad: 'M44 90 Q60 74 76 90',
+    grin: 'M38 74 Q60 104 82 74 Z'
+  };
+  function face(name) { mouth.setAttribute('d', MOUTHS[name] || MOUTHS.happy); }
+  function look(i) {
+    const n = LEVELS[store.level].pads, cols = n === 6 && !window.matchMedia('(max-width: 480px)').matches ? 3 : 2;
+    let dx = 0, dy = 0;
+    if (i >= 0) { const col = i % cols, row = Math.floor(i / cols), rows = Math.ceil(n / cols); dx = (col - (cols - 1) / 2) * (cols === 3 ? 4 : 6); dy = 2 + (row - (rows - 1) / 2) * 4; }
+    $('pupilL').setAttribute('cx', 44 + dx); $('pupilL').setAttribute('cy', 52 + dy);
+    $('pupilR').setAttribute('cx', 76 + dx); $('pupilR').setAttribute('cy', 52 + dy);
+  }
+  function anim(cls) { ajax.classList.remove('bounce', 'shake'); void ajax.offsetWidth; ajax.classList.add(cls); }
+  function say(text, mood) { bubble.textContent = text; if (mood) face(mood); }
+  function toast(text) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = text; document.body.appendChild(d); setTimeout(() => d.remove(), 2900); }
+  function confetti(n) {
+    const bits = ['🎉', '⭐', '🎊', '✨', '🍌', '🦆', '💖', '🌈'];
+    for (let k = 0; k < (n || 24); k++) {
+      const s = document.createElement('div'); s.className = 'confetti';
+      s.textContent = bits[Math.floor(Math.random() * bits.length)];
+      s.style.left = (Math.random() * 100) + 'vw'; s.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+      s.style.animationDelay = (Math.random() * .5) + 's';
+      document.body.appendChild(s); setTimeout(() => s.remove(), 4500);
+    }
+  }
+
+  function buildBoard() {
+    const lv = LEVELS[store.level];
+    const pack = PACKS.find(p => p.id === store.pack) || PACKS[0];
+    board.innerHTML = '';
+    board.classList.toggle('six', lv.pads === 6);
+    padEls = [];
+    for (let i = 0; i < lv.pads; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pad';
+      b.style.setProperty('--c', PADS[i].c); b.style.setProperty('--d', PADS[i].d);
+      b.setAttribute('aria-label', pack.pads[i][1] + ' pad ' + (i + 1));
+      b.innerHTML = '<span class="key"></span><span class="emo"></span><span class="lbl"></span>';
+      b.querySelector('.key').textContent = i + 1;
+      b.querySelector('.emo').textContent = pack.pads[i][0];
+      b.querySelector('.lbl').textContent = pack.pads[i][1];
+      b.addEventListener('pointerdown', e => { if (e.button !== undefined && e.button > 0) return; e.preventDefault(); press(i); });
+      // keyboard users: Enter/Space on a focused pad (pointer presses already handled above)
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) press(i); } });
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      board.appendChild(b); padEls.push(b);
+    }
+  }
+  function buildSetup() {
+    document.querySelectorAll('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === store.level));
+    const seg = $('packSeg'); seg.innerHTML = '';
+    let nextLock = null;
+    PACKS.forEach(p => {
+      const b = document.createElement('button'); b.type = 'button';
+      const ok = unlocked(p);
+      b.textContent = p.name;
+      if (!ok) { b.disabled = true; const l = document.createElement('span'); l.className = 'lock'; l.textContent = ' 🔒' + p.need; b.appendChild(l); if (!nextLock) nextLock = p; }
+      b.classList.toggle('on', p.id === store.pack);
+      b.addEventListener('click', () => { if (!ok || playing) return; store.pack = p.id; persist(); buildSetup(); buildBoard(); demoPack(); });
+      seg.appendChild(b);
+    });
+    $('packNote').textContent = nextLock ? `Reach round ${nextLock.need} on any level to unlock ${nextLock.name} sounds!` : 'You unlocked every sound pack. Ajax is SO proud!';
+    $('bestOut').textContent = store.best[store.level];
+  }
+  function demoPack() {
+    let k = 0; const n = padEls.length;
+    const step = () => { if (playing || k >= n) return; flash(k, 160); k++; setTimeout(step, 190); };
+    step();
+  }
+
+  // ---------- game ----------
+  let seq = [], idx = 0, round = 0, playing = false, accepting = false, lives = 1, showTimer = [], showId = 0;
+  const lit = new Map();
+  function flash(i, ms) {
+    const el = padEls[i]; if (!el) return;
+    el.classList.add('lit'); playPad(i, ms);
+    clearTimeout(lit.get(i));
+    lit.set(i, setTimeout(() => el.classList.remove('lit'), ms));
+  }
+  function speed() { const lv = LEVELS[store.level]; return Math.max(lv.min, lv.on - lv.speedup * Math.max(0, round - 1)); }
+  function clearShow() { showTimer.forEach(clearTimeout); showTimer = []; showId++; }
+
+  const SAYS = ['Ajax says… watch this!', 'Ajax says… eyes on me!', 'Ajax says… ready, freddy?', 'Ajax says… copy my silly noises!', 'Ajax says… no peeking at your phone!'];
+  const CHEERS = ['WOW! You are a genius potato!', 'Nailed it! 🎯', 'Ajax is impressed! 🤩', 'Big brain energy! 🧠', 'You did it! Have a pretend cookie 🍪', 'Super-duper! 🚀', 'Yesss! Ajax did a happy wiggle!', 'Perfect! Even the duck is clapping 🦆'];
+  const OOPS = ['Oopsie daisy!', 'Uh oh, spaghetti-o!', 'Bonk! Wrong pad!', 'Whoopsie noodle!', 'Ajax fell off the chair laughing!'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  function setLives() { $('livesOut').textContent = lives; $('livesChip').style.opacity = lives ? 1 : .55; }
+  function setRound() { $('roundOut').textContent = round; }
+
+  function startGame() {
+    actx();
+    clearShow();
+    $('overModal').classList.add('hidden');
+    playing = true; accepting = false; seq = []; round = 0; lives = 1;
+    setLives(); setRound();
+    $('setup').classList.add('hidden');
+    startBtn.textContent = '⏹ Stop';
+    store.games = (store.games || 0) + 1; persist();
+    nextRound();
+  }
+  function stopGame(msg) {
+    clearShow();
+    playing = false; accepting = false;
+    board.classList.add('wait'); board.classList.remove('dim');
+    replayBtn.disabled = true;
+    startBtn.textContent = '▶ Start';
+    $('setup').classList.remove('hidden');
+    buildSetup();
+    look(-1);
+    if (msg) say(msg, 'happy');
+  }
+  function nextRound() {
+    round++; setRound();
+    seq.push(Math.floor(Math.random() * padEls.length));
+    showSeq(700);
+  }
+  function showSeq(delay) {
+    clearShow();
+    const id = showId;
+    accepting = false; idx = 0;
+    board.classList.add('wait', 'dim'); replayBtn.disabled = true;
+    say(round === 1 ? 'Ajax says… copy me!' : pick(SAYS), 'talk');
+    const on = speed(), gap = LEVELS[store.level].gap + Math.round(on * .15);
+    let t = delay;
+    seq.forEach((p, k) => {
+      showTimer.push(setTimeout(() => { if (id !== showId) return; look(p); face(k % 2 ? 'talk' : 'wow'); flash(p, on); }, t));
+      t += on + gap;
+    });
+    showTimer.push(setTimeout(() => {
+      if (id !== showId) return;
+      look(-1); face('happy');
+      accepting = true; board.classList.remove('wait', 'dim'); replayBtn.disabled = false;
+      say(seq.length === 1 ? 'Your turn! Tap the same pad!' : `Your turn! Copy all ${seq.length}!`);
+    }, t));
+  }
+
+  function press(i) {
+    if (!accepting) {
+      // Free play while not in a game: pads just make noises.
+      if (!playing) { actx(); flash(i, 260); look(i); anim('bounce'); setTimeout(() => look(-1), 300); }
+      return;
+    }
+    flash(i, 220);
+    if (i !== seq[idx]) return wrong();
+    idx++;
+    if (idx < seq.length) { say(`${idx} down, ${seq.length - idx} to go!`, 'happy'); return; }
+    // round complete
+    accepting = false; board.classList.add('wait'); replayBtn.disabled = true;
+    const done = round;
+    const lv = store.level;
+    let newBest = false;
+    if (done > store.best[lv]) { const before = topBest(); store.best[lv] = done; newBest = true; persist(); checkUnlocks(before); $('bestOut').textContent = done; }
+    anim('bounce');
+    if (done % 5 === 0) { say(`ROUND ${done}! Ajax throws a party! 🎉`, 'grin'); confetti(30); setTimeout(fanfare, 250); }
+    else say(pick(CHEERS) + (newBest && done > 1 ? ' New best!' : ''), 'grin');
+    if (done % 5 !== 0) setTimeout(yay, 250);
+    // every 10 rounds: earn a do-over (max 3)
+    if (done % 10 === 0 && lives < 3) { lives++; setLives(); toast('🎁 Bonus do-over for reaching round ' + done + '!'); }
+    const id = showId;
+    showTimer.push(setTimeout(() => { if (id === showId && playing) nextRound(); }, 1100));
+  }
+  function checkUnlocks(before) {
+    const now = topBest();
+    PACKS.forEach(p => { if (p.need > before && p.need <= now) { setTimeout(() => { toast(`🔓 New sounds unlocked: ${p.name}!`); confetti(20); }, 600); } });
+  }
+  function wrong() {
+    accepting = false; board.classList.add('wait', 'dim'); replayBtn.disabled = true;
+    const right = seq[idx];
+    anim('shake'); face('sad'); sadTrombone();
+    // show the right pad
+    const id = showId;
+    showTimer.push(setTimeout(() => { if (id === showId) { look(right); padEls[right].classList.add('lit'); } }, 700));
+    showTimer.push(setTimeout(() => { if (id === showId) padEls[right].classList.remove('lit'); }, 1500));
+    if (lives > 0) {
+      lives--; setLives();
+      say(pick(OOPS) + ' Using a do-over. Watch again!', 'sad');
+      showTimer.push(setTimeout(() => { if (id === showId && playing) showSeq(300); }, 2100));
+      return;
+    }
+    say(pick(OOPS), 'sad');
+    showTimer.push(setTimeout(() => { if (id === showId) gameOver(); }, 2000));
+  }
+  function gameOver() {
+    const score = round - 1; // rounds fully completed
+    const best = store.best[store.level];
+    stopGame();
+    say(score >= 5 ? 'That was AMAZING! Again? Again?!' : 'Good try! Ajax believes in you!', score >= 5 ? 'grin' : 'happy');
+    $('overTitle').textContent = pick(['Oopsie!', 'Bonk!', 'Uh oh, spaghetti-o!', 'Whoopsie!']);
+    $('overNum').textContent = score;
+    $('overMsg').textContent = score === 1 ? 'You remembered 1 round:' : `You remembered ${score} rounds:`;
+    const lvName = { easy: 'Easy', normal: 'Normal', wild: 'Wild' }[store.level];
+    $('overBest').textContent = score > 0 && score >= best ? `🏆 That's your best on ${lvName}!` : `Best on ${lvName}: ${best}`;
+    $('overModal').classList.remove('hidden');
+    $('againBtn').focus();
+  }
+
+  // ---------- wiring ----------
+  startBtn.addEventListener('click', () => { if (playing) stopGame('Game stopped. Tap Start when you are ready!'); else startGame(); });
+  replayBtn.addEventListener('click', () => { if (playing && accepting) { say('Okay, one more time!', 'talk'); showSeq(400); } });
+  $('againBtn').addEventListener('click', startGame);
+  $('closeOver').addEventListener('click', () => $('overModal').classList.add('hidden'));
+  $('overModal').addEventListener('click', e => { if (e.target === $('overModal')) $('overModal').classList.add('hidden'); });
+  document.querySelectorAll('#levelSeg button').forEach(b => b.addEventListener('click', () => {
+    if (playing) return;
+    store.level = b.dataset.level; persist(); buildSetup(); buildBoard();
+  }));
+  const muteBtn = $('muteBtn');
+  function showMute() { muteBtn.textContent = store.muted ? '🔇' : '🔊'; muteBtn.title = store.muted ? 'Sound is off' : 'Sound is on'; }
+  muteBtn.addEventListener('click', () => { store.muted = !store.muted; persist(); showMute(); if (!store.muted) yay(); });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (!$('overModal').classList.contains('hidden')) { if (e.key === 'Escape') $('overModal').classList.add('hidden'); return; }
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= padEls.length) { e.preventDefault(); press(n - 1); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    // If the tab is hidden mid-show, replay the pattern when the player comes back.
+    if (!document.hidden && playing && !accepting && board.classList.contains('dim') && seq.length) showSeq(500);
+  });
+
+  showMute(); buildSetup(); buildBoard(); setLives();
+  if (topBest() > 0) say(`Welcome back! Your best is ${topBest()}. Can you beat it?`, 'happy');
+})();
+</script>
+</body>
+</html>
