@@ -97,6 +97,10 @@
       <div class="icon">🦀</div><h2>Treasure Dig</h2><p>Dig for pirate loot and dodge the crabs</p><span class="play">Play</span></a>
     <a class="card" href="music-maker.html" style="--c:#4f46e5">
       <div class="icon">🎹</div><h2>Music Maker</h2><p>Tap beats and notes to make a song</p><span class="play">Play</span></a>
+    <a class="card" href="ajax-says.html" style="--c:#10b981">
+      <div class="icon">🦆</div><h2>Ajax Says</h2><p>Copy Ajax's silly noises. It gets longer every round!</p><span class="play">Play</span></a>
+    <a class="card" href="paint-splat.html" style="--c:#ff5c8a">
+      <div class="icon">🎨</div><h2>Paint Splat</h2><p>Paint with glitter, stamps and giant splats</p><span class="play">Play</span></a>
   </main>
   <div class="reset-wrap">
     <button type="button" class="reset-all" id="resetAllBtn">🔄 Reset All Games</button>
@@ -108,7 +112,7 @@
       <p>This erases saved progress in <b>every game</b> on this device, including:</p>
       <ul>
         <li>Characters and pets in the Character Creator gallery</li>
-        <li>Your Pet Pal pet, island, house, mazes and songs</li>
+        <li>Your Pet Pal pet, island, house, mazes, songs and paintings</li>
         <li>Fidget World points, stickers and unlocks</li>
         <li>Tokens, coins and high scores</li>
       </ul>
@@ -124,9 +128,9 @@
     // else stored on this website address is touched.
     (function () {
       var KEYS = [
-        'characterArtGallery', 'house_decorator_save_v1', 'maze_runner_save_v1',
+        'ajax_says_save_v1', 'characterArtGallery', 'house_decorator_save_v1', 'maze_runner_save_v1',
         'music_maker_save_v1', 'neon_ttt_save_v2', 'pet_pal_save_v1', 'pet_pal_muted',
-        'treasure_dig_save_v1', 'treasure_dig_muted', 'wyr_seen_v1', 'tiny_island_v7'
+        'paint_splat_save_v1', 'treasure_dig_save_v1', 'treasure_dig_muted', 'wyr_seen_v1', 'tiny_island_v7'
       ];
       var PREFIXES = ['arcade_', 'fidget_'];
       var modal = document.getElementById('resetModal');
