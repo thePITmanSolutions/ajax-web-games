@@ -642,6 +642,9 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => {
   draggingSlider = false;
 });
+window.addEventListener('pointercancel', () => {
+  draggingSlider = false;
+});
 
 function updateSliderFromEvent(e) {
   const rect = track.getBoundingClientRect();
@@ -678,6 +681,9 @@ window.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerup', () => {
+  draggingDial = false;
+});
+window.addEventListener('pointercancel', () => {
   draggingDial = false;
 });
 

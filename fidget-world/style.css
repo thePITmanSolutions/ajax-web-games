@@ -268,6 +268,8 @@ h1 {
   position: relative;
   box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.15);
   cursor: pointer;
+  /* Phones: let the finger drag the slider instead of scrolling the page */
+  touch-action: none;
 }
 
 .slider-thumb {
@@ -311,6 +313,8 @@ h1 {
     inset 0 0 0 8px rgba(255, 255, 255, 0.45);
   cursor: grab;
   position: relative;
+  /* Phones: let the finger turn the dial instead of scrolling the page */
+  touch-action: none;
 }
 
 .dial:active {
