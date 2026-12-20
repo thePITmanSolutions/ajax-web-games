@@ -286,6 +286,7 @@ h1 {
   justify-content: center;
   font-weight: bold;
   color: var(--lavender);
+  touch-action: none;
 }
 
 .dial-wrapper {
