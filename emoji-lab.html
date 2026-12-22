@@ -124,9 +124,27 @@
   #goalText b { color: #d6246e; }
   #goalArt svg { display: block; width: 130px; height: 130px; background: #fffbe9; border-radius: 18px; box-shadow: inset 0 0 0 3px #ffcf33; }
   .status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; font-weight: 700; font-size: 14px; width: 100%; }
-  #clock { flex: 1 1 140px; max-width: 320px; height: 24px; background: #ece7ff; border-radius: 99px; position: relative; overflow: hidden; }
-  #clockFill { height: 100%; background: #6ddc7f; border-radius: 99px; } #clock.low #clockFill { background: #ff6b6b; }
-  #clockNum { position: absolute; inset: 0; text-align: center; line-height: 24px; }
+  #clock, .clock { flex: 1 1 140px; max-width: 320px; height: 24px; background: #ece7ff; border-radius: 99px; position: relative; overflow: hidden; }
+  #clockFill, #fClockFill { height: 100%; background: #6ddc7f; border-radius: 99px; } #clock.low #clockFill, .clock.low #fClockFill { background: #ff6b6b; }
+  #clockNum, #fClockNum { position: absolute; inset: 0; text-align: center; line-height: 24px; }
+
+  #modes { display: flex; gap: 10px; justify-content: center; margin: 8px 0; }
+  #modes button { flex: 0 1 230px; border: 4px solid transparent; border-radius: 20px; background: #f3efff; font-weight: 700; font-size: 18px; padding: 8px; }
+  #modes button b { display: block; font-size: 30px; line-height: 1.2; }
+  #modes button.on { border-color: var(--p); background: #e2dbff; }
+  .safe { background: #e3f9e5; border-radius: 16px; padding: 10px 14px; max-width: 520px; margin: 10px auto; }
+  #camErr { font-weight: 700; color: #b3243b; max-width: 520px; margin: 8px auto; }
+  #faceText { text-align: center; font-size: clamp(20px, 5vw, 30px); min-height: 1.4em; } #faceText b { color: #d6246e; }
+  .faceRow { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; }
+  .faceRow > div { flex: 0 1 400px; min-width: 0; }
+  #faceArt { max-width: 300px; } #faceArt svg { display: block; width: 100%; }
+  #camBox { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: #2b2350; box-shadow: 0 0 0 5px #ded6ff; }
+  #cam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+  #camMsg { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px; background: rgba(43,35,80,.72); color: #fff; font-weight: 700; text-align: center; }
+  #meter { height: 26px; max-width: 714px; margin: 0 auto; border-radius: 99px; background: #ece7ff; overflow: hidden; }
+  #meterFill { height: 100%; width: 0; border-radius: 99px; background: #ffcf33; transition: width .12s; } #meter.hot #meterFill { background: #3ecf6e; }
+  #faceNeed { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; min-height: 34px; }
+  #faceNeed span { background: #f3efff; border-radius: 99px; padding: 5px 13px; font-weight: 700; } #faceNeed span::before { content: "⬜ "; } #faceNeed .ok { background: #cdf5d5; } #faceNeed .ok::before { content: "✅ "; }
 
   .modal { position: fixed; inset: 0; background: rgba(43,35,80,.55); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 14px; }
   .card { background: #fff; border-radius: 26px; padding: 18px; max-width: 460px; width: 100%; max-height: 94vh; overflow: auto; border: 5px solid var(--p); text-align: center; }
@@ -167,6 +185,7 @@
     #machine { padding: 10px; gap: 4px; border-radius: 24px; } #machine > b { font-size: 20px; } .slot, .out { border-radius: 15px; padding: 3px; } .slot em, .out em { font-size: 28px; } .slot span { font-size: 10px; }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; } .ing { min-height: 92px; } .ing span { font-size: 11.5px; }
     .levels { grid-template-columns: 1fr; }
+    .faceRow { flex-direction: column; gap: 6px; } .faceRow > div { flex: none; width: 100%; } #faceArt { width: 19vh; max-width: 60%; } #camBox { max-width: 38vh; } #faceNeed { margin: 6px 0; } #meter { height: 20px; } #faceText { font-size: 20px; }
     #goalArt svg { width: 88px; height: 88px; }
     .colorHead { min-height: 28px; } .goal { flex-wrap: nowrap; margin-bottom: 6px; } .btn { font-size: 15px; padding: 9px 13px; }
   }
@@ -239,7 +258,11 @@
   <section id="page-game" class="panel hidden">
     <div id="gameStart">
       <h2>⏱️ Emoji Challenge</h2>
-      <p class="center">5 rounds! Build what the card says, or copy the emoji you see. Points win silly prize parts.</p>
+      <div id="modes" role="group" aria-label="How to play">
+        <button type="button" data-m="build"><b>🛠️</b>Build &amp; Copy</button>
+        <button type="button" data-m="face"><b>📸</b>Face Copy</button>
+      </div>
+      <p class="center" id="modeInfo"></p>
       <div class="levels" id="levels"></div>
       <p class="center" id="points"></p>
       <div class="prizes" id="prizeRow"></div>
@@ -248,6 +271,24 @@
       <div class="goal"><div id="goalArt"></div><div id="goalText" role="status"></div><button type="button" class="btn go" id="doneBtn">✅ Done!</button></div>
       <div class="status"><span id="roundNo"></span><div id="clock"><div id="clockFill"></div><div id="clockNum"></div></div><button type="button" class="btn" id="quitBtn" style="font-size:13px;padding:5px 11px">Stop</button></div>
       <div id="gameSlot" style="margin-top:8px"></div>
+    </div>
+    <div id="gameFace" class="hidden">
+      <div id="faceAsk" class="center">
+        <h2>📸 Face Copy</h2>
+        <p>You see an emoji, then <b>you</b> make that face! This game needs your camera, so check with a grown-up first.</p>
+        <p class="safe">🔒 Your face stays on this device. No pictures or videos are saved or sent anywhere, and the camera turns off when the game ends.</p>
+        <p id="camErr" role="status"></p>
+        <div class="row"><button type="button" class="btn go" id="askCam">📸 Turn on the camera</button><button type="button" class="btn" id="backFace">Go back</button></div>
+      </div>
+      <div id="facePlay" class="hidden">
+        <div id="faceText" role="status"></div>
+        <div class="faceRow"><div id="faceArt"></div>
+          <div id="camBox"><video id="cam" autoplay muted playsinline aria-label="Your camera"></video><div id="camMsg"></div></div></div>
+        <div id="meter" aria-hidden="true"><div id="meterFill"></div></div>
+        <div id="faceNeed"></div>
+        <div class="status"><span id="fRound"></span><div id="fClock" class="clock"><div id="fClockFill"></div><div id="fClockNum"></div></div>
+          <button type="button" class="btn" id="skipFace">⏭️ Skip</button><button type="button" class="btn" id="quitFace">Stop</button></div>
+      </div>
     </div>
   </section>
 
@@ -734,7 +775,7 @@
   const SAVE_KEY = 'emoji_lab_save_v1', MAX_MINE = 150;
   const FACE_COLORS = ['#ffcf33', '#ff9f43', '#ff6b6b', '#ff8fc7', '#b98cff', '#5fb4ff', '#46d6c4', '#7ee04a', '#a0693a', '#f5c9a0', '#ffffff', '#a9b4cc', '#3a2a35'];
   const starter = () => doc('circle', '#ffcf33', ['eyes.dots', 'mouth.smile']);
-  let S = { muted: false, draft: starter(), name: '', mine: [], disc: {}, points: 0, best: {}, nextId: 1 };
+  let S = { muted: false, draft: starter(), name: '', mine: [], disc: {}, points: 0, best: {}, faceBest: {}, copyWith: 'build', nextId: 1 };
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (d && typeof d === 'object') {
@@ -742,7 +783,8 @@
       if (Array.isArray(d.mine)) S.mine = d.mine.filter(m => m && m.d).slice(0, MAX_MINE).map(m => ({ id: S.nextId++, name: String(m.name || 'Mystery').slice(0, 24), d: clean(m.d) }));
       if (d.disc && typeof d.disc === 'object') PAIRS.forEach(p => { if (d.disc[p[2]]) S.disc[p[2]] = 1; });
       S.points = Math.max(0, Math.floor(+d.points || 0));
-      Object.keys(LEVELS).forEach(k => { const v = d.best && Math.floor(+d.best[k] || 0); if (v > 0) S.best[k] = v; });
+      Object.keys(LEVELS).forEach(k => { const v = d.best && Math.floor(+d.best[k] || 0); if (v > 0) S.best[k] = v; const w = d.faceBest && Math.floor(+d.faceBest[k] || 0); if (w > 0) S.faceBest[k] = w; });
+      if (d.copyWith === 'face') S.copyWith = 'face';
     }
   } catch (e) {}
   let saveWarned = false;
@@ -1192,14 +1234,18 @@
   $('viewDel').onclick = () => { const v = viewing; closeModal('viewModal'); ask(`Delete ${v.name}?`, 'It will be gone for good.', '🗑️ Delete', () => { S.mine = S.mine.filter(m => m.id !== v.id); save(); drawMine(); sfx('poof'); }); };
 
   // ---------- challenge game ----------
-  let G = null; // the game being played
+  let G = null; // the building game being played (Face Copy uses F)
   function drawStart() {
-    $('levels').innerHTML = Object.keys(LEVELS).map(k => { const l = LEVELS[k]; return `<button type="button" class="level" data-l="${k}"><b>${l.icon} ${l.name}</b><span>${l.info}</span><i>Best: ${S.best[k] || 0}</i></button>`; }).join('');
+    const face = S.copyWith === 'face';
+    document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.m === S.copyWith); b.setAttribute('aria-pressed', b.dataset.m === S.copyWith); });
+    $('modeInfo').textContent = face ? '5 rounds! See an emoji, then make the same face at your camera.' : '5 rounds! Build what the card says, or copy the emoji you see.';
+    $('levels').innerHTML = Object.keys(LEVELS).map(k => { const l = LEVELS[k]; return `<button type="button" class="level" data-l="${k}"><b>${l.icon} ${l.name}</b><span>${face ? (FACE_SECS[k] ? FACE_SECS[k] + ' seconds each.' + (k === 'speedy' ? ' Hurry! Bigger bonus.' : ' Fast = bonus points.') : l.info) : l.info}</span><i>Best: ${(face ? S.faceBest : S.best)[k] || 0}</i></button>`; }).join('');
     const next = Object.keys(PART).filter(k => PART[k].cost > S.points).sort((a, b) => PART[a].cost - PART[b].cost)[0];
     $('points').innerHTML = `🏆 ${S.points} points so far. ` + (next ? `Next prize at ${PART[next].cost}: <b>${esc(PART[next].name)}</b>` : 'You won every prize part!');
     $('prizeRow').innerHTML = Object.keys(PRIZES).map(id => { const k = 'prize.' + id, ok = unlocked(k); return `<div class="prize ${ok ? '' : 'lock'}">${thumb(k)}<small>${ok ? '✅ ' + PART[k].name : '🔒 ' + PART[k].cost}</small></div>`; }).join('');
   }
-  $('levels').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) startGame(b.dataset.l); });
+  $('levels').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) (S.copyWith === 'face' ? startFace : startGame)(b.dataset.l); });
+  $('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.copyWith = b.dataset.m; save(); sfx('pop'); drawStart(); } });
   function startGame(level) {
     const kinds = Math.random() < .5 ? ['p', 'c', 'p', 'c', 'p'] : ['c', 'p', 'c', 'p', 'c'];
     G = { level, round: 0, total: 0, kinds, used: [], playing: false, left: 0, last: 0 };
@@ -1243,43 +1289,213 @@
     const d = cur(), l = LEVELS[G.level];
     const r = G.kind === 'p' ? scorePrompt(d, G.mood, G.who) : scoreCopy(d, G.target);
     const bonus = l.secs && r.pts >= 40 ? Math.round((G.level === 'speedy' ? 40 : 20) * G.left / l.secs) : 0;
+    G.made = { d: copy(d), name: G.kind === 'p' ? `${G.mood[1].replace(/^an? /, '')} ${G.who[1]}`.replace(/(^|\s)\S/g, m => m.toUpperCase()).slice(0, 24) : sillyName() };
+    roundDone(G, r, bonus, `<figure>${svg(d, 'Your emoji')}<figcaption>Yours</figcaption></figure>` + (G.kind === 'c' ? `<figure>${svg(G.target, 'The target')}<figcaption>Target</figcaption></figure>` : ''));
+  }
+  function roundDone(g, r, bonus, art) { // the result card, shared by both ways to play
     const pts = Math.max(r.pts, 10) + bonus, // always at least 10 for trying
-       stars = r.pts >= 85 ? 3 : r.pts >= 55 ? 2 : 1;
-    G.total += pts; G.made = { d: copy(d), name: G.kind === 'p' ? `${G.mood[1].replace(/^an? /, '')} ${G.who[1]}`.replace(/(^|\s)\S/g, m => m.toUpperCase()).slice(0, 24) : sillyName() };
+      stars = r.pts >= 85 ? 3 : r.pts >= 55 ? 2 : 1;
+    g.total += pts;
     const had = S.points; S.points += pts; save();
-    G.won = (G.won || []).concat(Object.keys(PART).filter(k => PART[k].cost > had && PART[k].cost <= S.points));
+    g.won = (g.won || []).concat(Object.keys(PART).filter(k => PART[k].cost > had && PART[k].cost <= S.points));
     $('roundTitle').textContent = stars === 3 ? pick(['WOW! Perfect-o!', 'Emoji genius!', 'Boom! Nailed it!']) : stars === 2 ? pick(['So close!', 'Pretty goofy. Love it!', 'Nice one!']) : pick(['Ha! What IS that?', 'Gloriously weird!', 'A brave attempt!']);
     $('roundStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-    $('roundArt').innerHTML = `<figure>${svg(d, 'Your emoji')}<figcaption>Yours</figcaption></figure>` + (G.kind === 'c' ? `<figure>${svg(G.target, 'The target')}<figcaption>Target</figcaption></figure>` : '');
+    $('roundArt').innerHTML = art;
     $('roundLines').innerHTML = r.lines.map(x => `<li>${x[0] ? '✅' : '💡'} ${esc(x[1])}</li>`).join('');
     $('roundPts').textContent = `+${pts} points` + (bonus ? ` (${bonus} for speed)` : '');
-    $('nextBtn').textContent = G.round < ROUNDS ? 'Next round ➡️' : 'See my score 🏁'; $('roundKeep').disabled = !d.parts.length;
+    $('nextBtn').textContent = g.round < ROUNDS ? 'Next round ➡️' : 'See my score 🏁'; $('roundKeep').disabled = !g.made.d.parts.length;
     openModal('roundModal'); sfx(stars === 3 ? 'yay' : stars === 2 ? 'ding' : 'toot'); if (stars === 3) confetti(40);
   }
-  $('roundKeep').onclick = () => { if (keep(G.made.d, G.made.name)) $('roundKeep').disabled = true; };
+  $('roundKeep').onclick = () => { const g = F || G; if (keep(g.made.d, g.made.name)) $('roundKeep').disabled = true; };
   $('nextBtn').onclick = () => {
     show('roundModal', false);
-    if (G.round < ROUNDS) { nextRound(); return; }
-    const best = S.best[G.level] || 0, isBest = G.total > best; if (isBest) { S.best[G.level] = G.total; save(); }
-    $('overScore').textContent = `${G.total} points`; $('overBest').textContent = isBest ? '🎉 New best score!' : `Best on ${LEVELS[G.level].name}: ${best}`;
-    $('overWon').innerHTML = (G.won || []).map(k => `<div class="prize">${thumb(k)}<small>🔓 ${esc(PART[k].name)}</small></div>`).join('');
-    show('overPrize', !!(G.won || []).length); openModal('overModal'); sfx('yay'); confetti(isBest ? 80 : 30);
+    const g = F || G;
+    if (g.round < ROUNDS) { if (F) nextFace(); else nextRound(); return; }
+    if (F) camOff(); // all done, so the camera goes off right away
+    const bests = F ? S.faceBest : S.best, best = bests[g.level] || 0, isBest = g.total > best; if (isBest) { bests[g.level] = g.total; save(); }
+    $('overScore').textContent = `${g.total} points`; $('overBest').textContent = isBest ? '🎉 New best score!' : `Best on ${LEVELS[g.level].name}: ${best}`;
+    $('overWon').innerHTML = (g.won || []).map(k => `<div class="prize">${thumb(k)}<small>🔓 ${esc(PART[k].name)}</small></div>`).join('');
+    show('overPrize', !!(g.won || []).length); openModal('overModal'); sfx('yay'); confetti(isBest ? 80 : 30);
   };
-  function leaveGame() { G = null; document.body.classList.remove('playing'); show('gamePlay', false); show('gameStart', true); drawStart(); }
-  $('againBtn').onclick = () => { const l = G.level; show('overModal', false); startGame(l); };
+  function leaveGame() { G = null; F = null; camOff(); show('gameFace', false); document.body.classList.remove('playing'); show('gamePlay', false); show('gameStart', true); drawStart(); }
+  $('againBtn').onclick = () => { const l = (F || G).level; show('overModal', false); if (F) startFace(l); else startGame(l); };
   $('overClose').onclick = () => { show('overModal', false); leaveGame(); };
   $('quitBtn').onclick = () => ask('Stop this game?', 'You keep the points you already won.', 'Stop', leaveGame);
 
+  // ---------- Face Copy: match the emoji with your own face ----------
+  // The camera picture is read right here on the device by the files in face-reader/.
+  // Nothing from the camera is saved or sent anywhere, and the camera is only on during a game.
+  const HELP = { smile: 'Smile big', jaw: 'Open your mouth', browUp: 'Eyebrows up', browDown: 'Eyebrows down', blink: 'Close your eyes until you hear the tune', wink: 'Close one eye', kiss: 'Pucker your lips', side: 'Mouth to one side', look: 'Look to the side', tilt: 'Tip your head', corner: 'Mouth corners down' };
+  const FACES = [
+    { say: 'a big smile', name: 'Big Smile', need: ['smile'], d: doc('circle', '#ffcf33', ['eyes.happy', 'mouth.smile', 'stuff.blush']) },
+    { say: 'a giant laugh', name: 'Giggle Machine', need: ['smile', 'jaw'], d: doc('cloud', '#ff9f43', ['eyes.happy', 'mouth.laugh']) },
+    { say: 'a shocked face', name: 'Shocked Potato', need: ['jaw', 'browUp'], d: doc('egg', '#c89a63', ['eyes.shock', 'mouth.ooh', 'brows.raised']) },
+    { say: 'an angry face', name: 'Grumpy Flame', need: ['browDown'], d: doc('flame', '#ff6b6b', [['eyes.mad', { y: 4 }], ['mouth.flat', { y: 40 }]]) },
+    { say: 'a sleepy face', name: 'Nap Time', need: ['blink'], d: doc('toast', '#d8944a', ['eyes.closed', 'mouth.flat', 'extra.zzz']) },
+    { say: 'a wink', name: 'Winky', need: ['wink'], d: doc('star', '#ffcf33', ['eyes.wink', 'mouth.smirk']) },
+    { say: 'a kissy face', name: 'Smoochy', need: ['kiss'], d: doc('heart', '#ff8fc7', ['eyes.closed', 'mouth.kiss', 'extra.hearts']) },
+    { say: 'a super sad face', name: 'Soggy Sad', need: ['corner', 'browUp'], d: doc('drop', '#5fb4ff', [['eyes.teary', { y: 0 }], ['mouth.frown', { y: 40 }], ['brows.worried', { y: -30 }]]) },
+    { say: 'a sideways mouth', name: 'Sir Smirks', need: ['side'], d: doc('square', '#46d6c4', ['eyes.dots', ['mouth.smirk', { x: 18 }], 'brows.oneup']) },
+    { say: 'sneaky side eyes', name: 'Sneaky Peeky', need: ['look'], d: doc('blob', '#7ee04a', ['eyes.side', 'mouth.flat']) },
+    { say: 'eyebrows way up', name: 'Oh Really', need: ['browUp'], d: doc('circle', '#b98cff', ['eyes.big', ['brows.raised', { y: -48 }], 'mouth.flat']) },
+    { say: 'a tipped-over head', name: 'Tippy', need: ['tilt'], tip: 24, d: doc('cat', '#ff9f43', ['eyes.dots', 'mouth.kitty', 'nose.cat', 'stuff.whiskers']) }
+  ];
+  function readFace(res) { // turns the face reader's answer into a few simple numbers
+    if (!res || !res.faceBlendshapes || !res.faceBlendshapes[0] || !res.faceLandmarks[0]) return null;
+    const b = {}; res.faceBlendshapes[0].categories.forEach(c => { b[c.categoryName] = c.score; });
+    const v = k => b[k] || 0, two = k => (v(k + 'Left') + v(k + 'Right')) / 2;
+    const w = res.width || 4, h = res.height || 3, pt = i => { const p = res.faceLandmarks[0][i]; return [p.x * w, p.y * h]; };
+    const A = pt(33), B = pt(263), span = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, roll = Math.atan2(B[1] - A[1], B[0] - A[0]);
+    const down = p => (p[1] * Math.cos(roll) - p[0] * Math.sin(roll)) / span; // "down" along a tipped head
+    const lips = [61, 291, 0, 17].map(i => down(pt(i)));
+    return {
+      smile: two('mouthSmile'), jaw: v('jawOpen'), blink: Math.min(v('eyeBlinkLeft'), v('eyeBlinkRight')), wink: Math.abs(v('eyeBlinkLeft') - v('eyeBlinkRight')), kiss: v('mouthPucker'),
+      side: Math.max(v('mouthLeft'), v('mouthRight'), Math.abs(v('mouthSmileLeft') - v('mouthSmileRight'))),
+      brow: (v('browInnerUp') + two('browOuterUp') * 2) / 3 - two('browDown'),
+      look: (v('eyeLookOutRight') + v('eyeLookInLeft') - v('eyeLookOutLeft') - v('eyeLookInRight')) / 2,
+      roll: roll * 180 / Math.PI, corner: (lips[0] + lips[1]) / 2 - (lips[2] + lips[3]) / 2
+    };
+  }
+  const GOAL = { smile: .55, jaw: .32, blink: .45, wink: .26, kiss: .6, side: .4 };
+  function progress(k, f, base) { // 0 = plain face, 1 = nailed it. Compared with the player's own plain face.
+    let g;
+    if (GOAL[k]) { const b = Math.min(base[k], GOAL[k] / 2); g = (f[k] - b) / (GOAL[k] - b); }
+    else if (k === 'browUp') g = (f.brow - base.brow) / clamp((1 - base.brow) * .6, .12, .35);
+    else if (k === 'browDown') g = (base.brow - f.brow) / .26;
+    else if (k === 'look') g = f.wink > .2 ? 0 : Math.abs(f.look - base.look) / .35; // a wink moves the eye reading, so it doesn't count
+    else if (k === 'tilt') g = Math.abs(f.roll - base.roll) / 15;
+    else g = (f.corner - base.corner) / .037;
+    return clamp(g, 0, 1);
+  }
+  function matchFace(face, f, base) {
+    const p = face.need.map(k => progress(k, f, base));
+    return { p, m: .5 * Math.min(...p) + .5 * p.reduce((a, b) => a + b, 0) / p.length };
+  }
+  const FACE_SECS = { chill: 0, normal: 20, speedy: 10 }, WIN = .72, HOLD = 600;
+  let F = null, reader = null, stream = null, camTry = 0;
+  const cam = $('cam');
+  function loadReader() {
+    if (!reader) {
+      // A copy opened straight from a folder can't load these files, so it borrows the website's.
+      const at = location.protocol === 'file:' ? 'https://thepitmansolutions.github.io/ajax-web-games/face-reader/' : new URL('face-reader/', location.href).href;
+      reader = import(at + 'vision_bundle.js').then(M => M.FaceLandmarker.createFromOptions(
+        { wasmLoaderPath: at + 'vision_wasm_internal.js', wasmBinaryPath: at + 'vision_wasm_internal.wasm' },
+        { baseOptions: { modelAssetPath: at + 'face_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true }));
+      reader.catch(() => { reader = null; });
+    }
+    return reader;
+  }
+  function camOff() {
+    camTry++;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; cam.srcObject = null;
+  }
+  function facePhase(p) { F.phase = p; show('faceAsk', p === 'ask'); show('facePlay', p !== 'ask'); $('camBox').dataset.phase = p; }
+  function startFace(level) {
+    F = { level, round: 0, total: 0, won: [], base: null, sum: [], list: FACES.slice().sort(() => Math.random() - .5).slice(0, ROUNDS), left: 0, last: 0 };
+    document.body.classList.add('playing'); show('gameStart', false); show('gameFace', true);
+    $('askCam').textContent = '📸 Turn on the camera'; $('camErr').textContent = ''; facePhase('ask');
+  }
+  async function camOn() {
+    const mine = ++camTry; $('askCam').disabled = true; $('camErr').textContent = '';
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: 'NotFoundError' };
+      const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+      if (mine !== camTry || !F) { st.getTracks().forEach(t => t.stop()); return; } // left while the browser was asking
+      stream = st; st.getVideoTracks()[0].addEventListener('ended', () => { if (stream === st) camPause('The camera stopped.'); });
+      cam.srcObject = st; cam.play().catch(() => {});
+      facePhase('load'); $('faceText').innerHTML = 'Waking up the <b>face reader</b>...'; $('camMsg').textContent = 'The first time takes a little bit'; show('faceArt', false); $('faceNeed').innerHTML = ''; setMeter(0);
+      const L = await loadReader(); if (mine !== camTry || !F) return;
+      if (F.base) { if (F.face) resumeRound(); else nextFace(); }
+      else { facePhase('plain'); F.sum = []; $('faceText').innerHTML = 'First, make a <b>plain, boring face</b>'; $('camMsg').textContent = 'Look at the camera'; }
+      loop(L, mine);
+    } catch (e) {
+      if (mine !== camTry || !F) return;
+      const n = e && e.name; camOff();
+      $('camErr').textContent = n === 'NotAllowedError' ? 'The camera is blocked. Ask a grown-up to tap the little icon next to the web address, allow the camera, and try again.'
+        : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'I can\'t find a camera on this device. Build & Copy still works!'
+        : n === 'NotReadableError' ? 'Something else is using the camera. Close it and try again.' : 'The face reader didn\'t load. Check the internet and try again.';
+      facePhase('ask'); sfx('nope');
+    } finally { if (mine === camTry || !F || F.phase === 'ask') $('askCam').disabled = false; }
+  }
+  $('askCam').onclick = camOn;
+  function camPause(why) {
+    if (!F) return;
+    camOff(); $('askCam').disabled = false; $('askCam').textContent = '📸 Turn it back on'; $('camErr').textContent = why; facePhase('ask');
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && F && (stream || $('askCam').disabled)) camPause('I turned the camera off while you were away.'); });
+  window.addEventListener('pagehide', camOff);
+  function setMeter(m) { const n = Math.round(m * 100); $('meterFill').style.width = Math.min(100, n / WIN) + '%'; $('meter').classList.toggle('hot', m >= WIN); }
+  function loop(L, mine) {
+    let seen = -1;
+    const step = () => {
+      if (mine !== camTry || !F || !stream) return;
+      const now = performance.now();
+      if (cam.readyState >= 2 && cam.currentTime !== seen && !document.querySelector('.modal:not(.hidden)')) {
+        seen = cam.currentTime; let f = null;
+        try { const r = L.detectForVideo(cam, now); f = readFace({ faceBlendshapes: r.faceBlendshapes, faceLandmarks: r.faceLandmarks, width: cam.videoWidth, height: cam.videoHeight }); } catch (e) { console.warn(e); }
+        onFace(f, now);
+      } else if (F.phase === 'play') F.last = now;
+      setTimeout(step, 50);
+    };
+    step();
+  }
+  function onFace(f, now) {
+    if (F.phase === 'plain') {
+      if (!f) { $('camMsg').textContent = 'I can\'t see your face yet'; return; }
+      F.sum.push(f); if (F.sum.length < 5) $('camMsg').textContent = 'Hold still...'; setMeter(F.sum.length / 15 * WIN);
+      if (F.sum.length >= 15) { // the middle value of each number, so one blink doesn't matter
+        F.base = {}; Object.keys(f).forEach(k => { F.base[k] = F.sum.map(s => s[k]).sort((a, b) => a - b)[7]; });
+        sfx('ding'); nextFace();
+      }
+      return;
+    }
+    if (F.phase !== 'play') return;
+    const dt = Math.min(500, now - F.last); F.last = now;
+    if (!f) { $('camMsg').textContent = 'Where did your face go?'; F.hold = 0; setMeter(0); return; } // the clock waits too
+    F.time += dt / 1000;
+    const r = matchFace(F.face, f, F.base); F.m += (r.m - F.m) * .5; F.best = Math.max(F.best, F.m);
+    F.p = r.p; setMeter(F.m);
+    [...$('faceNeed').children].forEach((e, i) => e.classList.toggle('ok', r.p[i] >= .7));
+    if (F.m >= WIN) { F.hold += dt; $('camMsg').textContent = 'YES! Hold it...'; } else { F.hold = 0; $('camMsg').textContent = F.m > .45 ? 'Almost! More!' : 'Copy the emoji!'; }
+    if (F.hold >= HOLD) { endFace(true); return; }
+    const secs = FACE_SECS[F.level];
+    if (secs) { const b = Math.ceil(F.left); F.left = Math.max(0, F.left - dt / 1000); drawFaceClock(); if (Math.ceil(F.left) !== b && F.left <= 5 && F.left > 0) sfx('tick'); if (F.left <= 0) { toast('⏰ Time\'s up!'); endFace(false); } }
+  }
+  function drawFaceClock() { const s = FACE_SECS[F.level]; show('fClock', s > 0); if (s) { $('fClockFill').style.width = F.left / s * 100 + '%'; $('fClock').classList.toggle('low', F.left <= 4); $('fClockNum').textContent = Math.ceil(F.left) + 's'; } }
+  const faceSVG = (x, label) => `<div style="transform:rotate(${x.tip || 0}deg)">${svg(x.d, label)}</div>`;
+  function nextFace() {
+    F.face = F.list[F.round++]; F.left = FACE_SECS[F.level]; F.time = 0; F.best = 0;
+    if (stream) resumeRound(); else camPause('The camera is off.');
+    sfx('boing');
+  }
+  function resumeRound() {
+    F.m = 0; F.hold = 0; F.last = performance.now();
+    $('faceText').innerHTML = `Make <b>${F.face.say}</b>!`; $('faceArt').innerHTML = faceSVG(F.face, 'The emoji to copy'); show('faceArt', true);
+    $('faceNeed').innerHTML = F.face.need.map(k => `<span>${HELP[k]}</span>`).join('');
+    $('fRound').textContent = `Round ${F.round} of ${ROUNDS} · ${F.total} points`; $('camMsg').textContent = 'Copy the emoji!'; setMeter(0); drawFaceClock(); facePhase('play');
+  }
+  function endFace(won) {
+    const s = FACE_SECS[F.level]; F.phase = 'done'; $('camBox').dataset.phase = 'done';
+    const bonus = won && s ? Math.round((F.level === 'speedy' ? 40 : 20) * F.left / s) : 0;
+    const lines = won ? [[true, `Matched in ${F.time.toFixed(1)} seconds`], [true, F.face.need.map(k => HELP[k]).join(' + ')]]
+      : F.face.need.map((k, i) => [!!F.p && F.p[i] >= .7, HELP[k] + (F.p && F.p[i] >= .7 ? '' : '... even more!')]);
+    F.made = { d: F.face.d, name: F.face.name };
+    roundDone(F, { pts: won ? 100 : Math.round(clamp(F.best / WIN, 0, 1) * 70), lines }, bonus, `<figure>${faceSVG(F.face, F.face.name)}<figcaption>${F.face.name}</figcaption></figure>`);
+  }
+  $('skipFace').onclick = () => { if (F && F.phase === 'play') endFace(false); };
+  $('quitFace').onclick = $('backFace').onclick = () => { if (F.round) ask('Stop this game?', 'You keep the points you already won.', 'Stop', leaveGame); else leaveGame(); };
   // ---------- pages ----------
   let tab = 'build';
   function go(t) {
-    tab = t; document.body.classList.toggle('playing', t === 'game' && !!G);
+    tab = t; document.body.classList.toggle('playing', t === 'game' && !!(G || F));
+    if (t !== 'game' && F && F.phase !== 'ask') camPause('I turned the camera off while you were away.');
     document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
     ['build', 'mix', 'game', 'mine'].forEach(p => show('page-' + p, p === t));
     if (t === 'build') useBuilder('build');
     if (t === 'mix') drawMixer();
     if (t === 'mine') drawMine();
-    if (t === 'game') { if (G) { G.last = performance.now(); useBuilder('game'); } else drawStart(); }
+    if (t === 'game') { if (G) { G.last = performance.now(); useBuilder('game'); } else if (!F) drawStart(); }
     window.scrollTo(0, 0);
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx('pop'); go(b.dataset.tab); } });
