@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snack Rocket</title>
+<style>
+  :root { --ink:#43264f; --acc:#e8433f; --cream:#fff6e4; --tile:#ffe3b8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink); position: relative; padding: 56px 0 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: conic-gradient(#ffd9a0 25%, #ffe6bd 0 50%, #ffd9a0 0 75%, #ffe6bd 0) 0 0 / 72px 72px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible { outline: 4px solid #2f7de1; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 10;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; transform: translateY(-1px); }
+  .topright { position: absolute; top: 8px; right: 10px; display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .round { border: 3px solid var(--ink); background: #fff; border-radius: 999px; min-width: 42px; height: 38px; padding: 0 10px; font-weight: 700; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 14px 110px; }
+  h1 { text-align: center; margin: 2px 0 0; font-size: clamp(34px, 7vw, 54px); line-height: 1.05; color: var(--acc); text-shadow: 3px 3px 0 #fff; }
+  .sub { text-align: center; margin: 4px 0 12px; font-size: 17px; }
+  .kitchen { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  .panel { background: var(--cream); border: 4px solid var(--ink); border-radius: 22px; padding: 14px; }
+  .stage { display: flex; flex-direction: column; }
+  .rname { text-align: center; font-weight: 700; font-size: 19px; min-height: 48px; display: grid; place-items: center; line-height: 1.2; }
+  #preview { display: flex; justify-content: center; }
+  #preview svg { height: 300px; max-width: 100%; }
+  #preview [data-slot] { cursor: pointer; }
+  .plate { height: 14px; width: 210px; margin: -2px auto 12px; background: #fff; border: 4px solid var(--ink); border-radius: 50%; }
+  .stats { display: grid; gap: 6px; font-size: 15px; font-weight: 700; }
+  .stat { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; }
+  .bar { height: 14px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c); transition: width .25s; }
+  .recipe { margin-top: 10px; background: #ffe45c; border: 3px dashed var(--ink); border-radius: 14px; padding: 8px 10px; font-weight: 700; font-size: 15px; text-align: center; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab { border: 3px solid var(--ink); background: #fff; border-radius: 12px; padding: 7px 11px; font-weight: 700; font-size: 15px; }
+  .tab[aria-pressed=true] { background: var(--acc); color: #fff; }
+  .foods { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+  .food { border: 3px solid var(--ink); background: #fff; border-radius: 16px; padding: 8px 8px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .food svg { height: 58px; max-width: 100%; }
+  .food b { font-size: 16px; line-height: 1.15; }
+  .food small { font-size: 13px; line-height: 1.25; }
+  .food[aria-pressed=true] { background: #d9f7c5; box-shadow: 0 0 0 4px #4caf3d; }
+  .food.locked { background: #f1e4d2; }
+  .food.locked svg { filter: saturate(.65); opacity: .75; }
+  .price { margin-top: auto; background: #ffe45c; border: 2px solid var(--ink); border-radius: 99px; padding: 1px 10px; font-weight: 700; font-size: 14px; }
+  .food.poor .price { background: #fff; }
+  .launchbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; background: linear-gradient(transparent, rgba(255,217,160,.95) 45%); }
+  .big { border: 4px solid var(--ink); border-radius: 999px; background: var(--acc); color: #fff; font-weight: 700; font-size: 22px; padding: 10px 30px; white-space: nowrap; box-shadow: 0 5px 0 var(--ink); }
+  .big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .big.alt { background: #fff; color: var(--ink); font-size: 17px; padding: 10px 16px; }
+
+  #flight { position: fixed; inset: 0; z-index: 30; background: #2a1735; display: flex; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .screen { position: relative; height: 100%; max-width: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hud { position: absolute; top: 0; left: 0; right: 0; padding: calc(8px + env(safe-area-inset-top)) 10px 0; pointer-events: none; display: grid; gap: 6px; }
+  .hud .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tag { background: rgba(255,246,228,.95); border: 3px solid var(--ink); border-radius: 12px; padding: 3px 10px; font-weight: 700; font-size: 17px; }
+  .hud button { pointer-events: auto; }
+  .hud .bar { height: 18px; flex: 1; }
+  #burp { position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 96px; height: 96px; border-radius: 50%; border: 5px solid var(--ink); font-weight: 700; font-size: 19px; background: conic-gradient(#8be04e var(--p, 100%), #fff 0); touch-action: none; }
+  #burp.ready { box-shadow: 0 0 0 5px #fff; }
+  .modal { position: fixed; inset: 0; z-index: 60; background: rgba(42,23,53,.6); display: grid; place-items: center; padding: 14px; overflow: auto; }
+  .box { background: var(--cream); border: 5px solid var(--ink); border-radius: 24px; padding: 18px; width: 100%; max-width: 460px; text-align: center; }
+  .box.wide { max-width: 760px; }
+  .box h2 { margin: 0 0 6px; font-size: 27px; line-height: 1.15; }
+  .box p { margin: 6px 0; font-size: 17px; line-height: 1.35; }
+  .box .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  .far { font-size: 32px !important; font-weight: 700; color: var(--acc); }
+  .review { background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-align: left; margin: 10px 0; font-size: 16px; }
+  .review svg { width: 84px; flex: none; }
+  .news { list-style: none; margin: 8px 0 0; padding: 0; font-weight: 700; font-size: 16px; display: grid; gap: 4px; }
+  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; margin: 10px 0; }
+  .album div { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 6px; font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .album svg { width: 70px; display: block; margin: 0 auto 4px; }
+  .album .no svg { filter: brightness(0); opacity: .28; }
+  .cards { display: grid; gap: 8px; text-align: left; margin: 10px 0; }
+  .cards div { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-size: 15px; }
+  .cards .yes { background: #ffe45c; }
+  @media (max-width: 760px) {
+    .kitchen { grid-template-columns: 1fr; }
+    .stage { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; align-items: center; }
+    .rname, .recipe { grid-column: 1 / -1; }
+    .rname { min-height: 0; margin-bottom: 6px; }
+    .plate { width: 90%; margin-bottom: 0; }
+    #preview svg { height: 176px; }
+    .stat { grid-template-columns: 1fr; gap: 1px; font-size: 14px; }
+    .foods { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) { .launchbar { gap: 7px; padding-left: 8px; padding-right: 8px; } .launchbar .big { padding: 10px 16px; font-size: 20px; } .launchbar .big.alt { padding: 10px 11px; font-size: 16px; } }
+  @media (max-width: 350px) { .launchbar .big { padding: 9px 11px; font-size: 17px; } .launchbar .big.alt { padding: 9px; font-size: 14px; } }
+  @media (max-height: 520px) { #burp { width: 76px; height: 76px; font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div class="topright"><button class="round" id="muteBtn" type="button" aria-label="Sound on or off">🔊</button><span class="round" style="display:inline-flex;align-items:center" title="Cookies to spend on food">🍪&nbsp;<span id="crumbs">0</span></span></div>
+
+<div class="wrap" id="build">
+  <h1>Snack Rocket</h1>
+  <p class="sub">Build a rocket out of food. Fly it as far as you can before somebody eats it.</p>
+  <div class="kitchen">
+    <div class="panel stage">
+      <div class="rname" id="rname"></div>
+      <div><div id="preview"></div><div class="plate"></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="recipe" id="recipe" hidden></div>
+    </div>
+    <div class="panel">
+      <div class="tabs" id="tabs"></div>
+      <div class="foods" id="foods"></div>
+    </div>
+  </div>
+</div>
+<div class="launchbar" id="launchbar">
+  <button class="big alt" id="mixBtn" type="button">🎲 Mix</button>
+  <button class="big" id="launchBtn" type="button">🚀 Launch!</button>
+  <button class="big alt" id="bookBtn" type="button">📖 Book</button>
+</div>
+
+<div id="flight" hidden>
+  <div class="screen" id="screen">
+    <canvas id="cv" aria-label="Your snack rocket flying upwards"></canvas>
+    <div class="hud">
+      <div class="row"><span class="tag" id="hHeight">0 feet</span><span class="tag">🍪 <span id="hCrumbs">0</span></span><button class="round" id="pauseBtn" type="button" aria-label="Pause">⏸</button></div>
+      <div class="row"><span class="tag" id="hBites" title="Bites left"></span><div class="bar" title="Fuel"><i id="hFuel" style="--c:#ff9d2e;width:100%;transition:none"></i></div></div>
+    </div>
+    <button id="burp" class="ready" type="button">BURP!</button>
+  </div>
+</div>
+<div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INK = '#43264f';
+
+  /* ---------- Art. Everything is SVG drawn here, so it looks the same on every device. ---------- */
+  const G = s => `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+  const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+  const C = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  const E = (x, y, rx, ry, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+  const R = (x, y, w, h, r, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+  const L = (d, c = INK, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const NS = 'stroke="none"';
+  const dots = (pts, r, f) => pts.map(p => C(p[0], p[1], r, f, NS)).join('');
+  const face = (x, y, s = 1) => C(x - 6 * s, y, 2.6 * s, INK, NS) + C(x + 6 * s, y, 2.6 * s, INK, NS) + L(`M${x - 4 * s} ${y + 5 * s}q${4 * s} ${5 * s} ${8 * s} 0`, INK, 2);
+
+  /* Boxes: nose 100x80, body 100x62, wing 80x90 (left one, mirrored), engine 100x56, pilot 40x40 */
+  const FOODS = {
+    nose: [
+      { id: 'cone', name: 'Ice Cream Cone', word: 'Frosty', cost: 0, say: 'Upside down, but trying its best.', zoom: 2, steer: 0, yum: 2,
+        art: P('M50 4L82 62H18Z', '#e9a95b') + L('M34 34L62 62M42 18L78 56M66 34L38 62M58 18L22 56', '#b87430', 2) + P('M12 62q0-10 12-9q6-8 14-1q12-8 24 0q8-7 14 1q12-1 12 9q0 16-14 14H26q-14 2-14-14Z', '#ffb3d1') },
+      { id: 'berry', name: 'Strawberry', word: 'Berry', cost: 0, say: 'Zippy. Turns quickly.', zoom: 1, steer: 1, yum: 2,
+        art: P('M50 4C70 16 90 40 86 60Q80 78 50 78T14 60C10 40 30 16 50 4Z', '#ef3b4e') + dots([[50, 20], [36, 34], [62, 36], [28, 54], [50, 50], [72, 56], [40, 66], [62, 68]], 2.6, '#ffe08a') + P('M14 66l14-6 10 8 12-8 12 8 10-8 14 6-10 13H24Z', '#57b947') },
+      { id: 'pizza', name: 'Pizza Slice', word: 'Cheesy', cost: 25, say: 'Pointy and fast. Smells amazing, sadly.', zoom: 3, steer: 0, yum: 3,
+        art: P('M50 3L88 64H12Z', '#ffd24a') + P('M8 64q42-10 84 0q4 14-6 14H14q-10 0-6-14Z', '#d98a3d') + C(50, 32, 7, '#d8402f') + C(36, 53, 7, '#d8402f') + C(65, 52, 7, '#d8402f') },
+      { id: 'broc', name: 'Broccoli', word: 'Healthy', cost: 30, say: 'Eaters lose interest. Rude, but useful.', zoom: 1, steer: 0, yum: -2,
+        art: P('M36 48h28l8 31H28Z', '#a5d66b') + P('M14 54Q2 36 20 30Q18 8 40 14Q50-2 62 14Q84 8 80 30Q98 36 86 54Q74 64 64 54Q50 64 36 54Q24 64 14 54Z', '#3f9e45') + dots([[30, 32], [48, 22], [66, 32], [52, 42], [74, 44], [24, 44]], 3, '#79cc62') },
+      { id: 'lolly', name: 'Lollipop', word: 'Sticky', cost: 45, say: 'So sticky it pulls cookies to you.', zoom: 2, steer: 0, yum: 2, perk: 'magnet',
+        art: R(44, 52, 12, 28, 3, '#fff') + C(50, 32, 29, '#ff6fb1') + L('M50 32q6-7 11 0t-9 12q-15 3-18-11t16-19q21-2 23 17', '#fff', 5) },
+      { id: 'pine', name: 'Pineapple', word: 'Prickly', cost: 60, say: 'Spiky! The first bite says OUCH and does not count.', zoom: 2, steer: 0, yum: 1, perk: 'spiky',
+        art: P('M50 0l7 16 13-10-3 17 17-4-12 16H28L16 19l17 4L30 6l13 10Z', '#4cae4f') + P('M22 78Q14 34 50 32T78 78Z', '#ffc233') + L('M28 50l28 28M42 36l34 34M72 48L42 78M58 36L24 68', '#c77f12', 2) },
+      { id: 'chili', name: 'Chili Pepper', word: 'Spicy', cost: 80, say: 'Very fast. Zooms even faster when bitten.', zoom: 4, steer: 0, yum: 0, perk: 'spice',
+        art: P('M66 3Q50 10 60 24Q90 44 84 78H18Q20 34 66 3Z', '#e32d2d') + L('M34 56q8-20 22-28', '#ff8f85', 5) + P('M14 70h74v9H14Z', '#4cae4f') }
+    ],
+    body: [
+      { id: 'sand', name: 'Sandwich', word: 'Sandwich', cost: 0, say: '1 bite. Light and sensible.', bites: 1, weight: 1, yum: 1,
+        art: R(6, 2, 88, 20, 9, '#e8b36b') + P('M4 24q8 10 16 0q8 10 16 0q8 10 16 0q8 10 16 0q8 10 14 0q8 8 14 0v8H4Z', '#6cc04a') + R(8, 30, 84, 9, 3, '#ff8a80') + R(6, 40, 88, 20, 9, '#e8b36b') },
+      { id: 'burger', name: 'Burger', word: 'Burger', cost: 0, say: '2 bites. A bit heavy.', bites: 2, weight: 2, yum: 2,
+        art: P('M6 26Q8 1 50 1T94 26Z', '#e39a45') + dots([[34, 12], [50, 8], [66, 13], [44, 18], [58, 19]], 2, '#fff3cf') + R(5, 25, 90, 7, 3, '#6cc04a') + R(8, 32, 84, 13, 6, '#7a4327') + P('M10 32h80l-14 11-12-10-14 12-12-11-12 9Z', '#ffd24a') + R(6, 46, 88, 14, 7, '#e39a45') },
+      { id: 'donut', name: 'Donut', word: 'Donut', cost: 20, say: '1 bite. Full of air, so it weighs nothing.', bites: 1, weight: 0, yum: 2,
+        art: R(4, 5, 92, 53, 26, '#dd9f57') + P('M8 30Q8 7 32 7H68Q92 7 92 30q-6 12-14 4q-8 14-18 3q-9 11-19 0q-10 12-18 0q-9 8-15-7Z', '#ff8cc3') + L('M26 18l6 3M46 14l5-4M66 20l6-3M80 26l3 5M20 30l5-4M54 26l6 2', '#fff', 4) },
+      { id: 'burrito', name: 'Burrito', word: 'Burrito', cost: 25, say: '1 bite. Extra fuel packed inside.', bites: 1, weight: 1, yum: 1, fuel: 4,
+        art: R(6, 1, 88, 60, 15, '#f3d9a4') + dots([[24, 14], [72, 10], [60, 24], [32, 28]], 3, '#c99a56') + P('M6 34l88-10v24q0 13-14 13H20Q6 61 6 48Z', '#cfd6df') + L('M22 40l4 14M46 36l-3 18M68 34l5 18', '#9aa5b4', 3) },
+      { id: 'pancake', name: 'Pancakes', word: 'Pancake', cost: 30, say: '2 bites. Drippy.', bites: 2, weight: 1, yum: 3,
+        art: [46, 32, 18, 4].map(y => R(5, y, 90, 14, 7, '#eab062')).join('') + P('M16 4h66q8 10-2 14q2 24-8 22q-6-2-4-18q-14 4-20-2q0 14-7 14t-6-15q-20 0-19-15Z', '#b5561c') + R(40, 2, 20, 12, 3, '#ffe97a') },
+      { id: 'melon', name: 'Watermelon', word: 'Melon', cost: 40, say: '3 bites, and very heavy.', bites: 3, weight: 3, yum: 1,
+        art: R(4, 1, 92, 60, 22, '#3f9e45') + L('M22 4q-8 14 0 27t0 27M42 2q-8 14 0 28t0 30M62 2q-8 14 0 28t0 30M80 5q-8 13 0 26t0 26', '#8fdc6f', 5) },
+      { id: 'jello', name: 'Wobbly Jello', word: 'Jello', cost: 55, say: '1 bite. Some eaters just bounce off!', bites: 1, weight: 1, yum: 2, perk: 'bounce',
+        art: P('M16 6Q50-4 84 6Q90 20 88 34Q98 48 94 60H6Q2 48 12 34Q10 20 16 6Z', '#49c5e8') + L('M28 14q-4 16-6 34M50 10v40M72 14q4 16 6 34', '#b3f0ff', 4) },
+      { id: 'cake', name: 'Birthday Cake', word: 'Cake', cost: 70, say: '2 bites. You earn extra cookies, but wow, it is tasty.', bites: 2, weight: 1, yum: 4, perk: 'bonus',
+        art: R(6, 3, 88, 57, 7, '#fff0c9') + R(6, 28, 88, 9, 0, '#ff6f91') + P('M6 10q0-8 8-8h72q8 0 8 8v5q-7 12-14 0q-8 14-15 0q-7 12-15 0q-8 14-15 0q-8 12-15 0q-7 10-14 0Z', '#ff9ccd') + dots([[20, 8], [38, 6], [54, 9], [72, 6], [84, 9]], 2.5, '#5cc8ff') },
+      { id: 'fruitcake', name: 'Old Fruitcake', word: 'Fruitcake', cost: 80, say: '2 bites. It is from 1987. Almost nobody wants it.', bites: 2, weight: 3, yum: -4,
+        art: R(5, 2, 90, 58, 9, '#8a5630') + [[20, 16, '#e23c3c'], [44, 12, '#4cae4f'], [70, 18, '#ffc233'], [84, 38, '#e23c3c'], [32, 34, '#ffc233'], [56, 34, '#e23c3c'], [18, 48, '#4cae4f'], [70, 50, '#4cae4f'], [44, 51, '#ffc233']].map(a => C(a[0], a[1], 5, a[2])).join('') },
+      { id: 'jaw', name: 'Jawbreaker', word: 'Jawbreaker', cost: 120, say: '4 bites! Harder than homework.', bites: 4, weight: 3, yum: 1,
+        art: R(3, 1, 94, 60, 28, '#fff') + L('M26 3q-14 28 0 56', '#ff5c8a', 9) + L('M46 3q-8 28 0 56', '#ffb52e', 9) + L('M66 3q4 28 0 56', '#4bbf6b', 9) + L('M82 8q10 24 0 46', '#3aa0ff', 8) + `<rect x="3" y="1" width="94" height="60" rx="28" fill="none"/>` }
+    ],
+    wings: [
+      { id: 'chip', name: 'Tortilla Chips', word: 'Crunchy', cost: 0, say: 'Good old triangles.', steer: 2, yum: 1, art: P('M76 6L6 84L78 74Z', '#ffc861') + dots([[56, 40], [40, 66], [62, 62], [30, 74]], 2.5, '#c77f12') },
+      { id: 'lettuce', name: 'Lettuce', word: 'Leafy', cost: 0, say: 'Flappy. Makes you a bit less tasty.', steer: 1, yum: -1, art: P('M78 10Q60 0 54 16Q36 12 36 30Q18 30 22 48Q4 54 14 68Q8 84 28 82Q46 90 54 78Q68 82 78 70Z', '#7ed957') + L('M76 40Q50 48 26 72M58 48l-6-20M42 60l-14-8', '#d9ffc2', 4) },
+      { id: 'bacon', name: 'Bacon', word: 'Sizzling', cost: 25, say: 'Great turning. Everyone can smell it.', steer: 3, yum: 3, art: P('M78 8Q58 8 52 28T24 52T4 80l18 6Q26 74 46 68T72 48L78 44Z', '#d6453a') + L('M76 24Q62 28 56 42T30 62T14 80', '#ffd3b8', 7) },
+      { id: 'pretzel', name: 'Pretzels', word: 'Twisty', cost: 35, say: 'Nice and twisty.', steer: 3, yum: 1, art: `<path d="M78 64Q56 84 28 80Q4 72 12 48Q26 24 48 44T78 22" fill="none" stroke="${INK}" stroke-width="19"/><path d="M78 64Q56 84 28 80Q4 72 12 48Q26 24 48 44T78 22" fill="none" stroke="#b86a2c" stroke-width="13"/>` + dots([[16, 56], [30, 78], [52, 74], [36, 38], [58, 42]], 2.5, '#fff') },
+      { id: 'banana', name: 'Bananas', word: 'Slippery', cost: 60, say: 'The best turning in the kitchen.', steer: 5, yum: 1, art: P('M78 12Q70 52 8 62Q0 72 10 80Q60 90 79 56Z', '#ffe03d') + P('M8 62Q0 72 10 80l6-2q-6-8 0-17Z', '#7a4a1e') + L('M74 40Q58 66 24 70', '#d9a800', 3) },
+      { id: 'waffle', name: 'Waffles', word: 'Floaty', cost: 75, say: 'Glides for 5 more seconds when the fuel is gone.', steer: 3, yum: 2, perk: 'glide', art: P('M78 8Q20 14 6 62Q4 82 22 82H78Z', '#e6a549') + L('M60 13v68M40 24v57M22 42v39M34 28h44M16 48h62M8 66h70', '#a9681d', 4) }
+    ],
+    engine: [
+      { id: 'soda', name: 'Shaken Soda', word: 'Fizzy', cost: 0, say: 'Somebody shook it. On purpose.', zoom: 3, fuel: 20, yum: 0, puff: ['#fff', '#d8f3ff', '#8fdcff'], art: P('M30 2h40l4 9v25q-4 6-10 8v10H36V44q-6-2-10-8V11Z', '#2f9be8') + P('M26 16h48v14H26Z', '#fff') + L('M34 23h32', '#ef3b4e', 5) },
+      { id: 'beans', name: 'Can of Beans', word: 'Tooting', cost: 0, say: 'Slow but lasts long. Burps recharge faster. So do the others.', zoom: 2, fuel: 25, yum: 0, perk: 'gassy', puff: ['#b6e07a', '#8cc152', '#d7f2a0'], art: R(24, 2, 52, 50, 6, '#c9d1da') + R(24, 12, 52, 28, 0, '#5a9e3c') + E(41, 27, 7, 5, '#b5532a') + E(58, 23, 7, 5, '#b5532a') + E(53, 33, 7, 4, '#b5532a') },
+      { id: 'pop', name: 'Popcorn', word: 'Popping', cost: 40, say: 'Kernels pop out and bonk nearby eaters.', zoom: 3, fuel: 21, yum: 1, perk: 'popper', puff: ['#fff8dc', '#ffe999', '#fff'], art: P('M22 2h56l-8 52H30Z', '#fff') + P('M34 2h11l1 52h-9ZM56 2h11l-5 52h-8Z', '#ef3b4e', NS) + L('M22 2h56l-8 52H30Z') },
+      { id: 'candle', name: 'Birthday Candles', word: 'Wishful', cost: 50, say: 'Lasts long. Make a wish.', zoom: 3, fuel: 27, yum: 1, puff: ['#ffe45c', '#ff9ccd', '#8fdcff', '#fff'], art: [[22, '#ff8cc3'], [43, '#7ad0ff'], [64, '#ffd24a']].map(a => R(a[0], 0, 14, 38, 4, a[1]) + P(`M${a[0] + 7} 56q-9-8 0-18q9 10 0 18Z`, '#ff9d2e')).join('') },
+      { id: 'sauce', name: 'Hot Sauce', word: 'Blazing', cost: 65, say: 'Extremely fast. Runs out quickly.', zoom: 6, fuel: 17, yum: -1, puff: ['#ff5a1f', '#ffb52e', '#ffe45c'], art: P('M24 2h52v24q0 10-14 14v14H38V40q-14-4-14-14Z', '#e32d2d') + P('M50 6q12 10 6 20q-12 4-12-6q0-6 6-14Z', '#ffe45c') },
+      { id: 'mints', name: 'Cola and Mints', word: 'Gushing', cost: 110, say: 'The big one. Fast and long lasting. Stand back.', zoom: 5, fuel: 25, yum: 0, puff: ['#c98b57', '#fff', '#8a5630'], art: P('M24 2h52v26q0 10-13 14v12H37V42q-13-4-13-14Z', '#5b2f1a') + R(24, 10, 52, 15, 0, '#fff') + C(35, 17, 5, '#bff3e0') + C(50, 17, 5, '#bff3e0') + C(65, 17, 5, '#bff3e0') }
+    ],
+    pilot: [
+      { id: 'grape', name: 'Captain Grape', word: 'Captain Grape', cost: 0, say: 'Tiny and brave.', art: C(20, 21, 14, '#9b5de5') + face(20, 20) },
+      { id: 'carrot', name: 'Major Carrot', word: 'Major Carrot', cost: 15, say: 'Great eyesight. Steers a bit better.', steer: 1, art: P('M14 12L12 3l6 5 3-7 3 7 6-4-3 9Z', '#57b947') + P('M8 14q12-8 24 0q-1 16-12 24Q9 30 8 14Z', '#ff8b2b') + face(20, 19) },
+      { id: 'egg', name: 'Eggbert', word: 'Eggbert', cost: 30, say: 'Has a shell, so you get 1 extra bite.', bites: 1, art: P('M20 4Q34 14 34 25Q33 37 20 37T6 25Q6 14 20 4Z', '#fff6e4') + face(20, 23) },
+      { id: 'meat', name: 'Meatball Mike', word: 'Meatball Mike', cost: 45, say: 'Every soda can gives more fuel.', perk: 'thirsty', yum: 1, art: C(20, 21, 15, '#9c5530') + P('M7 14q13-14 26 0q-4 5-8 1q-5 5-10 0q-5 3-8-1Z', '#e23c3c') + face(20, 23) },
+      { id: 'gummy', name: 'Gummy Bea', word: 'Gummy Bea', cost: 60, say: 'Starts with a lunchbox shield.', perk: 'shield', art: C(9, 9, 6, '#4bbf6b') + C(31, 9, 6, '#4bbf6b') + C(20, 22, 15, '#5fd883') + face(20, 21) },
+      { id: 'marsh', name: 'Sir Marshmallow', word: 'Sir Marshmallow', cost: 60, say: 'Squishy. Safe for longer after each bite.', perk: 'soft', art: R(6, 8, 28, 28, 9, '#fff') + dots([[10, 27], [30, 27]], 3, '#ffb3d1') + face(20, 20) }
+    ]
+  };
+  const BOX = { nose: [100, 80], body: [100, 62], wings: [80, 90], engine: [100, 56], pilot: [40, 40] };
+  const SLOTS = [['nose', 'nose', 'Nose'], ['b1', 'body', 'Body 1'], ['b2', 'body', 'Body 2'], ['b3', 'body', 'Body 3'], ['wings', 'wings', 'Wings'], ['engine', 'engine', 'Engine'], ['pilot', 'pilot', 'Pilot']];
+  const kindOf = slot => SLOTS.find(s => s[0] === slot)[1];
+  const food = (kind, id) => FOODS[kind].find(f => f.id === id);
+  const svg = (w, h, inner, px) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${px ? `width="${w * px}" height="${h * px}"` : ''}>${G(inner)}</svg>`;
+  const RW = 244;
+  const bodies = r => [r.b1, r.b2, r.b3].filter(Boolean);
+  const rocketH = r => 84 + bodies(r).length * 62 + 56;
+
+  function rocketSVG(r, px) {
+    let out = '', h = rocketH(r), x = RW / 2 - 50;
+    const slots = ['b1', 'b2', 'b3'].filter(s => r[s]);
+    const by = 82, bottom = by + slots.length * 62;
+    const at = (slot, tx, ty, art) => `<g data-slot="${slot}" transform="translate(${tx} ${ty})">${art}</g>`;
+    const w = food('wings', r.wings).art, wy = bottom - 82;
+    out += at('wings', 8, wy, w) + `<g data-slot="wings" transform="translate(${RW - 8} ${wy}) scale(-1 1)">${w}</g>`;
+    out += at('engine', x, bottom - 3, food('engine', r.engine).art);
+    for (let i = slots.length - 1; i >= 0; i--) out += at(slots[i], x, by + i * 62, food('body', r[slots[i]]).art);
+    out += at('nose', x, 3, food('nose', r.nose).art);
+    out += at('pilot', RW / 2 - 22, by + 9, C(22, 22, 23, '#c7f0ff') + `<g transform="translate(2 2)">${food('pilot', r.pilot).art}</g>`);
+    return svg(RW, h, out, px);
+  }
+
+  /* Eaters, 120x120. o = mouth open */
+  const eye = (x, y, r = 9) => C(x, y, r, '#fff') + C(x, y + 1, r * .45, INK, NS);
+  const mouth = (x, y, w, o) => o
+    ? E(x, y + w * .35, w, w * .72, '#7a1230') + E(x, y + w * .75, w * .55, w * .26, '#ff7b93', NS) + P(`M${x - w * .8} ${y + w * .02}h${w * 1.6}l${-w * .2} ${w * .22}h${-w * 1.2}Z`, '#fff', NS)
+    : P(`M${x - w} ${y}q${w} ${w} ${w * 2} 0Z`, '#7a1230');
+  const EATERS = [
+    { id: 'dog', zone: 0, move: 'chase', name: 'Biscuit the Dog', q: ['It was on the floor. Well, it WAS going to be on the floor.', 'I did not chew. I never chew.'], art: o => E(20, 48, 14, 28, '#8a5630') + E(100, 48, 14, 28, '#8a5630') + C(60, 58, 42, '#d9a066') + E(60, 74, 26, 20, '#fff0dc') + eye(44, 46) + eye(76, 46) + E(60, 63, 9, 6, INK) + mouth(60, 76, 18, o) },
+    { id: 'baby', zone: 0, move: 'drop', name: 'Baby Cousin Moo', q: ['Goo. Five stars. Goo.', 'Ba ba ROCKET. Nom.'], art: o => C(60, 60, 44, '#f3bf95') + P('M60 18q-6-14 6-14q12 4 2 12', '#7a4a1e') + eye(42, 52, 10) + eye(78, 52, 10) + dots([[30, 70], [90, 70]], 7, '#ff9aa8') + mouth(60, 76, 17, o) + P('M30 98q30 18 60 0l6 18H24Z', '#8fdcff') },
+    { id: 'cat', zone: 0, move: 'lunge', name: 'Sir Knocksalot', q: ['I pushed it off the counter first. Obviously.', 'Acceptable. Now open the door. Now close it.'], art: o => P('M22 46L20 8l28 18ZM98 46L100 8 72 26Z', '#8e8aa6') + C(60, 62, 42, '#a9a5c2') + L('M60 22v14M46 24l3 12M74 24l-3 12', '#6d688a', 5) + eye(42, 54) + eye(78, 54) + P('M54 66h12l-6 7Z', '#ff8cae') + L('M22 70l-18-4M22 78l-18 4M98 70l18-4M98 78l18 4', INK, 2) + mouth(60, 78, 16, o) },
+    { id: 'gull', zone: 1, move: 'lunge', name: 'Seagull Steve', q: ['MINE. MINE. Okay, that was nice. MINE.', 'I prefer my rockets with fries.'], art: o => P('M36 58Q8 30 2 60Q14 86 42 80ZM84 58q28-28 34 2q-12 26-40 20Z', '#c9d1da') + C(60, 56, 36, '#fff') + eye(46, 44) + eye(74, 44) + (o ? P('M38 60h44L60 48Z', '#ffb52e') + P('M42 66h36L60 104Z', '#ff9d2e') + P('M40 60h40l-3 8H43Z', '#7a1230') : P('M42 60h36L60 84Z', '#ffb52e')) },
+    { id: 'squirrel', zone: 1, move: 'drop', name: 'Nutty Professor Squirrel', q: ['I buried half of it. I have already forgotten where.', 'Not a nut. Ate it anyway.'], art: o => P('M88 100Q124 80 108 40Q96 14 78 34Q100 50 84 82Z', '#a8572a') + P('M30 34L26 12l20 12ZM74 34L80 12 60 24Z', '#c06a35') + C(54, 62, 36, '#d17a41') + eye(41, 52) + eye(67, 52) + E(54, 66, 5, 4, INK) + mouth(54, 78, 15, o) + (o ? '' : R(48, 79, 12, 9, 2, '#fff')) },
+    { id: 'raccoon', zone: 1, move: 'chase', name: 'Balloon Raccoon', q: ['Better than the trash can. Slightly.', 'I used all of my birthday balloons for this.'], art: o => L('M60 46L34 20M60 46L62 14M60 46L88 20', INK, 2) + C(32, 16, 14, '#ff5c8a') + C(62, 13, 12, '#ffd24a') + C(90, 16, 14, '#5cc8ff') + P('M28 60L26 38l18 10ZM92 60l2-22-18 10Z', '#777189') + C(60, 78, 35, '#a7a2b8') + P('M26 74q16-18 34 0q18-18 34 0q-4 16-20 12l-14-6-14 6q-16 4-20-12Z', '#4c4660') + eye(44, 74) + eye(76, 74) + mouth(60, 94, 13, o) },
+    { id: 'cloud', zone: 2, move: 'drop', name: 'Hungry Cloud Doug', q: ['There is now a 100% chance of crumbs.', 'I am made of water. It got soggy fast.'], art: o => P('M24 92Q0 90 6 68Q8 50 28 52Q30 22 58 26Q80 14 90 42Q116 42 114 68Q116 92 92 92Z', '#fff') + eye(44, 54) + eye(76, 54) + mouth(60, 70, 18, o) },
+    { id: 'plane', zone: 2, move: 'lunge', name: 'Snack Airlines Flight 12', q: ['We ran out of tiny pretzels, so thank you.', 'Please return your rocket to the upright position. Gulp.'], art: o => P('M4 74L40 54v18ZM116 74L80 54v18Z', '#5b9df0') + P('M52 24L60 2l8 22Z', '#5b9df0') + C(60, 62, 38, '#eef4fb') + P('M34 46q26-18 52 0l-4 14H38Z', '#8fdcff') + dots([[50, 51], [70, 51]], 5, INK) + mouth(60, 72, 19, o) },
+    { id: 'dragon', zone: 2, move: 'chase', name: 'Dragon Who Skipped Lunch', q: ['I toasted it first. I am not a monster.', 'Knights are chewier.'], art: o => P('M30 50Q6 20 2 58l14-4 2 14 14-4ZM90 50q24-30 28 8l-14-4-2 14-14-4Z', '#ffb52e') + P('M36 32L30 8l18 14ZM84 32L90 8 72 22Z', '#fff0c9') + C(60, 62, 38, '#4bbf6b') + E(60, 80, 28, 18, '#a8ebb0') + eye(44, 48) + eye(76, 48) + dots([[52, 70], [68, 70]], 3, INK) + mouth(60, 80, 18, o) },
+    { id: 'astro', zone: 3, move: 'drop', name: 'Astronaut Linda', q: ['I have eaten from a tube for six months. I cried a little.', 'Houston, we have a sandwich.'], art: o => R(22, 78, 76, 38, 14, '#dfe6ef') + C(60, 54, 44, '#fff') + C(60, 56, 34, '#a86f48') + P('M28 46q32-34 64 0q-32-8-64 0Z', '#3b2415') + eye(47, 54) + eye(73, 54) + mouth(60, 70, 14, o) + `<circle cx="60" cy="56" r="34" fill="none"/>` },
+    { id: 'alien', zone: 3, move: 'chase', name: 'Zorp', q: ['We come in peace. We leave full.', 'On my planet this is a hat. A delicious hat.'], art: o => L('M46 24L36 6M74 24l10-18') + C(36, 7, 6, '#ff6fb1') + C(84, 7, 6, '#ff6fb1') + P('M60 18Q106 18 100 60Q94 104 60 108Q26 104 20 60Q14 18 60 18Z', '#8be04e') + eye(38, 50, 11) + eye(60, 42, 11) + eye(82, 50, 11) + mouth(60, 74, 18, o) },
+    { id: 'cow', zone: 3, move: 'lunge', name: 'Space Cow', q: ['Moooon.', 'I jumped over the moon for this. Worth it.'], art: o => P('M22 40Q2 34 6 52q12 10 22 0ZM98 40q20-6 16 12q-12 10-22 0Z', '#fff') + P('M36 26Q28 8 40 6q0 10 8 16ZM84 26q8-18-4-20q0 10-8 16Z', '#ffe6bd') + C(60, 58, 38, '#fff') + P('M70 24q26 4 26 34q-18 6-24-8q-8-14-2-26Z', INK, NS) + E(60, 82, 32, 20, '#ffb3c6') + eye(44, 50) + eye(76, 50) + dots([[48, 74], [72, 74]], 3, INK) + mouth(60, 84, 16, o) },
+    { id: 'mouse', zone: 4, move: 'drop', name: 'The Moon Mouse', q: ['I have only had moon cheese for 900 years. Finally, a menu.', 'Squeak. That means more please.'], art: o => C(28, 32, 23, '#b9b4cc') + C(92, 32, 23, '#b9b4cc') + C(28, 32, 13, '#ffb3c6') + C(92, 32, 13, '#ffb3c6') + C(60, 66, 38, '#cfcadf') + eye(45, 56) + eye(75, 56) + C(60, 69, 6, '#ff6f91') + mouth(60, 80, 16, o) },
+    { id: 'vacuum', zone: 4, move: 'chase', name: 'Lost Robot Vacuum', q: ['CRUMBS DETECTED. CRUMBS DELETED.', 'I have been trying to find the living room since Tuesday.'], art: o => C(60, 60, 48, '#454159') + C(60, 60, 38, '#645f7d') + R(36, 34, 48, 22, 9, '#9ff5e0') + dots([[50, 45], [70, 45]], 4, INK) + mouth(60, 66, 20, o) + C(60, 22, 5, '#ff5c5c') },
+    { id: 'comet', zone: 4, move: 'lunge', name: 'Halley the Hungry Comet', q: ['I only eat once every 76 years. Thank you for being here.', 'Fast food!'], art: o => P('M40 34L12 2l32 14 4-16 14 16 14-14 2 18 28-14-22 30Z', '#ffd24a') + C(60, 68, 38, '#7ad0ff') + dots([[34, 78], [84, 84], [82, 50]], 5, '#4aa3dd') + eye(46, 60) + eye(74, 60) + mouth(60, 78, 18, o) },
+    { id: 'planet', zone: 5, move: 'drop', name: 'Planet Nom', q: ['I am 40,000 miles wide and I am STILL hungry.', 'You are in my belly now. There is a gift shop.'], art: o => L('M22 80C-14 104 2 112 44 92C92 70 128 30 112 24Q106 22 96 32', INK, 11) + L('M22 80C-14 104 2 112 44 92C92 70 128 30 112 24Q106 22 96 32', '#b18cff', 6) + C(60, 60, 42, '#ff9d5c') + L('M22 44q38 12 76 0M20 74q12 6 20 6M100 74q-12 6-20 6', '#ffd0a3', 6) + eye(44, 48) + eye(76, 48) + mouth(60, 66, 20, o) },
+    { id: 'hole', zone: 5, move: 'chase', name: 'Gary the Black Hole', q: ['I eat everything. But I ENJOYED this.', 'Do not feel bad. Last week I ate a whole galaxy and a sock.'], art: o => E(60, 62, 58, 30, '#ff8cc3') + E(60, 62, 48, 23, '#ffd24a') + C(60, 60, 35, '#20102c') + eye(47, 50) + eye(73, 50) + (o ? mouth(60, 66, 17, 1) : L('M46 70q14 12 28 0', '#fff', 4)) },
+    { id: 'shark', zone: 5, move: 'lunge', name: 'Space Shark', q: ['Do not ask how I got up here. Chomp.', 'Tastes like Tuesday.'], art: o => P('M60 28L64 0q18 12 16 34Z', '#5c86a8') + P('M22 70L0 88l28 4ZM98 70l22 18-28 4Z', '#5c86a8') + P('M60 18Q100 28 100 66Q96 108 60 110Q24 108 20 66Q20 28 60 18Z', '#7eaccf') + P('M26 74q34-20 68 0q-6 34-34 34T26 74Z', '#eef6fb', NS) + eye(42, 52) + eye(78, 52) + mouth(60, 76, 22, o) },
+    { id: 'you', zone: 9, name: 'YOU', q: ['You flew it to the end of the universe. You earned this snack.', 'Best rocket you ever tasted.'], art: o => C(60, 66, 40, '#e2a878') + P('M18 54Q18 14 60 14T102 54q-42-14-84 0Z', '#e8433f') + P('M60 14l-8-10h16Z', '#ffd24a') + P('M14 54q46-18 92 0q-46 10-92 0Z', '#b82e2b') + eye(45, 66) + eye(75, 66) + mouth(60, 82, 17, o) + R(104, 40, 6, 74, 3, '#cfd6df') + E(107, 34, 10, 14, '#cfd6df') }
+  ];
+  const eaterById = id => EATERS.find(e => e.id === id);
+
+  const ITEMS = {
+    can: svg(40, 40, R(9, 5, 22, 31, 5, '#ff9d2e') + R(9, 14, 22, 12, 0, '#fff') + P('M21 11l-7 11h5l-2 8 9-12h-5Z', '#ff9d2e'), 3),
+    cookie: svg(40, 40, C(20, 20, 14, '#d99a55') + dots([[15, 15], [25, 17], [18, 26], [27, 26]], 2.6, '#6b3a1c'), 3),
+    box: svg(40, 40, L('M14 12q0-8 6-8t6 8') + R(4, 11, 32, 24, 5, '#3aa0ff') + L('M4 21h32', '#fff', 3) + R(17, 18, 6, 6, 1, '#ffd24a'), 3)
+  };
+  const DECO = {
+    jar: svg(100, 90, R(0, 76, 100, 12, 3, '#b87430') + R(10, 28, 30, 48, 7, '#ffb3d1') + R(12, 20, 26, 10, 3, '#fff') + R(56, 38, 34, 38, 7, '#a5d66b') + R(58, 30, 30, 10, 3, '#ef3b4e'), 2),
+    pan: svg(100, 90, L('M50 0v30', INK, 5) + C(50, 58, 29, '#6d688a') + C(50, 58, 21, '#8e8aa6'), 2),
+    kite: svg(100, 90, P('M50 2L78 34 50 72 22 34Z', '#ff8cc3') + L('M50 2v70M22 34h56M50 72q14 8 4 16', INK, 2), 2),
+    cloud: svg(140, 80, P('M26 70Q2 68 8 48Q12 34 32 38Q36 10 66 16Q92 6 100 34Q132 34 130 54Q128 70 104 70Z', '#fff', 'stroke="none" opacity=".85"'), 2),
+    planet: svg(100, 100, C(50, 50, 28, '#8f7bff') + L('M26 42q24 8 48 0M24 58q26 8 52 0', '#c3b6ff', 5) + L('M22 62Q-4 80 14 80Q50 80 88 40Q98 24 74 32', '#ffd24a', 6), 2),
+    ring: svg(100, 100, C(50, 50, 30, '#e6a549') + C(50, 50, 13, '#1d0f35'), 2),
+    moon: svg(300, 300, C(150, 150, 140, '#ffe07a') + E(100, 90, 26, 20, '#e8bf4a') + E(200, 130, 34, 28, '#e8bf4a') + E(120, 190, 22, 18, '#e8bf4a') + E(190, 220, 16, 13, '#e8bf4a') + E(66, 150, 12, 10, '#e8bf4a'), 1.5),
+    fridge: svg(300, 420, R(10, 10, 280, 400, 26, '#dff3f7') + L('M10 150h280') + R(250, 60, 14, 64, 6, '#9fb6c2') + R(250, 180, 14, 90, 6, '#9fb6c2') + R(50, 50, 90, 60, 4, '#fff') + L('M70 92l24-30 24 30Z', '#ef3b4e', 5) + C(95, 46, 6, '#ff5c8a') + R(60, 190, 120, 70, 4, '#ffe45c') + L('M76 212h88M76 228h70M76 244h80', INK, 3) + C(120, 188, 6, '#3aa0ff'), 1.5),
+    plate: svg(300, 90, R(0, 40, 300, 50, 4, '#b87430') + E(150, 40, 100, 16, '#fff') + E(150, 37, 62, 8, '#e6edf5'), 2)
+  };
+
+  /* ---------- The trip ---------- */
+  const ZONES = [
+    { at: 0, ft: 1, name: 'The Kitchen', say: 'Watch out for the dog.', sky: ['#ffe6bd', '#ffc98f'], deco: ['jar', 'pan'], gap: 1.75 },
+    { at: 2400, ft: 14, name: 'The Backyard', say: 'Steve saw you.', sky: ['#a6e3ff', '#d7f6c8'], deco: ['kite', 'cloud'], gap: 1.45 },
+    { at: 7000, ft: 2000, name: 'The Clouds', say: 'One of these is hungry.', sky: ['#5bb4f5', '#bfe6ff'], deco: ['cloud', 'cloud'], gap: 1.25 },
+    { at: 12500, ft: 330000, name: 'Space', say: 'No gravity. No table manners.', sky: ['#1d1a4f', '#46439c'], deco: ['planet'], gap: 1.1 },
+    { at: 18500, ft: 1.26e9, name: 'The Moon', say: 'Yes, it is cheese.', sky: ['#1b1036', '#4b2a78'], deco: ['ring', 'planet'], gap: 1.02 },
+    { at: 25500, ft: 7.4e11, name: 'Way Too Far', say: 'Even the planets are peckish.', sky: ['#2b0d3a', '#7a2a66'], deco: ['ring', 'planet'], gap: .94 }
+  ];
+  const END = 31000, END_FT = 2.6e26;
+  const zoneAt = d => { let z = 0; ZONES.forEach((q, i) => { if (d >= q.at) z = i; }); return z; };
+  function feet(d) {
+    if (d <= 0) return 0;
+    const z = zoneAt(d), a = ZONES[z], b = ZONES[z + 1] || { at: END, ft: END_FT };
+    const t = clamp((d - a.at) / (b.at - a.at), 0, 1);
+    return a.ft * Math.pow(b.ft / a.ft, t);
+  }
+  function far(d) {
+    const f = feet(d), mi = f / 5280, ly = mi / 5.879e12;
+    const n = v => v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(0) : v.toFixed(1);
+    const big = v => v >= 1e12 ? n(v / 1e12) + ' trillion' : v >= 1e9 ? n(v / 1e9) + ' billion' : v >= 1e6 ? n(v / 1e6) + ' million' : n(v);
+    if (d >= END) return 'The end of the universe';
+    return mi < 1 ? Math.floor(f).toLocaleString('en-US') + (Math.floor(f) === 1 ? ' foot' : ' feet') : ly < 1 ? big(mi) + ' miles' : big(ly) + ' light years';
+  }
+
+  const RECIPES = [
+    { id: 'lunch', name: 'The Lunchbox', hint: 'A sandwich with chips and a soda.', ok: r => has(r, 'sand') && r.wings === 'chip' && r.engine === 'soda' },
+    { id: 'salad', name: 'Fruit Salad', hint: 'Fruit on top, a huge fruit in the middle, and long yellow wings.', ok: r => ['berry', 'pine'].includes(r.nose) && has(r, 'melon') && r.wings === 'banana' },
+    { id: 'brekky', name: 'Breakfast Blaster', hint: 'A stack from the griddle, sizzling wings, and a pilot with a shell.', ok: r => has(r, 'pancake') && r.wings === 'bacon' && r.pilot === 'egg' },
+    { id: 'party', name: 'Party Rocket', hint: 'Everything you need to sing Happy Birthday.', ok: r => has(r, 'cake') && r.engine === 'candle' },
+    { id: 'hot', name: 'Mouth On Fire', hint: 'The two spiciest things in the kitchen.', ok: r => r.nose === 'chili' && r.engine === 'sauce' },
+    { id: 'yuck', name: 'Nobody Asked For This', hint: 'A green tree, a very old cake, and leafy wings.', ok: r => r.nose === 'broc' && has(r, 'fruitcake') && r.wings === 'lettuce' },
+    { id: 'movie', name: 'Movie Night', hint: 'A cheesy triangle with a crunchy, buttery engine.', ok: r => r.nose === 'pizza' && r.engine === 'pop' },
+    { id: 'triple', name: 'Triple Trouble', hint: 'The same body three times.', ok: r => r.b1 && r.b1 === r.b2 && r.b2 === r.b3 }
+  ];
+  function has(r, id) { return bodies(r).includes(id); }
+
+  /* ---------- Save ---------- */
+  const KEY = 'snack_rocket_save_v1';
+  const S = { crumbs: 0, best: 0, flights: 0, wins: 0, muted: false, owned: {}, eaters: {}, recipes: {}, zone: 0, rocket: { nose: 'cone', b1: 'sand', b2: 'burger', b3: '', wings: 'chip', engine: 'beans', pilot: 'grape' } };
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (old && typeof old === 'object') {
+      ['crumbs', 'best', 'flights', 'wins', 'zone'].forEach(k => { if (Number.isFinite(old[k]) && old[k] >= 0) S[k] = old[k]; });
+      ['owned', 'eaters', 'recipes'].forEach(k => { if (old[k] && typeof old[k] === 'object') S[k] = old[k]; });
+      S.muted = !!old.muted;
+      if (old.rocket) SLOTS.forEach(([slot, kind]) => { const id = old.rocket[slot]; if (food(kind, id) || (!id && (slot === 'b2' || slot === 'b3'))) S.rocket[slot] = id || ''; });
+    }
+  } catch (e) { /* no save, start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  const owns = (kind, f) => f.cost === 0 || !!S.owned[kind + ':' + f.id];
+
+  /* ---------- Sound ---------- */
+  let ac = null, rumble = null;
+  function actx() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f1, f2, len, type = 'sine', vol = .15, delay = 0) {
+    if (S.muted) return; const c = actx(); if (!c) return;
+    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + .02);
+  }
+  let noiseBuf = null;
+  function noise(c) {
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s;
+  }
+  function hiss(len, freq, vol = .2) {
+    if (S.muted) return; const c = actx(); if (!c) return;
+    const s = noise(c), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + len);
+  }
+  function startRumble() {
+    stopRumble(); if (S.muted) return; const c = actx(); if (!c) return;
+    const s = noise(c), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = .09;
+    s.connect(f).connect(g).connect(c.destination); s.start(); rumble = s;
+  }
+  function stopRumble() { if (rumble) { try { rumble.stop(); } catch (e) { /* already stopped */ } rumble = null; } }
+  const SFX = {
+    tap: () => tone(500, 700, .07, 'triangle', .1),
+    buy: () => [523, 659, 784].forEach((f, i) => tone(f, f, .14, 'triangle', .14, i * .08)),
+    no: () => tone(200, 140, .2, 'square', .06),
+    cookie: () => tone(900, 1300, .08, 'sine', .1),
+    can: () => { hiss(.35, 5000, .15); tone(400, 900, .25, 'triangle', .1); },
+    shield: () => tone(300, 800, .3, 'triangle', .14),
+    nom: () => { hiss(.12, 900, .5); setTimeout(() => hiss(.12, 700, .5), 120); tone(180, 90, .2, 'square', .08); },
+    burp: () => { tone(130, 62, .55, 'sawtooth', .22); tone(97, 48, .6, 'square', .1); },
+    toot: () => { tone(170, 90, .3, 'sawtooth', .12); tone(140, 70, .4, 'sawtooth', .1, .32); },
+    boing: () => tone(180, 620, .28, 'sine', .2),
+    ow: () => tone(700, 300, .25, 'triangle', .15),
+    beep: hi => tone(hi ? 880 : 440, hi ? 880 : 440, hi ? .4 : .16, 'square', .07),
+    zone: () => [392, 523, 659, 784].forEach((f, i) => tone(f, f, .18, 'triangle', .13, i * .1)),
+    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .25, 'triangle', .16, i * .14))
+  };
+
+  /* ---------- Rocket maths ---------- */
+  function specs(r) {
+    const parts = SLOTS.map(([s, k]) => r[s] && food(k, r[s])).filter(Boolean);
+    const sum = k => parts.reduce((a, p) => a + (p[k] || 0), 0);
+    const perks = new Set(parts.map(p => p.perk).filter(Boolean));
+    const recipe = RECIPES.find(q => q.ok(r)) || null;
+    return {
+      speed: 300 + sum('zoom') * 26 - sum('weight') * 12, fuel: sum('fuel') + (recipe ? 4 : 0), steer: sum('steer'), bites: sum('bites') + (recipe ? 1 : 0),
+      yum: clamp(sum('yum'), 0, 12), perks, recipe
+    };
+  }
+  function rocketName(r) {
+    const s = specs(r);
+    if (s.recipe) return s.recipe.name;
+    const b = bodies(r).map(id => food('body', id).word);
+    const heart = b.length === 1 ? b[0] : b[0] === b[1] ? 'Double ' + b[0] : b[0] + ' ' + b[b.length - 1];
+    return `${pilotName(r)}'s ${food('engine', r.engine).word} ${food('nose', r.nose).word} ${heart}`;
+  }
+  const pilotName = r => food('pilot', r.pilot).word;
+
+  /* ---------- Kitchen screen ---------- */
+  let tab = 'nose';
+  function drawStats() {
+    const s = specs(S.rocket), bar = (n, v, c) => `<div class="stat"><span>${n}</span><div class="bar"><i style="--c:${c};width:${clamp(v, 4, 100)}%"></i></div></div>`;
+    $('stats').innerHTML = bar('Speed', (s.speed - 240) / 2.9, '#ff5a4d') + bar('Fuel', (s.fuel - 12) * 3.2, '#ff9d2e') + bar('Steering', s.steer * 13, '#3aa0ff') + bar(`Bites: ${s.bites}`, s.bites * 9, '#4bbf6b') + bar('Tastiness', s.yum * 8.4, '#ff6fb1');
+    $('rname').textContent = rocketName(S.rocket);
+    $('recipe').hidden = !s.recipe;
+    if (s.recipe) $('recipe').textContent = `⭐ Secret recipe! 1 extra bite and more fuel.`;
+  }
+  function drawBuild() {
+    $('crumbs').textContent = S.crumbs; $('muteBtn').textContent = S.muted ? '🔇' : '🔊';
+    $('preview').innerHTML = rocketSVG(S.rocket);
+    drawStats();
+    $('tabs').innerHTML = SLOTS.map(([s, , n]) => `<button class="tab" type="button" data-tab="${s}" aria-pressed="${s === tab}">${n}</button>`).join('');
+    const kind = kindOf(tab), [w, h] = BOX[kind], cur = S.rocket[tab];
+    let html = tab === 'b2' || tab === 'b3' ? `<button class="food" type="button" data-food="" aria-pressed="${!cur}"><svg viewBox="0 0 100 62"><rect x="8" y="6" width="84" height="50" rx="12" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="8 7"/></svg><b>Nothing</b><small>Shorter rockets are harder to hit.</small></button>` : '';
+    html += FOODS[kind].map(f => {
+      const own = owns(kind, f);
+      return `<button class="food ${own ? '' : 'locked'} ${!own && S.crumbs < f.cost ? 'poor' : ''}" type="button" data-food="${f.id}" aria-pressed="${cur === f.id}">${svg(w, h, f.art)}<b>${f.name}</b><small>${f.say}</small>${own ? '' : `<span class="price">🍪 ${f.cost}</span>`}</button>`;
+    }).join('');
+    $('foods').innerHTML = html;
+  }
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; SFX.tap(); drawBuild(); $('tabs').querySelector(`[data-tab="${tab}"]`).focus({ preventScroll: true }); } };
+  $('preview').onclick = e => { const g = e.target.closest('[data-slot]'); if (g) { tab = g.dataset.slot; SFX.tap(); drawBuild(); } };
+  $('foods').onclick = e => {
+    const b = e.target.closest('[data-food]'); if (!b) return;
+    const kind = kindOf(tab), id = b.dataset.food, f = id && food(kind, id);
+    if (f && !owns(kind, f)) {
+      if (S.crumbs < f.cost) {
+        SFX.no(); const p = b.querySelector('.price'), need = f.cost - S.crumbs;
+        p.textContent = `Need ${need} more 🍪`; return;
+      }
+      S.crumbs -= f.cost; S.owned[kind + ':' + id] = 1; SFX.buy();
+    } else SFX.tap();
+    S.rocket[tab] = id; save(); drawBuild();
+    const again = $('foods').querySelector(`[data-food="${id}"]`); if (again) again.focus({ preventScroll: true });
+  };
+  $('mixBtn').onclick = () => {
+    SLOTS.forEach(([slot, kind]) => { S.rocket[slot] = pick(FOODS[kind].filter(f => owns(kind, f))).id; });
+    if (Math.random() < .35) S.rocket.b3 = ''; if (!S.rocket.b3 && Math.random() < .3) S.rocket.b2 = '';
+    SFX.boing(); save(); drawBuild();
+  };
+  $('muteBtn').onclick = () => { S.muted = !S.muted; save(); drawBuild(); SFX.tap(); };
+  $('launchBtn').onclick = () => startFlight();
+  $('bookBtn').onclick = () => openBook();
+
+  /* ---------- Pop-ups ---------- */
+  let onClose = null, lastFocus = null;
+  function openModal(html, close, wide) {
+    if ($('modal').hidden) lastFocus = document.activeElement;
+    $('box').className = 'box' + (wide ? ' wide' : ''); $('box').innerHTML = html; $('modal').hidden = false; $('modal').scrollTop = 0; onClose = close;
+    $('box').focus({ preventScroll: true });
+  }
+  function closeModal() { $('modal').hidden = true; const f = onClose; onClose = null; if (f) f(); else if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
+  $('modal').addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const all = [...$('box').querySelectorAll('button')]; if (!all.length) return;
+    const i = all.indexOf(document.activeElement);
+    if (e.shiftKey ? i <= 0 : i === all.length - 1) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
+  });
+  function openBook() {
+    SFX.tap();
+    const met = EATERS.filter(e => S.eaters[e.id]).length, known = RECIPES.filter(r => S.recipes[r.id]).length;
+    openModal(`<h2>Who Ate My Rocket?</h2><p>${met} of ${EATERS.length} found. Best flight: <b>${S.best ? far(S.best) : 'none yet'}</b></p>
+      <div class="album">${EATERS.map(e => { const y = S.eaters[e.id]; return `<div class="${y ? '' : 'no'}">${svg(120, 120, e.art(0))}${y ? `${e.name}<br>× ${y}` : '???'}</div>`; }).join('')}</div>
+      <h2>Secret Recipes</h2><p>${known} of ${RECIPES.length} flown. A recipe gives 1 extra bite, more fuel and 15 cookies the first time.</p>
+      <div class="cards">${RECIPES.map(r => `<div class="${S.recipes[r.id] ? 'yes' : ''}"><b>${S.recipes[r.id] ? '⭐ ' + r.name : '???'}</b><br>${r.hint}</div>`).join('')}</div>
+      <div class="btns"><button class="big" type="button" id="mClose">Close</button></div>`, null, true);
+    $('mClose').onclick = closeModal;
+  }
+
+  /* ---------- Flight ---------- */
+  const cv = $('cv'), cx = cv.getContext('2d');
+  const W = 480; let H = 760, scale = 1;
+  const imgs = {};
+  function load(key, src) {
+    return new Promise(res => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); imgs[key] = i; });
+  }
+  const ready = Promise.all([
+    ...EATERS.flatMap(e => [load(e.id + 0, svg(120, 120, e.art(0), 3)), load(e.id + 1, svg(120, 120, e.art(1), 3))]),
+    ...Object.keys(ITEMS).map(k => load(k, ITEMS[k])), ...Object.keys(DECO).map(k => load(k, DECO[k]))
+  ]);
+  function resize() {
+    if ($('flight').hidden) return;
+    const vw = innerWidth, vh = innerHeight, w = Math.min(vw, vh * .75);
+    $('screen').style.width = w + 'px';
+    H = W * vh / w; const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(vh * dpr); scale = cv.width / W;
+    if (F) F.y = H * .68;
+  }
+  addEventListener('resize', resize);
+
+  const RS = .54; // rocket size in flight
+  let F = null, raf = 0, last = 0;
+
+  async function startFlight() {
+    if (F) return;
+    const r = Object.assign({}, S.rocket), s = specs(r);
+    F = {
+      r, s, state: 'count', t: 0, d: 0, zone: 0, shake: 0, count: 4, x: W / 2, tx: W / 2, y: H * .68, vx: 0, h: rocketH(r) * RS,
+      speed: s.speed, fuel: s.fuel, maxFuel: s.fuel, bites: s.bites, safe: 0, shield: s.perks.has('shield'), spiky: s.perks.has('spiky'),
+      boost: 0, burp: 1, got: 0, spawn: 2.2, canIn: 4.5, cookieIn: 1.5, boxIn: rnd(13, 18), popIn: 4, glide: s.perks.has('glide') ? 5 : 0,
+      eaters: [], items: [], bits: [], texts: [], deco: [], stars: Array.from({ length: 50 }, () => [rnd(0, W), rnd(0, 1200), rnd(1, 2.6)]),
+      decoIn: 60, banner: null, jolt: 0, end: null, paused: false, wave: null, moonY: null
+    };
+    actx();
+    $('flight').hidden = false; $('launchbar').hidden = true; document.documentElement.style.overflow = 'hidden';
+    resize();
+    const me = F;
+    await Promise.all([ready, load('rocket', rocketSVG(r, 2))]);
+    if (F !== me) return;
+    const c = document.createElement('canvas'); c.width = RW * 2; c.height = rocketH(r) * 2;
+    c.getContext('2d').drawImage(imgs.rocket, 0, 0, c.width, c.height); F.sprite = c;
+    last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); $('burp').textContent = 'SHAKE!';
+    $('burp').focus({ preventScroll: true });
+  }
+  function leaveFlight() {
+    cancelAnimationFrame(raf); stopRumble(); F = null;
+    $('flight').hidden = true; $('launchbar').hidden = false; document.documentElement.style.overflow = ''; drawBuild();
+    $('launchBtn').focus({ preventScroll: true });
+  }
+  function pause() {
+    if (!F || F.paused || !F.sprite || F.state === 'done') return;
+    F.paused = true; stopRumble(); keys.l = keys.r = false;
+    openModal(`<h2>Paused</h2><p>The rocket is holding very still. Nobody eat it.</p><div class="btns"><button class="big" type="button" id="mGo">Keep flying</button><button class="big alt" type="button" id="mSound">${S.muted ? 'Sound: off' : 'Sound: on'}</button><button class="big alt" type="button" id="mQuit">Back to kitchen</button></div>`,
+      () => { if (!F) return; F.paused = false; last = performance.now(); if (F.state === 'fly') startRumble(); $('burp').focus({ preventScroll: true }); });
+    $('mGo').onclick = closeModal;
+    $('mSound').onclick = () => { S.muted = !S.muted; save(); $('mSound').textContent = S.muted ? 'Sound: off' : 'Sound: on'; };
+    $('mQuit').onclick = () => { S.crumbs += F.got; save(); onClose = null; $('modal').hidden = true; leaveFlight(); };
+  }
+  $('pauseBtn').onclick = pause;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+  const say = (x, y, txt, big) => { F.texts.push({ x: clamp(x, 70, W - 70), y, txt, t: 0, big }); if (F.texts.length > 8) F.texts.shift(); };
+  function puff(x, y, n, colors, sp, r = 7) {
+    for (let i = 0; i < n && F.bits.length < 240; i++) { const a = rnd(0, 6.28), v = rnd(.2, 1) * sp; F.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(.5, 1) * r, c: pick(colors), t: 0, life: rnd(.4, .9) }); }
+  }
+  function doBurp() {
+    if (!F || F.paused) return;
+    if (F.state === 'count') { if (F.t > .15) { F.shake = Math.min(24, F.shake + 1); F.jolt = .12; tone(300 + F.shake * 30, 350 + F.shake * 30, .06, 'triangle', .1); } return; }
+    if (F.state !== 'fly' || F.burp < 1) return;
+    F.burp = 0; F.wave = { t: 0 }; SFX.burp(); say(F.x, F.y - F.h * .7, pick(['BUUURP!', 'BRAAAP!', 'BWORP!', 'Excuse me!']), 1);
+    F.eaters.forEach(e => { if (!e.gone && Math.hypot(e.x - F.x, e.y - F.y) < 260) shoo(e, pick(['EWW!', 'GROSS!', 'PEE-YEW!', 'RUDE!'])); });
+  }
+  function shoo(e, txt) {
+    e.gone = 1; const a = Math.atan2(e.y - F.y, e.x - F.x || .1); e.vx = Math.cos(a) * 520; e.vy = Math.sin(a) * 420; e.spin = rnd(-9, 9); say(e.x, e.y - 30, txt);
+  }
+  function chompSprite(side) {
+    const c = F.sprite.getContext('2d'), y = rnd(.16, .82) * F.sprite.height, x = F.sprite.width / 2 + side * rnd(74, 92);
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
+    [[0, 0, 40], [-side * 14, -30, 24], [-side * 18, 4, 27], [-side * 8, 34, 24]].forEach(q => { c.beginPath(); c.arc(x + q[0], y + q[1], q[2], 0, 7); c.fill(); });
+    c.restore();
+  }
+  function hit(e) {
+    const side = Math.sign(e.x - F.x) || 1;
+    if (F.shield) { F.shield = false; F.safe = 1; SFX.boing(); shoo(e, 'CLONK!'); return; }
+    if (F.spiky) { F.spiky = false; F.safe = 1; SFX.ow(); shoo(e, 'OUCH! SPIKY!'); return; }
+    if (F.s.perks.has('bounce') && Math.random() < .4) { F.safe = .8; SFX.boing(); shoo(e, 'BOING!'); return; }
+    F.bites--; F.jolt = .35; SFX.nom(); puff(F.x + side * 20, F.y, 18, ['#e8b36b', '#ffd24a', '#ff8a80', '#fff0c9'], 260, 6);
+    if (F.bites <= 0) { finale(e.def); e.gone = 2; return; }
+    chompSprite(side); F.safe = F.s.perks.has('soft') ? 3 : 2; say(e.x, e.y - 40, pick(['NOM!', 'CHOMP!', 'YUM!', 'MMMF!']), 1);
+    if (F.s.perks.has('spice')) { F.boost = Math.max(F.boost, 1.6); say(F.x, F.y + 60, 'SPICY ZOOM!'); }
+    e.gone = 1; e.happy = 1; e.vx = side * 130; e.vy = 170; e.spin = 0;
+  }
+  function finale(def) {
+    F.state = 'eaten'; F.t = 0; stopRumble(); F.end = { def, x: F.x, y: H + 160 }; F.eaters.forEach(e => { if (!e.gone) { e.gone = 1; e.vx = (e.x < W / 2 ? -1 : 1) * 260; e.vy = 60; e.spin = 0; } });
+  }
+  function spawnEater() {
+    const pool = EATERS.filter(e => e.zone === F.zone || (e.zone === F.zone - 1 && Math.random() < .25)), def = pick(pool), hunger = F.s.yum / 12;
+    const e = { def, t: 0, r: 30, size: rnd(72, 86), spin: 0, a: 0, gone: 0, seed: rnd(0, 6) };
+    if (def.move === 'drop') { e.x = Math.random() < .3 + hunger * .3 ? clamp(F.x + rnd(-60, 60), 40, W - 40) : rnd(40, W - 40); e.y = -60; e.vy = rnd(150, 200) + F.zone * 16; e.home = 14 + hunger * 45; }
+    else if (def.move === 'lunge') { e.side = Math.random() < .5 ? -1 : 1; e.x = W / 2 + e.side * (W / 2 + 10); e.y = rnd(.2, .6) * H; e.wait = 1.05 - F.zone * .05; }
+    else { e.x = Math.random() < .5 ? 40 : W - 40; e.y = -50; e.home = 55 + hunger * 55 + F.zone * 6; e.vy = 125 + F.zone * 12; }
+    F.eaters.push(e);
+  }
+
+  function step(dt) {
+    F.t += dt; F.jolt = Math.max(0, F.jolt - dt);
+    F.bits.forEach(b => { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; }); F.bits = F.bits.filter(b => b.t < b.life);
+    F.texts.forEach(t => { t.t += dt; t.y -= 34 * dt; }); F.texts = F.texts.filter(t => t.t < 1.1);
+    if (F.wave && (F.wave.t += dt) > .5) F.wave = null;
+    if (F.banner && (F.banner.t += dt) > 2.6) F.banner = null;
+
+    if (F.state === 'count') {
+      const n = 3 - Math.floor(F.t); if (n !== F.count && n > 0) { F.count = n; SFX.beep(); }
+      if (F.t >= 3) { F.state = 'fly'; F.t = 0; F.boost = .6 + F.shake * .07; F.fuel += F.shake * .12; F.maxFuel = Math.max(F.maxFuel, F.fuel); SFX.beep(1); startRumble(); $('burp').textContent = 'BURP!'; F.banner = { t: 0, a: 'BLAST OFF!', b: F.shake > 14 ? 'Super shaken!' : ZONES[0].say }; }
+      return;
+    }
+    moveEaters(dt);
+    if (F.state === 'fly' || F.state === 'glide') fly(dt);
+    else if (F.state === 'arrive') { F.x += (W / 2 - F.x) * 3 * dt; scroll(240 * dt * Math.max(0, 1 - F.t / 2.2)); if (F.t > 2.3) { F.end = { def: eaterById('you'), x: W / 2, y: H + 160 }; F.state = 'eaten'; F.t = 0; } }
+    else if (F.state === 'eaten') {
+      const e = F.end, k = clamp(F.t / .9, 0, 1); e.x += (F.x - e.x) * 6 * dt; e.y = H + 160 + (F.y + 10 - H - 160) * k * k * (3 - 2 * k);
+      if (F.t > 1.15 && !e.shut) { e.shut = 1; SFX.nom(); setTimeout(() => SFX.nom(), 260); F.jolt = .4; puff(F.x, F.y - 20, 40, ['#e8b36b', '#ffd24a', '#ff8a80', '#fff0c9', '#6cc04a'], 420, 8); say(F.x, F.y - 120, 'GULP!', 1); }
+      if (F.t > 2 && !e.urp) { e.urp = 1; SFX.burp(); say(F.x, F.y - 90, 'urp.'); }
+      if (F.t > 2.7) results();
+    }
+  }
+  function scroll(px) {
+    F.d += px;
+    F.items.forEach(i => { i.y += px * (i.drift || .55); }); F.deco.forEach(q => { q.y += px * q.sp; }); F.deco = F.deco.filter(q => q.y < H + 320);
+    F.stars.forEach(s => { s[1] += px * .05 * s[2]; if (s[1] > H + 5) { s[1] = -5; s[0] = rnd(0, W); } });
+    F.decoIn -= px * .3;
+    if (F.decoIn < 0) { F.decoIn = rnd(90, 190); const size = rnd(80, 130); F.deco.push({ k: pick(ZONES[F.zone].deco), x: Math.random() < .5 ? rnd(-10, 90) : rnd(W - 90, W + 10), y: -140, size, sp: rnd(.22, .34) }); }
+  }
+  function moveEaters(dt) {
+    F.eaters.forEach(e => {
+      e.t += dt;
+      if (e.gone) { e.x += e.vx * dt; e.y += e.vy * dt; e.a += e.spin * dt; return; }
+      const dx = F.x - e.x;
+      if (e.def.move === 'drop') { e.y += e.vy * dt; e.x += (Math.sin(e.t * 2.4 + e.seed) * 55 + clamp(dx, -1, 1) * e.home) * dt; }
+      else if (e.def.move === 'chase') { e.y += e.vy * dt; e.x += clamp(dx * 2, -e.home, e.home) * dt; e.a = Math.sin(e.t * 5) * .15; }
+      else if (e.t < e.wait) { e.x += (W / 2 + e.side * (W / 2 - 18) - e.x) * 5 * dt; }
+      else { if (!e.go) { e.go = 1; const a = Math.atan2(F.y - e.y, dx); e.vx = Math.cos(a) * (330 + F.zone * 18); e.vy = Math.sin(a) * (330 + F.zone * 18); } e.x += e.vx * dt; e.y += e.vy * dt; }
+    });
+    F.eaters = F.eaters.filter(e => e.gone !== 2 && e.y < H + 90 && e.y > -220 && e.x > -120 && e.x < W + 120);
+  }
+  const keys = { l: false, r: false };
+  function fly(dt) {
+    const s = F.s, top = 230 + s.steer * 42;
+    if (keys.l || keys.r) F.tx = clamp(F.x + (keys.r - keys.l) * 90, 26, W - 26);
+    const want = clamp((F.tx - F.x) * 9, -top, top); F.vx += (want - F.vx) * Math.min(1, dt * 14); F.x = clamp(F.x + F.vx * dt, 26, W - 26);
+    F.safe = Math.max(0, F.safe - dt); F.boost = Math.max(0, F.boost - dt);
+    F.burp = Math.min(1, F.burp + dt / (s.perks.has('gassy') ? 4 : 6));
+    let sp = s.speed * (F.boost > 0 ? 2 : 1);
+    if (F.state === 'fly') {
+      F.fuel -= dt;
+      if (F.fuel <= 0) { F.fuel = 0; stopRumble(); SFX.toot(); F.state = 'glide'; F.glideT = F.glide || 1.2; F.banner = { t: 0, a: 'OUT OF FUEL!', b: F.glide ? 'Glide, waffles, glide!' : 'Uh oh. Somebody smells lunch.' }; }
+      const pf = food('engine', F.r.engine).puff;
+      for (let i = 0; i < (F.boost > 0 ? 3 : 1); i++) if (F.bits.length < 240) F.bits.push({ x: F.x + rnd(-7, 7), y: F.y + F.h / 2 - 6, vx: rnd(-40, 40) - F.vx * .15, vy: rnd(200, 320), r: rnd(4, 11), c: pick(pf), t: 0, life: rnd(.3, .6) });
+    } else { F.glideT -= dt; sp *= .7; if (F.glideT <= 0) { finale(pick(EATERS.filter(e => e.zone === F.zone))); return; } }
+    scroll(sp * dt);
+    const z = zoneAt(F.d);
+    if (z !== F.zone) { F.zone = z; F.banner = { t: 0, a: ZONES[z].name + '!', b: ZONES[z].say }; SFX.zone(); if (z === 4) F.deco.push({ k: 'moon', x: W * .72, y: -200, size: 300, sp: .25 }); }
+    if (F.d >= END) { F.d = END; F.state = 'arrive'; F.t = 0; F.won = true; F.items = []; F.eaters.forEach(e => shoo(e, 'AWW!')); stopRumble(); SFX.win(); F.banner = { t: 0, a: 'THE GREAT FRIDGE!', b: 'You reached the end of the universe!' }; return; }
+
+    if ((F.spawn -= dt) <= 0) { spawnEater(); F.spawn = ZONES[z].gap * rnd(.75, 1.25) * (1.18 - s.yum * .035); }
+    if ((F.canIn -= dt) <= 0) { F.canIn = rnd(4.6, 6.2); F.items.push({ k: 'can', x: rnd(50, W - 50), y: -40 }); }
+    if ((F.boxIn -= dt) <= 0) { F.boxIn = rnd(16, 24); F.items.push({ k: 'box', x: rnd(50, W - 50), y: -40 }); }
+    if ((F.cookieIn -= dt) <= 0) { F.cookieIn = rnd(2.4, 3.8); const x = rnd(60, W - 60), k = rnd(-1, 1) * 22; for (let i = 0; i < 4; i++) F.items.push({ k: 'cookie', x: clamp(x + k * i, 24, W - 24), y: -40 - i * 40 }); }
+    if (s.perks.has('popper') && (F.popIn -= dt) <= 0) { const e = F.eaters.find(q => !q.gone && q.y > 0 && Math.hypot(q.x - F.x, q.y - F.y) < 230); if (e) { F.popIn = 4; tone(900, 1500, .06, 'square', .08); puff(e.x, e.y, 10, ['#fff8dc', '#ffe999'], 200); shoo(e, 'POP!'); } }
+
+    F.items.forEach(i => {
+      const dx = F.x - i.x, dy = clamp(i.y, F.y - F.h * .42, F.y + F.h * .42) - i.y, dist = Math.hypot(dx, dy);
+      if (s.perks.has('magnet') && i.k === 'cookie' && dist < 170) { i.x += dx * 5 * dt; i.y += dy * 5 * dt; }
+      if (dist > 42) return;
+      i.got = 1;
+      if (i.k === 'cookie') { F.got++; SFX.cookie(); }
+      else if (i.k === 'can') { const add = s.perks.has('thirsty') ? 6 : 4.4; F.fuel = Math.min(F.maxFuel, F.fuel + add); if (F.state === 'glide') { F.state = 'fly'; startRumble(); } F.boost = Math.max(F.boost, .35); SFX.can(); say(i.x, i.y - 20, '+ FUEL'); }
+      else { F.shield = true; SFX.shield(); say(i.x, i.y - 20, 'LUNCHBOX SHIELD'); }
+    });
+    F.items = F.items.filter(i => !i.got && i.y < H + 50);
+    if (F.safe <= 0) for (const e of F.eaters) {
+      if (e.gone) continue;
+      const dy = clamp(e.y, F.y - F.h * .4, F.y + F.h * .4) - e.y, dx = clamp(e.x, F.x - 15, F.x + 15) - e.x;
+      if (dx * dx + dy * dy < e.r * e.r) { hit(e); break; }
+    }
+  }
+
+  const FONT = '"Comic Sans MS","Chalkboard SE","Baloo 2",system-ui,sans-serif';
+  function text(t, x, y, size, fill = '#fff', maxW = W - 30) {
+    cx.font = `700 ${size}px ${FONT}`; const w = cx.measureText(t).width; if (w > maxW) cx.font = `700 ${size * maxW / w}px ${FONT}`;
+    cx.lineWidth = size * .22; cx.strokeStyle = INK; cx.lineJoin = 'round'; cx.strokeText(t, x, y); cx.fillStyle = fill; cx.fillText(t, x, y);
+  }
+  const hex = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16));
+  const mix = (a, b, t) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * t)).join()})`; };
+  function draw() {
+    cx.setTransform(scale, 0, 0, scale, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const z = ZONES[F.zone], prev = ZONES[Math.max(0, F.zone - 1)], k = F.zone ? clamp((F.d - z.at) / 500, 0, 1) : 1;
+    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(prev.sky[0], z.sky[0], k)); g.addColorStop(1, mix(prev.sky[1], z.sky[1], k)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    if (F.jolt > 0 && !calm) cx.translate(rnd(-1, 1) * F.jolt * 16, rnd(-1, 1) * F.jolt * 16);
+    if (F.zone >= 3) { cx.fillStyle = '#fff'; cx.globalAlpha = F.zone === 3 ? k : 1; F.stars.forEach(s => cx.fillRect(s[0], s[1], s[2], s[2])); cx.globalAlpha = 1; }
+    F.deco.forEach(q => { const i = imgs[q.k], h = q.size * i.height / i.width; cx.globalAlpha = q.k === 'moon' ? 1 : .75; cx.drawImage(i, q.x - q.size / 2, q.y - h / 2, q.size, h); }); cx.globalAlpha = 1;
+    const off = F.d * .9; if (off < H) cx.drawImage(imgs.plate, W / 2 - 190, F.y + F.h / 2 - 53 + off, 380, 114);
+    if (F.won) { const fy = F.state === 'arrive' ? -430 + clamp(F.t / 1.8, 0, 1) * 480 : 50; cx.drawImage(imgs.fridge, W / 2 - 150, fy, 300, 420); }
+    F.items.forEach(i => { const s = i.k === 'cookie' ? 30 : 46; cx.save(); cx.translate(i.x, i.y); if (i.k !== 'cookie') { cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.arc(0, 0, 30, 0, 7); cx.fill(); } cx.drawImage(imgs[i.k], -s / 2, -s / 2, s, s); cx.restore(); });
+    F.bits.forEach(b => { cx.globalAlpha = 1 - b.t / b.life; cx.fillStyle = b.c; cx.beginPath(); cx.arc(b.x, b.y, b.r * (1 + b.t), 0, 7); cx.fill(); }); cx.globalAlpha = 1;
+    if (F.sprite && !(F.end && F.end.shut)) {
+      const w = RW * RS, wob = F.state === 'count' ? (F.jolt > 0 ? rnd(-3, 3) : 0) : 0;
+      cx.save(); cx.translate(F.x + wob, F.y); cx.rotate(F.state === 'eaten' ? Math.sin(F.t * 14) * .12 : F.vx * .0007);
+      if (F.safe > 0 && Math.floor(F.safe * 9) % 2) cx.globalAlpha = .45;
+      cx.drawImage(F.sprite, -w / 2, -F.h / 2, w, F.h); cx.globalAlpha = 1;
+      if (F.shield) { cx.strokeStyle = '#3aa0ff'; cx.lineWidth = 5; cx.fillStyle = 'rgba(120,200,255,.25)'; cx.beginPath(); cx.ellipse(0, 0, 54, F.h / 2 + 12, 0, 0, 7); cx.fill(); cx.stroke(); }
+      cx.restore();
+    }
+    if (F.wave) { cx.strokeStyle = '#8be04e'; cx.globalAlpha = 1 - F.wave.t * 2; cx.lineWidth = 16; cx.beginPath(); cx.arc(F.x, F.y, F.wave.t * 520, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    F.eaters.forEach(e => {
+      const near = Math.hypot(e.x - F.x, e.y - F.y) < 150, open = e.happy ? Math.floor(e.t * 7) % 2 : !e.gone && (near || Math.floor(e.t * 3) % 2);
+      const warn = e.def.move === 'lunge' && !e.go && !e.gone, s = e.size;
+      cx.save(); cx.translate(e.x + (warn && !calm ? rnd(-2, 2) : 0), e.y); cx.rotate(e.a); cx.drawImage(imgs[e.def.id + (open ? 1 : 0)], -s / 2, -s / 2, s, s); cx.restore();
+      if (warn) text('!', e.x - e.side * 52, e.y, 44, '#ffe45c');
+    });
+    if (F.end) { const e = F.end, s = 270, open = e.shut ? (F.t < 2 ? Math.floor(F.t * 8) % 2 : F.t < 2.35) : 1; cx.drawImage(imgs[e.def.id + (open ? 1 : 0)], e.x - s / 2, e.y - s / 2, s, s); }
+    F.texts.forEach(t => { cx.globalAlpha = clamp((1.1 - t.t) * 3, 0, 1); text(t.txt, t.x, t.y, t.big ? 32 : 21, t.big ? '#ffe45c' : '#fff', 300); }); cx.globalAlpha = 1;
+    if (F.state === 'count') {
+      text(String(Math.max(1, 3 - Math.floor(F.t))), W / 2, H * .3, 120, '#ffe45c'); text('Tap fast to shake the rocket!', W / 2, H * .3 + 88, 27);
+      cx.fillStyle = INK; cx.fillRect(W / 2 - 104, H * .3 + 116, 208, 26); cx.fillStyle = '#fff'; cx.fillRect(W / 2 - 100, H * .3 + 120, 200, 18); cx.fillStyle = '#8be04e'; cx.fillRect(W / 2 - 100, H * .3 + 120, 200 * F.shake / 24, 18);
+      if (S.flights < 3) text('Drag or use the arrow keys to steer', W / 2, H - 150, 21);
+    }
+    if (F.banner) { const a = clamp(F.banner.t * 5, 0, 1) * clamp((2.6 - F.banner.t) * 3, 0, 1); cx.globalAlpha = a; text(F.banner.a, W / 2, H * .27, 44, '#ffe45c'); text(F.banner.b, W / 2, H * .27 + 42, 22); cx.globalAlpha = 1; }
+  }
+  let shown = {};
+  const put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
+  function hud() {
+    put('hHeight', far(F.d)); put('hCrumbs', F.got); put('hBites', `Bites left: ${Math.max(0, F.bites)}`);
+    const f = F.fuel / F.maxFuel; $('hFuel').style.width = f * 100 + '%'; $('hFuel').style.setProperty('--c', f < .25 ? '#e8433f' : '#ff9d2e');
+    const p = F.state === 'count' ? F.shake / 24 : F.burp; $('burp').style.setProperty('--p', p * 100 + '%'); $('burp').classList.toggle('ready', p >= 1);
+  }
+  function loop(now) {
+    if (!F || F.state === 'done') return;
+    raf = requestAnimationFrame(loop);
+    if (F.paused) return;
+    let dt = Math.min(.1, (now - last) / 1000); last = now;
+    while (dt > 0 && F && F.state !== 'done') { step(Math.min(dt, 1 / 60)); dt -= 1 / 60; }
+    if (F && F.state !== 'done') { draw(); hud(); }
+  }
+
+  function results() {
+    const def = F.end.def, d = F.d, news = [], again = S.eaters[def.id];
+    F.state = 'done'; F.paused = true; stopRumble();
+    let pay = 5 + Math.round(d / 300); if (F.s.perks.has('bonus')) pay = Math.round(pay * 1.4);
+    S.flights++; S.eaters[def.id] = (again || 0) + 1;
+    if (!again) { pay += 5; news.push(`📖 New eater in your book! (+5 🍪)`); }
+    let firsts = 0; for (let z = S.zone + 1; z <= F.zone; z++) firsts += z * 5;
+    if (firsts) { pay += firsts; news.push(`🎉 First time reaching ${ZONES[F.zone].name.replace('The ', 'the ')}! (+${firsts} 🍪)`); }
+    S.zone = Math.max(S.zone, F.zone);
+    const rec = F.s.recipe; if (rec && !S.recipes[rec.id]) { S.recipes[rec.id] = 1; pay += 15; news.push(`⭐ Secret recipe: ${rec.name}! (+15 🍪)`); }
+    if (F.won) { if (!S.wins) { pay += 50; news.push('🏆 First trip to the end of the universe! (+50 🍪)'); } S.wins++; }
+    const best = d > S.best; if (best) { if (S.best) news.unshift('🚀 New best flight!'); S.best = d; }
+    S.crumbs += pay + F.got; save();
+    openModal(`<h2>${F.won ? 'You ate your own rocket!' : 'Eaten by ' + def.name + '!'}</h2><p class="far">${far(d)}</p>${best ? '' : `<p>Your best: ${far(S.best)}</p>`}
+      <div class="review">${svg(120, 120, def.art(0))}<div>${'⭐'.repeat(F.won ? 5 : 3 + (F.s.yum > 3) + (F.s.yum > 7))}<br>“${pick(def.q)}”</div></div>
+      <p>🍪 You earned <b>${pay + F.got}</b> cookies. You have <b>${S.crumbs}</b>.</p>${news.length ? `<ul class="news">${news.map(n => `<li>${n}</li>`).join('')}</ul>` : ''}
+      <div class="btns"><button class="big" type="button" id="mAgain">Fly again</button><button class="big alt" type="button" id="mBuild">Change my rocket</button></div>`, () => leaveFlight());
+    $('mBuild').onclick = closeModal;
+    $('mAgain').onclick = () => { onClose = null; $('modal').hidden = true; leaveFlight(); startFlight(); };
+  }
+
+  /* ---------- Controls ---------- */
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if (!F) return; actx();
+    if (F.state === 'count') doBurp();
+    if (!drag && e.pointerType !== 'mouse') { drag = { id: e.pointerId, x: e.clientX, from: F.x }; F.tx = F.x; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pointer already gone */ } }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!F || F.paused) return;
+    const r = cv.getBoundingClientRect(), k = W / r.width;
+    if (e.pointerType === 'mouse') { if (F.state !== 'count') F.tx = clamp((e.clientX - r.left) * k, 26, W - 26); }
+    else if (drag && drag.id === e.pointerId) { drag.from = clamp(drag.from + (e.clientX - drag.x) * k * 1.35, 26, W - 26); drag.x = e.clientX; F.tx = drag.from; }
+  });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (drag && drag.id === e.pointerId) drag = null; }));
+  $('burp').addEventListener('pointerdown', e => { e.preventDefault(); actx(); doBurp(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (!$('modal').hidden) closeModal(); else pause(); return; }
+    if (!F || F.paused) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') { keys.l = true; e.preventDefault(); }
+    else if (k === 'arrowright' || k === 'd') { keys.r = true; e.preventDefault(); }
+    else if (k === ' ' || (k === 'enter' && document.activeElement === $('burp'))) { if (document.activeElement === $('pauseBtn')) return; e.preventDefault(); if (!e.repeat) doBurp(); }
+    else if (k === 'p') pause();
+  });
+  addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') { keys.l = false; if (F) F.tx = F.x; } else if (k === 'arrowright' || k === 'd') { keys.r = false; if (F) F.tx = F.x; }
+  });
+  addEventListener('blur', () => { keys.l = keys.r = false; });
+  document.addEventListener('contextmenu', e => { if (F) e.preventDefault(); });
+
+  drawBuild();
+})();
+</script>
+</body>
+</html>
