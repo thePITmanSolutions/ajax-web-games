@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sock Detective</title>
+<style>
+  :root { --ink:#2a1f4a; --night:#2d2466; --night2:#5b3f9e; --lamp:#ffd84d; --paper:#fff8e1; --red:#e03150; --ok:#1f8a4c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: #5b3f9e; }
+  body {
+    min-height: 100vh; color: var(--ink); padding-top: 56px; position: relative;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: linear-gradient(var(--night), var(--night2) 700px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible { outline: 4px solid #35c6ff; outline-offset: 2px; }
+  svg { display: block; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 12px 48px; }
+  h1 { text-align: center; margin: 0 0 10px; font-size: clamp(32px, 7vw, 54px); color: var(--lamp); text-shadow: 3px 3px 0 #1a1340; }
+  h2 { margin: 0 0 8px; font-size: 22px; }
+  .panel { background: var(--paper); border-radius: 22px; padding: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .btn { border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 17px; background: var(--red); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .btn.alt { background: #e6dcff; color: var(--ink); }
+  .btn.gold { background: var(--lamp); color: var(--ink); }
+  .btn:disabled { background: #cfc8dc; color: #6a6280; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+
+  .dim { opacity: .22; filter: grayscale(1); }
+
+  /* title */
+  #title { max-width: 760px; margin: 0 auto; text-align: center; }
+  .parade { display: flex; justify-content: center; margin: 0 auto 6px; }
+  .parade svg { width: 24%; max-width: 150px; height: auto; margin: 0 -1%; }
+  .how { text-align: left; font-size: 16px; line-height: 1.45; margin: 10px 0 14px; padding-left: 26px; }
+  .how li { margin-bottom: 5px; }
+  .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 14px; }
+  .level { border: 4px solid #d9cdf5; background: #fff; border-radius: 18px; padding: 10px 6px; font-weight: 700; font-size: 17px; }
+  .level small { display: block; font-weight: 400; font-size: 14px; }
+  .level[aria-pressed=true] { border-color: var(--red); background: #ffe9ee; }
+  .rank { font-weight: 700; margin: 0 0 8px; }
+
+  /* top bar */
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; padding: 10px 14px; }
+  .bar .sock { width: 58px; flex: none; }
+  .bar .sock svg { width: 100%; height: auto; }
+  .bar .what { flex: 1 1 220px; }
+  .bar .what b { font-size: 19px; display: block; }
+  .bar .stars { font-size: 22px; white-space: nowrap; }
+  .say { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; padding: 8px 14px; min-height: 76px; }
+  .say svg { width: 58px; flex: none; height: auto; }
+  .say p { margin: 0; font-size: 17px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; grid-template-rows: auto 1fr; }
+  .cols .lineup { grid-column: 2; grid-row: 1 / span 2; }
+  /* the house */
+  .roof { height: 54px; background: #b5384f; clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .house { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #6b3f2a; padding: 8px; border-radius: 0 0 14px 14px; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .house.big { grid-template-columns: repeat(4, 1fr); }
+  .room { position: relative; border: 0; padding: 6px 4px 0; border-radius: 6px; overflow: hidden; background: linear-gradient(var(--w) 0 74%, #a8703f 74% 77%, #c98f58 77%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .room svg { width: 78%; max-width: 116px; height: auto; transition: transform .15s; }
+  .room:hover svg { transform: scale(1.06) rotate(-2deg); }
+  .room .nm { font-size: 14px; font-weight: 700; line-height: 1.15; padding: 2px 2px 5px; }
+  .room.done::after { content: '🔍'; position: absolute; top: 4px; right: 5px; font-size: 17px; }
+  .room.done svg { opacity: .75; }
+  .room.jig svg { animation: jig .45s; }
+  @keyframes jig { 25% { transform: rotate(-9deg) scale(1.1); } 50% { transform: rotate(9deg) scale(1.1); } 75% { transform: rotate(-5deg); } }
+
+  /* suspects */
+  .suspects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sus { position: relative; border: 4px solid #e2d6fb; background: #fff; border-radius: 16px; padding: 4px 4px 6px; font-weight: 700; font-size: 14px; line-height: 1.15; text-align: center; }
+  .sus svg { width: 100%; max-width: 130px; margin: 0 auto; height: auto; }
+  .sus:hover { border-color: #a58be0; }
+  .sus.ok { border-color: #58b980; } .sus.hmm { border-color: #f0a020; } .sus.fib { border-color: var(--red); background: #fff0f2; }
+  .tag { position: absolute; top: 5px; left: 5px; font-size: 13px; border-radius: 8px; padding: 2px 6px; background: var(--red); color: #fff; transform: rotate(-8deg); }
+  .sus .mark { position: absolute; top: 4px; right: 6px; font-size: 18px; }
+
+  .note { grid-column: 1; }
+  .note h3 { margin: 10px 0 4px; font-size: 17px; }
+  .note ul { list-style: none; padding: 0; margin: 0; }
+  .note li { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 15px; line-height: 1.3; }
+  .note li .ic { width: 38px; flex: none; }
+  .note li .ic svg { width: 38px; height: 38px; }
+  .none { opacity: .75; font-size: 15px; margin: 0; }
+  .accuse { width: 100%; margin-top: 14px; font-size: 20px; padding: 14px; }
+
+  /* dialogs */
+  .modal { position: fixed; inset: 0; z-index: 1100; background: rgba(20,12,50,.65); display: flex; padding: 12px; overflow: auto; }
+  .box { margin: auto; width: 100%; max-width: 560px; position: relative; animation: pop .25s; }
+  .box.wide { max-width: 760px; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .x { position: absolute; top: 10px; right: 10px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #e6dcff; font-weight: 700; font-size: 20px; }
+  .talk { display: grid; grid-template-columns: 170px 1fr; gap: 14px; }
+  .talk .who { border: 0; background: none; padding: 0; }
+  .talk .who svg { width: 100%; height: auto; }
+  .talk .who.boop svg { animation: jig .45s; }
+  .bubble { background: #fff; border: 3px solid #cbb9f2; border-radius: 16px; padding: 10px 12px; font-size: 17px; margin-bottom: 8px; line-height: 1.35; }
+  .bubble.fibbed { border-color: var(--red); background: #fff0f2; }
+  .bubble .btn { margin-top: 8px; font-size: 15px; padding: 9px 16px; }
+  .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+  .trait { background: #fff; border-radius: 12px; padding: 5px 3px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .trait svg { width: 44px; height: 44px; margin: 0 auto 2px; }
+  .qs { display: grid; gap: 8px; }
+  .qs .btn { text-align: left; border-radius: 16px; }
+  .marks { margin-top: 12px; }
+  .marks button { border: 3px solid #d9cdf5; background: #fff; border-radius: 999px; padding: 7px 13px; font-weight: 700; font-size: 15px; }
+  .marks button[aria-pressed=true] { border-color: var(--ink); background: #ffe88f; }
+  .proofs { display: grid; gap: 8px; margin: 10px 0; }
+  .proofs button { display: flex; gap: 10px; align-items: center; text-align: left; border: 3px solid #d9cdf5; background: #fff; border-radius: 16px; padding: 7px 10px; font-size: 15px; }
+  .proofs button:hover { border-color: var(--red); }
+  .proofs svg { width: 50px; height: 50px; flex: none; }
+  .center { text-align: center; }
+  .center > svg { margin: 0 auto; max-width: 100%; }
+  .stamp { display: inline-block; font-size: 34px; font-weight: 700; color: var(--red); border: 6px solid var(--red); border-radius: 14px; padding: 2px 18px; transform: rotate(-6deg); animation: stamp .35s; margin: 6px 0 12px; }
+  @keyframes stamp { from { transform: rotate(-6deg) scale(3); opacity: 0; } }
+  .why { text-align: left; background: #fff; border-radius: 16px; padding: 10px 14px 10px 32px; margin: 10px 0; font-size: 16px; line-height: 1.4; }
+  .big { font-size: 34px; }
+  .drawer { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 12px 0; }
+  .drawer div { background: #fff; border-radius: 14px; padding: 8px 4px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .drawer svg { width: 66px; height: auto; margin: 0 auto 4px; }
+  .drawer .no svg { filter: brightness(0); opacity: .18; }
+
+  /* chase */
+  #chase { position: fixed; inset: 0; z-index: 1200; overflow: hidden; background: radial-gradient(circle at 82% 24%, #ffe88f 0 46px, transparent 47px), linear-gradient(#2d2466, #7a4fb0 62%, #55a35c 62%); }
+  #chase p { text-align: center; color: #fff; font-weight: 700; font-size: clamp(22px, 5vw, 34px); margin: 18px 12px; text-shadow: 2px 2px 0 #1a1340; }
+  #runner { position: absolute; width: 140px; border: 0; background: none; padding: 0; transition: left .75s ease-in-out, top .75s ease-in-out; }
+  #runner svg { width: 100%; height: auto; animation: run .3s infinite alternate; }
+  @keyframes run { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-8px); } }
+  .conf { position: fixed; top: -30px; z-index: 1300; width: 30px; pointer-events: none; animation: fall 2.8s linear forwards; }
+  .conf svg { width: 100%; height: auto; }
+  @keyframes fall { to { transform: translateY(112vh) rotate(600deg); } }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; transform: translateY(-1px); }
+  #mute { position: absolute; top: 8px; right: 10px; width: 42px; height: 38px; border: 0; border-radius: 999px; background: #fff; font-size: 18px; }
+
+  @media (max-width: 800px) { .cols { display: block; } .lineup, .note { margin-top: 14px; } }
+  @media (max-width: 560px) {
+    .levels { grid-template-columns: 1fr 1fr; }
+    .house.big { grid-template-columns: repeat(3, 1fr); }
+    .talk { grid-template-columns: 1fr; gap: 4px; }
+    .talk .who { width: 120px; margin: 0 auto; }
+    .panel { padding: 13px; }
+    .stamp { font-size: 27px; border-width: 5px; }
+    .suspects { gap: 6px; }
+    .sus { font-size: 12.5px; border-width: 3px; padding: 3px 1px 6px; }
+    .bar .btn { padding: 9px 13px; font-size: 15px; }
+    .bar .stars { font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .conf { display: none; } #runner svg, .box, .stamp { animation: none; } #runner { transition-duration: 1.4s; } }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<button id="mute" type="button" aria-label="Sound on or off">🔊</button>
+<div class="wrap">
+  <h1>Sock Detective</h1>
+  <section id="title" class="panel"></section>
+  <section id="game" hidden>
+    <div class="panel bar" id="bar"></div>
+    <div class="panel say" id="say" role="status"></div>
+    <div class="cols">
+      <div>
+        <div class="roof">Tap a room to search it</div>
+        <div class="house" id="house"></div>
+      </div>
+      <div class="panel lineup">
+        <h2>Suspects</h2>
+        <div class="suspects" id="suspects"></div>
+        <button class="btn accuse" id="accuse" type="button"></button>
+      </div>
+      <div class="panel note" id="note"></div>
+    </div>
+  </section>
+</div>
+<div id="modal" class="modal" hidden><div class="box panel" id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="chase" hidden><p id="chaseTxt" role="status"></p><button id="runner" type="button" aria-label="Catch the thief"></button></div>
+
+<script>
+(() => {
+'use strict';
+const SAVE_KEY = 'sock_detective_save_v1';
+const GEN_VERSION = 1; // raise this if generate() changes, so half-finished old cases are dropped
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ================= TRAITS: every suspect has one of each ================= */
+const COLORS = {
+  green: '#5cc46a', purple: '#a673e8', orange: '#ff9838', blue: '#4ba3f2', pink: '#ff86bd', yellow: '#f7d038'
+};
+const svg = (vb, inner, extra = '') => `<svg viewBox="${vb}" aria-hidden="true" ${extra}>${inner}</svg>`;
+const K = 'stroke="#2a1f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+
+// shoes are drawn around 0,0 = the ankle; mirrored for the other foot
+const FEET = {
+  flippers: { name: 'flippers', noise: 'FLAP FLAP FLAP', art: `<path d="M-8 0H8L26 24H-26Z" fill="#19c3b2" ${K}/><path d="M-10 21L-4 5M10 21L4 5" ${K} fill="none"/>` },
+  skates: { name: 'roller skates', noise: 'ZOOOOM', art: `<path d="M-10-4H8V6Q24 6 24 15H-12Z" fill="#fff" ${K}/><circle cx="-6" cy="20" r="6" fill="#ff5a7a" ${K}/><circle cx="17" cy="20" r="6" fill="#ff5a7a" ${K}/>` },
+  bunny: { name: 'bunny slippers', noise: 'soft little FLUFF FLUFFs', art: `<path d="M-5 6Q-14-18-5-17Q2-14 2 4M5 5Q8-18 15-15Q19-9 11 6" fill="#ffd3e6" ${K}/><ellipse cx="4" cy="14" rx="22" ry="12" fill="#fff" ${K}/><circle cx="8" cy="11" r="2.5" fill="#2a1f4a"/><circle cx="18" cy="11" r="2.5" fill="#2a1f4a"/><circle cx="13" cy="16" r="3" fill="#ff86bd"/>` },
+  boots: { name: 'cowboy boots', noise: 'CLIPPITY CLOP', art: `<path d="M-11-12L0-7L11-12V8Q28 10 28 22H-11Z" fill="#a8622d" ${K}/><path d="M-3 1L1 6L5 1" fill="none" stroke="#ffd84d" stroke-width="4"/>` },
+  clown: { name: 'clown shoes', noise: 'HONK SQUEAK HONK', art: `<path d="M-12-3H8Q34-6 34 12Q34 23 20 23H-12Z" fill="#f0364f" ${K}/><circle cx="24" cy="11" r="7" fill="#ffd84d" ${K}/>` },
+  springs: { name: 'bouncy springs', noise: 'BOING BOING', art: `<path d="M-10-2L10 3L-10 8L10 13L-10 18H12" fill="none" stroke="#2a1f4a" stroke-width="8" stroke-linejoin="round"/><path d="M-10-2L10 3L-10 8L10 13L-10 18H12" fill="none" stroke="#b9c6d6" stroke-width="3.5" stroke-linejoin="round"/><path d="M-15 22H17" ${K}/>` }
+};
+// hats sit with the middle of the brim on 0,0
+const HATS = {
+  tophat: { name: 'top hat', art: `<path d="M-24 0L-27-46H27L24 0Z" fill="#3b3b58" ${K}/><path d="M-24-7L-25-17H25L24-7Z" fill="#f0364f"/><path d="M-42 0H42" stroke="#2a1f4a" stroke-width="10" stroke-linecap="round"/>` },
+  party: { name: 'party hat', art: `<path d="M-26 2L0-54L26 2Z" fill="#ff6fae" ${K}/><path d="M-19-13L10-32M-10 0L19-13" stroke="#ffd84d" stroke-width="6"/><circle cy="-55" r="8" fill="#4ba3f2" ${K}/>` },
+  crown: { name: 'crown', art: `<path d="M-32 2L-38-36L-17-18L0-46L17-18L38-36L32 2Z" fill="#ffd23c" ${K}/><circle cy="-11" r="6" fill="#f0364f"/><circle cx="-18" cy="-8" r="4" fill="#4ba3f2"/><circle cx="18" cy="-8" r="4" fill="#4ba3f2"/>` },
+  propeller: { name: 'propeller hat', art: `<path d="M-34 2Q-32-32 0-32Q32-32 34 2Z" fill="#4ba3f2" ${K}/><path d="M-12 1Q-14-24 0-32Q14-24 12 1Z" fill="#ffd84d" ${K}/><path d="M0-32V-44" ${K}/><path d="M0-45Q-16-58-32-46Q-16-38 0-45Q16-36 32-46Q16-58 0-45Z" fill="#f0364f" ${K}/>` },
+  chef: { name: 'chef hat', art: `<path d="M-24 2V-18Q-46-24-34-42Q-24-54-12-46Q0-62 14-46Q28-54 35-40Q44-22 24-18V2Z" fill="#fff" ${K}/><path d="M-24-10H24" ${K}/>` },
+  pot: { name: 'flower pot hat', art: `<path d="M-3-26Q-8-42 0-56" stroke="#3d9a4b" stroke-width="6" fill="none"/><g fill="#ff86bd" stroke="#2a1f4a" stroke-width="3"><circle cx="-10" cy="-58" r="8"/><circle cx="10" cy="-58" r="8"/><circle cy="-68" r="8"/><circle cy="-49" r="8"/></g><circle cy="-58" r="6" fill="#ffd84d"/><path d="M-25 2L-30-20H30L25 2Z" fill="#d8703a" ${K}/><path d="M-34-22H34" stroke="#2a1f4a" stroke-width="12" stroke-linecap="round"/><path d="M-34-22H34" stroke="#e98a50" stroke-width="6" stroke-linecap="round"/>` }
+};
+const SNACKS = {
+  cheese: { name: 'stinky cheese', crumb: 'cheese crumbs', art: `<path d="M-26 12L20-20Q28-4 27 12Z" fill="#ffd23c" ${K}/><path d="M-26 12H27V24H-26Z" fill="#f5b920" ${K}/><circle cx="8" cy="0" r="5" fill="#e09a10"/><circle cx="-6" cy="17" r="4" fill="#d98f0a"/><circle cx="17" cy="17" r="4" fill="#d98f0a"/>` },
+  donut: { name: 'jelly donuts', crumb: 'donut sprinkles', art: `<circle r="24" fill="#d99a55" ${K}/><path d="M-20-4Q-18-20 0-20Q18-20 20-4Q22 8 12 8Q6 18-2 12Q-12 18-15 7Q-22 6-20-4Z" fill="#ff86bd"/><circle r="7" fill="#fff8e1" ${K}/><path d="M-13-6L-9-10M10-13L14-9M12 2L16-1M-12 6L-8 4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` },
+  pickle: { name: 'pickles', crumb: 'pickle juice', art: `<path d="M-22 16Q-30 4-14-4L8-20Q22-26 26-14Q28-4 14 4L-8 20Q-16 24-22 16Z" fill="#6fae3a" ${K}/><g fill="#3f7a1d"><circle cx="-12" cy="8" r="3"/><circle cx="2" cy="4" r="3"/><circle cx="12" cy="-10" r="3"/><circle cx="-1" cy="-7" r="3"/></g>` },
+  popcorn: { name: 'popcorn', crumb: 'popcorn bits', art: `<g fill="#fff3c4" ${K}><circle cx="-12" cy="-14" r="9"/><circle cx="12" cy="-14" r="9"/><circle cx="0" cy="-20" r="10"/></g><path d="M-22-10H22L16 26H-16Z" fill="#fff" ${K}/><path d="M-10-8L-7 24M10-8L7 24" stroke="#f0364f" stroke-width="7"/>` },
+  spaghetti: { name: 'spaghetti', crumb: 'a wiggly noodle', art: `<path d="M-20 2Q-22-16-8-12Q-6-26 6-16Q22-20 20 2Z" fill="#ffd97a" ${K}/><path d="M-13 0Q-10-10-2-4Q6 0 12-8" fill="none" stroke="#d99a2c" stroke-width="3"/><circle cx="1" cy="-17" r="8" fill="#a8482d" ${K}/><path d="M-28 1H28Q24 24 0 24Q-24 24-28 1Z" fill="#4ba3f2" ${K}/>` },
+  banana: { name: 'bananas', crumb: 'a banana peel', art: `<path d="M-24-12Q-14 14 20 4L27 10Q18 28-6 22Q-30 14-30-8Z" fill="#ffe04a" ${K}/><path d="M20 4L27 10" stroke="#6b4a1a" stroke-width="7" stroke-linecap="round"/>` }
+};
+const fluffArt = c => `<path d="M-22 16Q-30 0-14-2Q-20-20-2-16Q8-28 14-12Q30-10 22 4Q30 18 12 18Q0 28-8 18Q-16 24-22 16Z" fill="${COLORS[c]}" ${K}/><path d="M-8 6Q-2-4 4 4Q8 10 13 2" fill="none" stroke="#2a1f4a" stroke-width="3" stroke-linecap="round"/>`;
+
+const TRAITS = {
+  color: { values: Object.keys(COLORS), label: v => `${v} fluff`, art: v => svg('-34 -34 68 68', fluffArt(v)),
+    clue: v => `A tuft of <b>${v} fluff</b>! The thief is shedding.`,
+    yes: v => `The thief had <b>${v} fluff</b>!`, no: v => `The thief did NOT have <b>${v} fluff</b>.` },
+  feet: { values: Object.keys(FEET), label: v => FEET[v].name, art: v => svg('-38 -28 76 66', FEET[v].art),
+    clue: v => `Footprints! They were made by <b>${FEET[v].name}</b>.`,
+    yes: v => `I heard the thief go ${FEET[v].noise}. That's <b>${FEET[v].name}</b>!`, no: v => `The thief was NOT wearing <b>${FEET[v].name}</b>.` },
+  snack: { values: Object.keys(SNACKS), label: v => SNACKS[v].name, art: v => svg('-36 -36 72 72', SNACKS[v].art),
+    clue: v => `Aha, ${SNACKS[v].crumb}! The thief snacks on <b>${SNACKS[v].name}</b>.`,
+    yes: v => `The thief smelled like <b>${SNACKS[v].name}</b>!`, no: v => `The thief did NOT smell like <b>${SNACKS[v].name}</b>.` },
+  hat: { values: Object.keys(HATS), label: v => HATS[v].name, art: v => svg('-48 -80 96 92', HATS[v].art),
+    clue: v => `A tiny ripped-off piece of a <b>${HATS[v].name}</b>!`,
+    yes: v => `The thief wore a <b>${HATS[v].name}</b>!`, no: v => `The thief was NOT wearing a <b>${HATS[v].name}</b>.` }
+};
+const TRAIT_IDS = Object.keys(TRAITS);
+
+/* ================= SUSPECTS ================= */
+const eyes = (dx = 20, r = 13) => `<g><circle cx="${100 - dx}" cy="108" r="${r}" fill="#fff" ${K}/><circle cx="${100 + dx}" cy="108" r="${r}" fill="#fff" ${K}/><circle cx="${102 - dx}" cy="109" r="5" fill="#2a1f4a"/><circle cx="${102 + dx}" cy="109" r="5" fill="#2a1f4a"/></g>`;
+const BODIES = {
+  round: 'M100 72C150 72 164 118 160 160C156 200 132 208 100 208C68 208 44 200 40 160C36 118 50 72 100 72Z',
+  tall: 'M100 72C136 72 144 98 144 140V186Q144 208 122 208H78Q56 208 56 186V140C56 98 64 72 100 72Z',
+  pear: 'M100 72C132 72 136 100 142 124C152 150 172 160 164 186C158 208 130 208 100 208C70 208 42 208 36 186C28 160 48 150 58 124C64 100 68 72 100 72Z',
+  ghost: 'M100 72C146 72 154 112 154 150V204L136 192L118 208L100 192L82 208L64 192L46 204V150C46 112 54 72 100 72Z',
+  box: 'M60 74H140Q152 74 152 86V196Q152 208 140 208H60Q48 208 48 196V86Q48 74 60 74Z',
+  fuzzy: 'M100 70L114 78L130 76L136 92L152 100L148 118L162 132L154 148L166 164L154 178L156 196L138 198L128 210L114 202L100 210L86 202L72 210L62 198L44 196L46 178L34 164L46 148L38 132L52 118L48 100L64 92L70 76L86 78Z'
+};
+// behind = drawn under the body, front = over it; eyes/mouth can be replaced
+const PEOPLE = {
+  wobble: { name: 'Sir Wobblebottom', body: 'round', voice: 130,
+    front: `<circle cx="120" cy="108" r="19" fill="none" stroke="#e0a800" stroke-width="5"/><path d="M138 116Q150 140 142 160" fill="none" stroke="#e0a800" stroke-width="3"/>`,
+    mouth: `<path d="M100 134Q80 122 66 138Q58 146 52 134Q58 158 82 150Q94 148 100 140Q106 148 118 150Q142 158 148 134Q142 146 134 138Q120 122 100 134Z" fill="#6b3f2a" ${K}/>`,
+    lines: ["A knight does not steal socks. A knight steals SNACKS.", "I have a very noble bottom. It wobbles with honor."] },
+  zoom: { name: 'Grandma Zoom', body: 'pear', voice: 330,
+    behind: `<g fill="#e9e9f2" ${K}><circle cx="56" cy="92" r="16"/><circle cx="144" cy="92" r="16"/><circle cx="52" cy="112" r="12"/><circle cx="148" cy="112" r="12"/></g>`,
+    front: `<g fill="none" stroke="#f0364f" stroke-width="5"><circle cx="80" cy="108" r="18"/><circle cx="120" cy="108" r="18"/></g><g fill="#fff" stroke="#2a1f4a" stroke-width="2.5"><circle cx="72" cy="158" r="6"/><circle cx="86" cy="164" r="6"/><circle cx="100" cy="166" r="6"/><circle cx="114" cy="164" r="6"/><circle cx="128" cy="158" r="6"/></g>`,
+    lines: ["Make it quick, sweetie. I have a race at noon.", "I knit my own socks. While skydiving."] },
+  noodle: { name: 'Professor Noodle', body: 'tall', voice: 220,
+    behind: `<path d="M64 86Q40 84 46 102Q52 116 36 122M136 86Q160 84 154 102Q148 116 164 122M66 80Q50 66 38 78M134 80Q150 66 162 78" fill="none" stroke="#2a1f4a" stroke-width="12" stroke-linecap="round"/><path d="M64 86Q40 84 46 102Q52 116 36 122M136 86Q160 84 154 102Q148 116 164 122M66 80Q50 66 38 78M134 80Q150 66 162 78" fill="none" stroke="#ffe9a0" stroke-width="6" stroke-linecap="round"/>`,
+    front: `<g fill="none" stroke="#2a1f4a" stroke-width="5"><rect x="63" y="93" width="33" height="30" rx="5"/><rect x="104" y="93" width="33" height="30" rx="5"/><path d="M96 106H104"/></g>`,
+    lines: ["According to science, socks are just foot pajamas.", "My hair is NOT noodles. Please stop putting sauce on it."] },
+  moo: { name: 'Moo-riarty', body: 'round', voice: 100,
+    behind: `<path d="M58 92Q34 90 34 66Q50 78 68 76ZM142 92Q166 90 166 66Q150 78 132 76Z" fill="#fff4d6" ${K}/><path d="M50 106Q26 98 24 114Q34 126 52 120ZM150 106Q174 98 176 114Q166 126 148 120Z" fill="#ffc2d6" ${K}/>`,
+    front: `<path d="M50 150Q70 148 66 172Q58 184 44 176M150 162Q132 160 134 182Q140 194 152 186" fill="#fff" opacity=".85"/>`,
+    mouth: `<ellipse cx="100" cy="142" rx="30" ry="18" fill="#ffc2d6" ${K}/><circle cx="90" cy="137" r="4" fill="#2a1f4a"/><circle cx="110" cy="137" r="4" fill="#2a1f4a"/><path d="M90 149Q100 155 110 149" fill="none" ${K}/>`,
+    lines: ["Moo ha ha! I mean... moo.", "I have four stomachs and zero socks. Think about it."] },
+  snackula: { name: 'Count Snackula', body: 'tall', voice: 150,
+    behind: `<path d="M56 116L22 100Q30 150 18 204L56 192H144L182 204Q170 150 178 100L144 116Z" fill="#7a1230" ${K}/>`,
+    front: `<path d="M64 92L84 84L100 96L116 84L136 92Q130 73 100 73Q70 73 64 92Z" fill="#2a1f4a"/>`,
+    mouth: `<path d="M82 132Q100 146 118 132" fill="none" ${K}/><path d="M87 136L91 148L96 139ZM104 139L109 148L113 136Z" fill="#fff" stroke="#2a1f4a" stroke-width="2.5" stroke-linejoin="round"/>`,
+    lines: ["I vant to suck... on a lollipop. Do you have one?", "Garlic bread? No! OK, maybe one piece."] },
+  quack: { name: 'Quacky McGee', body: 'pear', voice: 420,
+    behind: `<path d="M56 140Q22 140 20 172Q42 178 56 168M144 140Q178 140 180 172Q158 178 144 168" fill="#fff" ${K}/>`,
+    mouth: `<path d="M74 134Q100 118 126 134Q132 146 100 148Q68 146 74 134Z" fill="#ff9838" ${K}/><path d="M78 138Q100 142 122 138" fill="none" stroke="#2a1f4a" stroke-width="3"/>`,
+    lines: ["Quack. That's all I'm saying. Quack.", "I'm a duck. My feet are never cold. Case closed!"] },
+  yeti: { name: 'Yolanda Yeti', body: 'fuzzy', voice: 90,
+    eyes: `<g fill="#2a1f4a"><path d="M80 90L86 102L99 103L89 112L92 125L80 118L68 125L71 112L61 103L74 102Z"/><path d="M120 90L126 102L139 103L129 112L132 125L120 118L108 125L111 112L101 103L114 102Z"/></g><path d="M74 104L80 98M114 104L120 98" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    lines: ["I'm a yeti. My feet ARE socks.", "I only came for the disco. There IS a disco, right?"] },
+  gary: { name: 'Gary the Ghost', body: 'ghost', voice: 260,
+    front: `<ellipse cx="66" cy="130" rx="9" ry="6" fill="#ff86bd" opacity=".8"/><ellipse cx="134" cy="130" rx="9" ry="6" fill="#ff86bd" opacity=".8"/>`,
+    mouth: `<ellipse cx="100" cy="138" rx="9" ry="12" fill="#2a1f4a"/>`,
+    lines: ["Boo! Sorry. That was rude. Hello.", "I walked through a wall and forgot which one I live in."] },
+  bot: { name: 'Beep-Bob 3000', body: 'box', voice: 500, wave: 'square',
+    behind: `<path d="M48 104H30M152 104H170" stroke="#2a1f4a" stroke-width="7"/><circle cx="28" cy="104" r="10" fill="#f0364f" ${K}/><circle cx="172" cy="104" r="10" fill="#f0364f" ${K}/>`,
+    front: `<rect x="68" y="158" width="64" height="36" rx="6" fill="#d9e4f0" ${K}/><circle cx="82" cy="176" r="6" fill="#f0364f"/><circle cx="100" cy="176" r="6" fill="#ffd84d"/><circle cx="118" cy="176" r="6" fill="#5cc46a"/>`,
+    mouth: `<rect x="76" y="130" width="48" height="16" rx="4" fill="#fff" ${K}/><path d="M88 131V145M100 131V145M112 131V145" stroke="#2a1f4a" stroke-width="3"/>`,
+    lines: ["BEEP. I AM A NORMAL HUMAN. BOOP.", "ERROR. JOKE NOT FOUND. HA. HA. HA."] },
+  fluff: { name: 'Lady Fluffington', body: 'round', voice: 380, ears: 1,
+    front: `<path d="M56 126L28 120M56 134L28 138M144 126L172 120M144 134L172 138" ${K}/><path d="M64 98L56 90M70 93L64 84M136 98L144 90M130 93L136 84" ${K}/>`,
+    mouth: `<path d="M94 126H106L100 133Z" fill="#ff5a8a" ${K}/><path d="M100 133Q98 144 86 141M100 133Q102 144 114 141" fill="none" ${K}/>`,
+    lines: ["I knocked over nine vases today. But no socks, darling.", "You may pet me ONCE. That was it. All done."] },
+  toots: { name: 'Baron von Toots', body: 'pear', voice: 70,
+    behind: `<g fill="#cfe88a" stroke="#7d9b34" stroke-width="3"><circle cx="24" cy="186" r="12"/><circle cx="12" cy="170" r="8"/><circle cx="30" cy="164" r="7"/></g>`,
+    front: `<ellipse cx="100" cy="126" rx="16" ry="13" fill="#ff7d6b" ${K}/>`,
+    mouth: `<path d="M84 146Q100 156 116 146" fill="none" ${K}/><path d="M91 156L100 178L109 156Z" fill="#6b3f2a" ${K}/>`,
+    lines: ["That noise was the chair. I promise. Pfffft. Also the chair.", "Would you care to smell my cape? No? Wise."] },
+  octo: { name: 'Captain Tentacles', body: 'round', voice: 180,
+    behind: `<g fill="none" stroke-linecap="round"><path d="M52 150Q20 146 22 122M50 172Q14 178 14 154M56 192Q30 206 18 192M148 178Q182 184 184 162" stroke="#2a1f4a" stroke-width="20"/><path class="limb" d="M52 150Q20 146 22 122M50 172Q14 178 14 154M56 192Q30 206 18 192M148 178Q182 184 184 162" stroke="BODY" stroke-width="12"/></g>`,
+    front: `<path d="M58 90L146 116" stroke="#2a1f4a" stroke-width="5"/><ellipse cx="120" cy="109" rx="17" ry="15" fill="#2a1f4a"/>`,
+    lines: ["Eight legs, and I still can't find a sock that fits! Arrr!", "I be a pirate. I only steal SHIPS. And one spoon."] }
+};
+const PEOPLE_IDS = Object.keys(PEOPLE);
+
+const MOUTHS = {
+  worry: `<path d="M80 142Q87 132 93 140Q100 148 107 140Q113 132 120 142" fill="none" ${K}/>`,
+  smile: `<path d="M80 132Q100 154 120 132Z" fill="#7a1230" ${K}/>`
+};
+function drawPerson(s, mood) {
+  const p = PEOPLE[s.id], c = COLORS[s.color];
+  const ears = p.ears ? `<path d="M52 112L46 62L84 82ZM148 112L154 62L116 82Z" fill="${c}" ${K}/>` : '';
+  const foot = x => `<g transform="translate(${x} 214)${x < 100 ? ' scale(-1 1)' : ''}">${FEET[s.feet].art}</g>`;
+  const legs = `<path d="M76 200V216M124 200V216" stroke="#2a1f4a" stroke-width="9" stroke-linecap="round"/>`;
+  const sweat = mood === 'worry' ? `<g fill="#7fd4ff" stroke="#2a7bb0" stroke-width="2.5"><path d="M46 84Q36 98 46 102Q56 98 46 84Z"/><path d="M156 78Q146 92 156 96Q166 92 156 78Z"/><path d="M170 100Q163 111 170 114Q177 111 170 100Z"/></g>` : '';
+  const mouth = p.mouth || MOUTHS[mood === 'worry' ? 'worry' : 'smile'];
+  return svg('0 0 200 246', `${ears}${(p.behind || '').replace('BODY', c)}${legs}${foot(76)}${foot(124)}
+    <path d="${BODIES[p.body]}" fill="${c}" ${K}/>${p.eyes || eyes()}${mouth}${p.front || ''}
+    <g transform="translate(100 82)">${HATS[s.hat].art}</g>
+    <path d="M146 168Q160 172 166 164" stroke="#2a1f4a" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <g transform="translate(170 150) scale(.86)">${SNACKS[s.snack].art}</g>${sweat}`);
+}
+// Ajax the helper: a green blob with a detective hat and magnifying glass
+const AJAX = svg('0 0 120 124', `<path d="M60 30C96 30 106 62 102 90C99 114 82 118 60 118C38 118 21 114 18 90C14 62 24 30 60 30Z" fill="#6fdc7c" ${K}/>
+  <circle cx="46" cy="66" r="11" fill="#fff" ${K}/><circle cx="76" cy="66" r="11" fill="#fff" ${K}/><circle cx="48" cy="67" r="4.5"/><circle cx="78" cy="67" r="4.5"/><path d="M42 88Q60 106 78 88Z" fill="#7a1230" ${K}/>
+  <path d="M22 42Q24 8 60 8Q96 8 98 42Z" fill="#b98552" ${K}/><path d="M12 44H108" stroke="#2a1f4a" stroke-width="11" stroke-linecap="round"/><path d="M12 44H108" stroke="#d6a26a" stroke-width="5" stroke-linecap="round"/><path d="M50 8Q60-2 70 8" fill="#d6a26a" ${K}/>
+  <circle cx="98" cy="86" r="13" fill="#cfeeff" fill-opacity=".85" ${K}/><path d="M106 97L114 112" stroke="#2a1f4a" stroke-width="7" stroke-linecap="round"/>`);
+
+/* ================= THINGS IN THE HOUSE ================= */
+// Each suspect says they were using one of these. "yes" = it really happened, "no" = it can't have.
+const THINGS = {
+  tv: { name: 'TV', claim: "I was watching the <b>TV</b> all night.",
+    yes: "The TV is still warm, and there's a fresh butt-print on the couch.", no: "The TV isn't plugged in. A spider lives in the plug.",
+    oops: "I was watching it with my IMAGINATION!", art: `<path d="M44 24L30 6M56 24L72 6" ${K}/><rect x="12" y="24" width="76" height="54" rx="8" fill="#8a5a3a" ${K}/><rect x="20" y="32" width="48" height="38" rx="6" fill="#9be3ff" ${K}/><circle cx="78" cy="42" r="4" fill="#ffd84d"/><circle cx="78" cy="56" r="4" fill="#ffd84d"/><path d="M26 78L20 92M74 78L80 92" ${K}/>` },
+  piano: { name: 'Piano', claim: "I was playing a sad song on the <b>piano</b>.",
+    yes: "The piano has a wet page of sheet music called \"Sad Song for a Lost Nugget\".", no: "The piano is full of pudding. It only goes SPLORT.",
+    oops: "It was a very QUIET song, OK?", art: `<path d="M12 18H88V60H12Z" fill="#4a3566" ${K}/><path d="M8 60H92V74H8Z" fill="#fff" ${K}/><path d="M22 60V74M36 60V74M50 60V74M64 60V74M78 60V74" stroke="#2a1f4a" stroke-width="3"/><path d="M16 74V92M84 74V92" ${K}/><rect x="36" y="28" width="28" height="24" fill="#fff8e1" ${K}/>` },
+  bed: { name: 'Bed', claim: "I was fast asleep in the <b>bed</b>. Snoring and everything.",
+    yes: "The bed is messy, and the pillow has a big puddle of drool.", no: "The bed is full to the top with watermelons. Nobody could sleep here.",
+    oops: "I was sleeping... NEAR the watermelons!", art: `<path d="M10 26V90M90 48V90" ${K} stroke-width="8"/><rect x="10" y="56" width="80" height="24" rx="5" fill="#fff" ${K}/><path d="M40 56H90V80H40Q34 68 40 56Z" fill="#ff7d9c" ${K}/><rect x="14" y="42" width="28" height="18" rx="8" fill="#cfeeff" ${K}/>` },
+  tub: { name: 'Bathtub', claim: "I was taking a bubble bath in the <b>bathtub</b>.",
+    yes: "The bathtub is wet and bubbly, and the rubber duck looks worn out.", no: "The bathtub is dry as toast. Actually, it's full of toast.",
+    oops: "It was a TOAST bath! They're very popular!", art: `<path d="M80 46V22Q80 12 70 12Q61 12 61 21" fill="none" ${K} stroke-width="8"/><path d="M6 46H94Q92 80 72 82H28Q8 80 6 46Z" fill="#7fd4ff" ${K}/><path d="M28 82L22 92M72 82L78 92" ${K}/>` },
+  plant: { name: 'Plants', claim: "I was watering the <b>plants</b>. They get thirsty.",
+    yes: "The plants are dripping wet, and one of them just burped.", no: "The plants are made of plastic. They still have price tags on.",
+    oops: "Plastic plants have FEELINGS too!", art: `<path d="M50 60Q20 56 18 24Q46 26 50 60Q44 20 62 8Q74 30 50 60Q80 56 86 32Q58 32 50 60" fill="#4db35c" ${K}/><path d="M26 60H74L68 92H32Z" fill="#d8703a" ${K}/>` },
+  phone: { name: 'Phone', claim: "I was on the <b>phone</b> with my grandma.",
+    yes: "The phone is ringing. It's a grandma! She says they talked for four hours.", no: "The phone isn't plugged into the wall. It's plugged into a banana.",
+    oops: "My grandma IS a banana!", art: `<path d="M20 52H80L90 88H10Z" fill="#f0364f" ${K}/><circle cx="50" cy="70" r="13" fill="#fff" ${K}/><path d="M10 40Q8 18 50 18Q92 18 90 40L74 46L68 34H32L26 46Z" fill="#f0364f" ${K}/>` },
+  oven: { name: 'Oven', claim: "I was baking cookies in the <b>oven</b>.",
+    yes: "The oven is hot, and the cookies inside smell amazing. You eat one. For justice.", no: "The oven is ice cold. A penguin is renting it.",
+    oops: "They were ICE cookies! For the penguin!", art: `<rect x="14" y="16" width="72" height="76" rx="6" fill="#e9edf5" ${K}/><path d="M14 36H86" ${K}/><circle cx="28" cy="26" r="4" fill="#f0364f"/><circle cx="42" cy="26" r="4" fill="#f0364f"/><circle cx="56" cy="26" r="4" fill="#f0364f"/><rect x="24" y="48" width="52" height="32" rx="5" fill="#ffb84d" ${K}/>` },
+  fish: { name: 'Fish tank', claim: "I was feeding the fish in the <b>fish tank</b>.",
+    yes: "The fish in the tank look very full. One has unbuttoned its pants.", no: "The fish are holding up a tiny sign: \"NOBODY FED US\".",
+    oops: "Those fish are LIARS! Well... OK, I am.", art: `<rect x="10" y="26" width="80" height="58" rx="6" fill="#8fdcff" ${K}/><path d="M10 36H90" stroke="#fff" stroke-width="4"/><path d="M34 56Q46 42 58 56L68 48V66L58 58Q46 70 34 56Z" fill="#ff9838" ${K}/><circle cx="43" cy="54" r="2.5"/><path d="M76 84Q70 72 78 64" stroke="#3d9a4b" stroke-width="5" fill="none"/>` },
+  bike: { name: 'Exercise bike', claim: "I was riding the <b>exercise bike</b>. Look at my muscles!",
+    yes: "The exercise bike is covered in sweat. Ew. Somebody rode it a LOT.", no: "The exercise bike is covered in dust. A snail is parked on it.",
+    oops: "I was exercising my EYES by looking at it!", art: `<circle cx="32" cy="66" r="21" fill="#e6dcff" ${K}/><circle cx="32" cy="66" r="6" fill="#f0364f" ${K}/><path d="M32 66L42 24H56M38 46L72 60V88M58 38H86M72 38V60M20 92H88" fill="none" ${K} stroke-width="6"/>` },
+  easel: { name: 'Painting', claim: "I was painting a <b>painting</b> of myself. It's gorgeous.",
+    yes: "The paint is still wet. The painting is not good, but it is definitely new.", no: "The painting is a very old one of a mountain. It's covered in cobwebs.",
+    oops: "I was a mountain when I was YOUNGER!", art: `<path d="M50 8L24 92M50 8L76 92M50 20V88" ${K}/><rect x="18" y="20" width="64" height="48" fill="#fff" ${K}/><path d="M28 58Q38 34 50 50Q60 28 72 58Z" fill="#a673e8" ${K}/><circle cx="66" cy="32" r="6" fill="#ffd84d"/>` },
+  soup: { name: 'Soup pot', claim: "I was eating soup out of the <b>soup pot</b>.",
+    yes: "The soup pot has been licked clean, and there's a trail of slurps.", no: "The soup pot has never been used. A family of frogs has a hot tub in it.",
+    oops: "It was FROG soup! No! Wait! That's worse!", art: `<path d="M20 40Q22 24 50 24Q78 24 80 40Z" fill="#a9b5c8" ${K}/><circle cx="50" cy="18" r="6" fill="#f0364f" ${K}/><path d="M14 40H86V74Q86 90 70 90H30Q14 90 14 74Z" fill="#7d8aa0" ${K}/><path d="M8 40H92M14 54H4M86 54H96" ${K} stroke-width="7"/>` },
+  book: { name: 'Bookshelf', claim: "I was reading a big book from the <b>bookshelf</b>.",
+    yes: "One book on the shelf has a fresh bookmark. It's a slice of ham.", no: "The books on the shelf are all painted on. It's just a wall!",
+    oops: "I was reading the WALL! It has a great ending!", art: `<rect x="12" y="8" width="76" height="84" fill="#a8703f" ${K}/><path d="M12 50H88" ${K}/><path d="M20 18H30V50H20ZM54 16H64V50H54ZM28 58H38V92H28Z" fill="#f0364f" ${K}/><path d="M32 24H42V50H32ZM68 60H78V92H68Z" fill="#4ba3f2" ${K}/><path d="M66 22H78V50H66ZM42 64H54V92H42Z" fill="#ffd84d" ${K}/>` }
+};
+Object.values(THINGS).forEach(t => { t.low = t.name === 'TV' ? 'TV' : t.name.toLowerCase(); });
+// Hiding spots: hold the thief's clues, or something silly
+const SPOTS = {
+  basket: { name: 'Laundry', art: `<path d="M22 40Q20 18 40 24Q50 8 62 24Q82 16 80 40Z" fill="#ff86bd" ${K}/><path d="M10 40H90L80 90H20Z" fill="#ffe0a0" ${K}/><path d="M18 56H82M20 72H80M36 42V88M50 42V88M64 42V88" stroke="#c98f3a" stroke-width="4"/>` },
+  trash: { name: 'Trash can', art: `<path d="M20 32H80L74 92H26Z" fill="#9aa8b8" ${K}/><path d="M38 42L40 82M50 42V82M62 42L60 82" ${K}/><path d="M12 30H88M40 30V20H60V30" fill="none" ${K} stroke-width="7"/>` },
+  rug: { name: 'Lumpy rug', art: `<path d="M8 82Q12 62 32 66Q44 38 60 62Q84 58 92 82Z" fill="#c0508f" ${K}/><path d="M20 78Q50 66 80 78" fill="none" stroke="#ffd84d" stroke-width="5"/><path d="M8 82L4 92M22 82V92M36 82V92M50 82V92M64 82V92M78 82V92M92 82L96 92" ${K}/>` },
+  carton: { name: 'Mystery box', art: `<path d="M14 42H86V90H14Z" fill="#d6a26a" ${K}/><path d="M14 42L2 26H42L50 42L58 26H98L86 42Z" fill="#e8bd8a" ${K}/><path d="M42 58Q42 50 50 50Q59 50 58 58Q57 64 50 66V70M50 78V79" fill="none" ${K} stroke-width="5"/>` },
+  fridge: { name: 'Fridge', art: `<rect x="22" y="6" width="56" height="86" rx="8" fill="#bfeadd" ${K}/><path d="M22 36H78M32 18V28M32 46V62" ${K}/><path d="M54 48L64 54L56 62Z" fill="#f0364f"/>` },
+  curtain: { name: 'Curtains', art: `<rect x="18" y="18" width="64" height="58" fill="#33407f" ${K}/><circle cx="50" cy="38" r="10" fill="#ffe88f"/><path d="M16 16H46Q44 60 22 88H12ZM84 16H54Q56 60 78 88H88Z" fill="#ff7d6b" ${K}/><path d="M6 14H94" ${K} stroke-width="7"/>` },
+  toilet: { name: 'Toilet', art: `<rect x="28" y="6" width="44" height="34" rx="5" fill="#fff" ${K}/><path d="M36 16H44" ${K}/><ellipse cx="50" cy="48" rx="32" ry="11" fill="#cfeeff" ${K}/><path d="M18 48Q20 74 38 76V92H62V76Q80 74 82 48Q74 60 50 60Q26 60 18 48Z" fill="#fff" ${K}/>` }
+};
+const SILLY = [
+  "Nothing here but a raccoon. The raccoon says it's busy.", "You found a sandwich. It is not a clue. It is lunch.",
+  "You found your own hat. You were wearing it the whole time.", "A tiny door! Behind it is a smaller, angrier door.",
+  "A bee is doing its taxes. Better leave it alone.", "You found 12 spoons and a note that says \"MORE SPOONS\".",
+  "No clues. Just a smell. A purple kind of smell.", "It's a potato wearing sunglasses. It knows nothing.",
+  "You found a birthday card for a snail named Kevin.", "Someone left a trombone here. It toots when you look at it."
+];
+const SECRETS = [
+  "dancing with a mop", "practicing evil laughs in the mirror", "having a tea party with a goose", "stuck in a sweater for three hours",
+  "crying at a cartoon about toast", "singing opera to a sandwich", "learning to moonwalk", "talking to a very handsome lamp",
+  "losing a staring contest with a turnip", "wearing underpants as a hat", "hugging a cactus. It did not hug back", "teaching a pigeon to say \"please\""
+];
+const FLUSTER = ["Um! Er! Ahem!", "Uh oh. Spaghetti-oh.", "Gulp!", "Wait, no, listen!", "Eek! Busted!"];
+const SENTENCES = [
+  "wear 40 socks on each ear", "smell every sock in town and say \"mmm\"", "apologize to every foot, one toe at a time", "fold socks with a very bossy goose",
+  "wear wet socks for a whole day. Squish, squish", "write \"I will not nab socks\" 100 times, using a foot", "be the town's official sock puppet"
+];
+const REASONS = ["My elbows were cold!", "I wanted a sleeping bag for my hot dog!", "I thought it was a hat for a snake!", "I was building a sock monster. He needed a friend!", "It was looking at me funny!", "I needed a parachute for my hamster!"];
+const OWNERS = ["Mayor Ankles", "a very sad left foot", "Chilly Willy the barefoot barber", "Queen Tippytoes", "a centipede named Doug", "Coach Bigfoot", "the town flamingo", "Ajax's own sock drawer"];
+
+/* ================= SOCKS ================= */
+const SOCK_PATH = 'M30 8H66V62Q66 70 76 76L94 86Q106 96 96 108Q86 118 70 112L40 100Q28 94 29 78Z';
+const PATS = {
+  stripes: c => `<path d="M20 34H76M20 52H76M20 70H80M20 88H110M20 106H110" stroke="${c}" stroke-width="8"/>`,
+  dots: c => `<g fill="${c}"><circle cx="40" cy="34" r="5"/><circle cx="56" cy="44" r="5"/><circle cx="40" cy="56" r="5"/><circle cx="54" cy="70" r="5"/><circle cx="42" cy="84" r="5"/><circle cx="66" cy="90" r="5"/><circle cx="84" cy="96" r="5"/></g>`,
+  zig: c => `<path d="M24 40L34 30L44 40L54 30L64 40L74 30M24 60L34 50L44 60L54 50L64 60L74 50M24 82L34 72L44 82L54 72L64 82L74 72L84 90" fill="none" stroke="${c}" stroke-width="6"/>`,
+  check: c => `<g fill="${c}"><path d="M28 26H40V38H28ZM52 26H66V38H52ZM40 38H52V50H40ZM28 50H40V62H28ZM52 50H66V62H52ZM40 62H52V74H40ZM52 74H64V86H52ZM28 74H40V86H28ZM64 86H76V98H64ZM76 98H90V112H76ZM40 86H52V98H40Z"/></g>`,
+  stars: c => `<g fill="${c}"><path id="s" d="M46 28L50 38L60 38L52 45L55 55L46 49L37 55L40 45L32 38L42 38Z"/><path d="M52 64L55 72L63 72L57 77L59 85L52 80L45 85L47 77L41 72L49 72Z"/><path d="M82 88L84 94L91 94L86 98L88 105L82 101L76 105L78 98L73 94L80 94Z"/></g>`,
+  hearts: c => `<g fill="${c}"><path d="M48 54Q30 40 38 32Q45 27 48 36Q51 27 58 32Q66 40 48 54Z"/><path d="M50 86Q36 74 42 68Q48 64 50 71Q52 64 58 68Q64 74 50 86Z"/><path d="M82 106Q70 96 75 91Q80 88 82 94Q84 88 89 91Q94 96 82 106Z"/></g>`,
+  eyes: c => `<g stroke="#2a1f4a" stroke-width="2.5"><circle cx="48" cy="42" r="12" fill="#fff"/><circle cx="50" cy="44" r="5" fill="${c}"/><circle cx="46" cy="72" r="9" fill="#fff"/><circle cx="48" cy="73" r="4" fill="${c}"/><circle cx="78" cy="96" r="10" fill="#fff"/><circle cx="80" cy="97" r="4" fill="${c}"/></g>`,
+  face: c => `<circle cx="42" cy="42" r="4" fill="#2a1f4a"/><circle cx="58" cy="42" r="4" fill="#2a1f4a"/><path d="M38 54Q50 68 62 54Z" fill="${c}" stroke="#2a1f4a" stroke-width="3"/><path d="M30 92H52M58 100H88" stroke="${c}" stroke-width="7"/>`
+};
+const SOCKS = [
+  ['Sir Stinks-a-Lot', '#8fd06a', 'stripes', '#4f8f35'], ['The Polka Dot Princess', '#ff86bd', 'dots', '#fff'], ['Zig Zag Zelda', '#ffd84d', 'zig', '#f0364f'],
+  ['Checkers', '#fff', 'check', '#2a1f4a'], ['Twinkle Toe', '#33407f', 'stars', '#ffe88f'], ['The Love Sock', '#fff', 'hearts', '#f0364f'],
+  ['Eye See You', '#a673e8', 'eyes', '#2a1f4a'], ['Smiley Steve', '#ff9838', 'face', '#c02040'], ['Bumble Sock', '#ffd84d', 'stripes', '#2a1f4a'],
+  ['Measles Mike', '#fff', 'dots', '#f0364f'], ['Lightning Larry', '#33407f', 'zig', '#ffd84d'], ['The Picnic Blanket', '#fff', 'check', '#f0364f'],
+  ['Superstar Stinker', '#f0364f', 'stars', '#ffd84d'], ['Grandma\'s Hug', '#ffc2d6', 'hearts', '#a673e8'], ['The Night Watcher', '#2a1f4a', 'eyes', '#f0364f'],
+  ['Grumbly Gus', '#8a9bb5', 'face', '#4ba3f2'], ['Candy Cane Carl', '#fff', 'stripes', '#f0364f'], ['Moldy Molly', '#cfe88a', 'dots', '#4f8f35'],
+  ['The Wobbly Ocean', '#4ba3f2', 'zig', '#fff'], ['Racecar Rita', '#5cc46a', 'check', '#fff'], ['Cosmic Kevin', '#7a3fc0', 'stars', '#7ff0e0'],
+  ['Mr. Mushy', '#ffd84d', 'hearts', '#ff7d6b'], ['Slime Time', '#5cc46a', 'eyes', '#7a1230'], ['The Golden Sock', '#ffc400', 'face', '#fff']
+].map(([name, base, pat, c]) => ({ name, base, pat, c }));
+let clipN = 0;
+function drawSock(i) {
+  const s = SOCKS[i], id = 'clip' + (++clipN);
+  return svg('16 0 96 122', `<clipPath id="${id}"><path d="${SOCK_PATH}"/></clipPath><path d="${SOCK_PATH}" fill="${s.base}"/><g clip-path="url(#${id})">${PATS[s.pat](s.c).replace(' id="s"', '')}</g><path d="${SOCK_PATH}" fill="none" ${K}/><path d="M26 6H70V22H26Z" fill="${s.c === '#fff' ? '#ffe6f0' : s.c}" ${K}/>`);
+}
+
+/* ================= MAKING A CASE =================
+   The rules the player is told:
+   - The thief always fibs about where they were AND matches every clue.
+   - Some innocent suspects fib too, because they're embarrassed.
+   - Honest suspects give true tips. Fibbers give false tips.
+   generate() keeps rolling until those rules leave exactly one possible thief. */
+const LEVELS = [
+  { name: 'Warm-Up', n: 3, fibs: 1, clues: 2, rooms: 6 },
+  { name: 'Sneaky', n: 4, fibs: 2, clues: 2, rooms: 9 },
+  { name: 'Tricky', n: 5, fibs: 3, clues: 2, rooms: 9 },
+  { name: 'Super Sleuth', n: 6, fibs: 3, clues: 2, rooms: 12 }
+];
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const tipFits = (tip, s) => (s[tip.trait] === tip.value) === tip.is;
+const matchesClues = (cs, s) => cs.clues.every(t => s[t] === cs.sus[cs.thief][t]);
+function possibleThieves(cs) {
+  const honest = cs.sus.filter(s => !s.fibs);
+  return cs.sus.map((s, i) => i).filter(i => cs.sus[i].fibs && matchesClues(cs, cs.sus[i]) && honest.every(h => tipFits(h.tip, cs.sus[i])));
+}
+function generate(seed, level) {
+  const L = LEVELS[level], r = rng(seed), int = n => Math.floor(r() * n), one = a => a[int(a.length)];
+  const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  for (;;) {
+    const pools = {};
+    TRAIT_IDS.forEach(t => { pools[t] = mix(TRAITS[t].values).slice(0, L.n > 4 ? 3 : 2); });
+    const things = mix(Object.keys(THINGS));
+    const sus = mix(PEOPLE_IDS).slice(0, L.n).map((id, i) => {
+      const s = { id, thing: things[i] };
+      TRAIT_IDS.forEach(t => { s[t] = one(pools[t]); });
+      return s;
+    });
+    const thief = int(L.n), T = sus[thief];
+    const fibbers = [thief, ...mix(sus.map((_, i) => i).filter(i => i !== thief)).slice(0, L.fibs - 1)];
+    const cs = { level, sus, thief, clues: mix(TRAIT_IDS).slice(0, L.clues) };
+    // every trait needs at least two looks, or the tips can't say anything
+    if (!TRAIT_IDS.every(t => new Set(sus.map(s => s[t])).size > 1)) continue;
+    sus.forEach((s, i) => {
+      s.fibs = fibbers.includes(i);
+      const trait = one(TRAIT_IDS), others = [...new Set(sus.map(x => x[trait]))].filter(v => v !== T[trait]);
+      const sayIs = r() < .6;
+      // true tip: "is <thief's look>" or "is not <another look>"; false tip: the other way round
+      s.tip = { trait, is: sayIs, value: sayIs !== s.fibs ? T[trait] : one(others) };
+      s.line = int(PEOPLE[s.id].lines.length);
+    });
+    const match = sus.filter(s => matchesClues(cs, s)), both = match.filter(s => s.fibs);
+    if (level === 0 ? match.length > 2 : match.length < 2) continue;
+    if (level === 1 && both.length !== 1) continue;
+    if (level === 3 && both.length < 2) continue;
+    if (possibleThieves(cs).length !== 1) continue;
+    // no two suspects give the same tip
+    if (new Set(sus.map(s => s.tip.trait + s.tip.value + s.tip.is)).size < sus.length) continue;
+    const spots = mix(Object.keys(SPOTS)), silly = mix(SILLY.map((_, i) => i));
+    const rooms = sus.map((s, i) => ({ kind: 'thing', id: s.thing, who: i }));
+    cs.clues.forEach(t => rooms.push({ kind: 'clue', id: spots.pop(), trait: t }));
+    while (rooms.length < L.rooms) rooms.push({ kind: 'silly', id: spots.pop(), line: silly.pop() });
+    cs.rooms = mix(rooms);
+    const secrets = mix(SECRETS);
+    sus.forEach((s, i) => { s.secret = secrets[i]; });
+    cs.reason = one(REASONS); cs.sentence = one(SENTENCES); cs.owner = one(OWNERS);
+    return cs;
+  }
+}
+
+/* ================= SAVE ================= */
+const RANKS = [[0, 'Sock Rookie'], [2, 'Toe Tracker'], [5, 'Ankle Inspector'], [9, 'Heel Detective'], [14, 'Chief of Feet'], [20, 'Super Sock Sleuth'], [30, 'Sherlock Socks']];
+let save = { solved: 0, socks: {}, muted: false, cur: null };
+try {
+  const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+  if (d && typeof d === 'object') {
+    save.solved = Math.max(0, Math.floor(+d.solved || 0));
+    if (d.socks && typeof d.socks === 'object') for (const k in d.socks) if (SOCKS[k]) save.socks[k] = Math.min(3, Math.max(1, Math.floor(+d.socks[k] || 1)));
+    save.muted = !!d.muted;
+    if (d.cur && d.cur.v === GEN_VERSION && LEVELS[d.cur.level] && SOCKS[d.cur.sock] && ['found', 'asked', 'tips', 'lines', 'busted', 'wrong'].every(k => Array.isArray(d.cur[k]))) save.cur = d.cur;
+  }
+} catch (e) { /* no save, or storage blocked */ }
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } };
+const rank = n => RANKS.filter(r => n >= r[0]).pop()[1];
+
+/* ================= SOUND ================= */
+let ac = null;
+function tone(f, d = .1, type = 'triangle', v = .1, slide = 0, delay = 0) {
+  if (save.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) { /* no sound on this device */ }
+}
+const SFX = {
+  rummage: () => { for (let i = 0; i < 4; i++) tone(180 + Math.random() * 160, .06, 'square', .04, 0, i * .07); },
+  clue: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'triangle', .12, 0, .25 + i * .08)),
+  silly: () => { tone(300, .25, 'sawtooth', .05, -180, .25); },
+  bust: () => { tone(90, .4, 'sawtooth', .14); tone(880, .3, 'square', .07, -500, .05); tone(1200, .25, 'square', .05, -700, .3); },
+  nope: () => { tone(220, .2, 'sawtooth', .07, -60); tone(160, .35, 'sawtooth', .07, -60, .2); },
+  boop: () => tone(400, .18, 'sine', .15, 500),
+  win: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .13, 0, i * .12)),
+  drum: () => { for (let i = 0; i < 16; i++) tone(110, .05, 'square', .05, 0, i * .07); }
+};
+function babble(p) { for (let i = 0; i < 6; i++) tone(p.voice * (.85 + Math.random() * .4), .07, p.wave || 'triangle', p.wave ? .035 : .11, 0, i * .085); }
+
+/* ================= GAME ================= */
+let G = null, cs = null, level = 0, chase = null;
+const goofStars = g => g <= 1 ? 3 : g <= 3 ? 2 : 1;
+const starRow = n => '⭐'.repeat(n) + `<span class="dim">${'⭐'.repeat(3 - n)}</span>`;
+const nm = i => PEOPLE[cs.sus[i].id].name;
+const roomOf = i => cs.rooms.findIndex(r => r.kind === 'thing' && r.who === i);
+const thingText = i => THINGS[cs.sus[i].thing][cs.sus[i].fibs ? 'no' : 'yes'];
+const pic = (r) => svg('0 0 100 96', (r.kind === 'thing' ? THINGS : SPOTS)[r.id].art);
+const roomName = r => (r.kind === 'thing' ? THINGS : SPOTS)[r.id].name;
+
+function startCase(lv) {
+  const need = SOCKS.map((_, i) => i).filter(i => !save.socks[i] && i !== 23);
+  // the Golden Sock is always the last one
+  const sock = need.length ? pick(need) : !save.socks[23] ? 23 : Math.floor(Math.random() * SOCKS.length);
+  save.cur = { v: GEN_VERSION, seed: Math.floor(Math.random() * 4294967296), level: lv, sock, found: [], asked: [], tips: [], lines: [], busted: [], wrong: [], marks: {}, goofs: 0, hints: 0 };
+  persist(); openCase();
+}
+function openCase() {
+  G = save.cur; G.marks = G.marks || {};
+  cs = generate(G.seed, G.level);
+  $('title').hidden = true; $('game').hidden = false;
+  closeModal(); render();
+  say(G.found.length || G.asked.length ? "Welcome back, Detective! Where were we?" : "Search the rooms and talk to the suspects. Somebody's story won't add up!");
+  window.scrollTo(0, 0);
+}
+function say(t) { $('say').innerHTML = AJAX + `<p>${t}</p>`; }
+
+function render() {
+  const st = goofStars(G.goofs);
+  $('bar').innerHTML = `<div class="sock">${drawSock(G.sock)}</div><div class="what"><b>The Case of ${SOCKS[G.sock].name}</b>Stolen from ${cs.owner}!</div>
+    <span class="stars" role="img" aria-label="${st} of 3 stars left">${starRow(st)}</span>
+    <button class="btn gold" id="hint" type="button">Ask Ajax${G.hints ? '' : ' (1 free)'}</button><button class="btn alt" id="quit" type="button">Menu</button>`;
+  $('hint').onclick = hint; $('quit').onclick = showTitle;
+
+  const walls = ['#ffd9a8', '#c9ecff', '#d8f5c4', '#ffd3e6', '#e6dcff', '#fff0a8'];
+  $('house').className = 'house' + (cs.rooms.length > 9 ? ' big' : '');
+  $('house').innerHTML = cs.rooms.map((r, i) => `<button type="button" class="room${G.found.includes(i) ? ' done' : ''}" data-i="${i}" style="--w:${walls[(i * 5 + (i / 3 | 0)) % 6]}" aria-label="Search: ${roomName(r)}${G.found.includes(i) ? ' (searched)' : ''}">${pic(r)}<span class="nm">${roomName(r)}</span></button>`).join('');
+  $('house').querySelectorAll('.room').forEach(b => { b.onclick = () => search(+b.dataset.i); });
+
+  $('suspects').innerHTML = cs.sus.map((s, i) => {
+    const fib = G.busted.includes(i), m = G.marks[i];
+    return `<button type="button" class="sus ${fib ? 'fib' : m || ''}" data-i="${i}">${drawPerson(s, fib ? 'worry' : '')}${fib ? '<span class="tag">FIBBER</span>' : ''}<span class="mark">${G.wrong.includes(i) ? '❌' : m === 'ok' ? '👍' : m === 'hmm' ? '🤨' : ''}</span>${nm(i)}</button>`;
+  }).join('');
+  $('suspects').querySelectorAll('.sus').forEach(b => { b.onclick = () => talk(+b.dataset.i); });
+
+  const ready = G.busted.some(i => !G.wrong.includes(i));
+  $('accuse').disabled = !ready;
+  $('accuse').textContent = ready ? '👉 Name the thief!' : G.busted.length ? 'Bust another fib to name the thief' : 'Bust a fib to name the thief';
+  $('accuse').onclick = accuse;
+  renderNote();
+}
+function renderNote() {
+  const f = G.found.map(i => cs.rooms[i]);
+  const thief = f.filter(r => r.kind === 'clue'), things = f.filter(r => r.kind === 'thing');
+  const T = cs.sus[cs.thief];
+  const list = (a, none) => a.length ? `<ul>${a.join('')}</ul>` : `<p class="none">${none}</p>`;
+  $('note').innerHTML = `<h2>Detective notebook</h2>
+    <h3>The thief has... (${thief.length} of ${cs.clues.length})</h3>${list(thief.map(r => `<li><span class="ic">${TRAITS[r.trait].art(T[r.trait])}</span><span>${TRAITS[r.trait].label(T[r.trait])}</span></li>`), 'No clues yet. Search the rooms!')}
+    <h3>What I found in the rooms</h3>${list(things.map(r => `<li><span class="ic">${pic(r)}</span><span>${thingText(r.who)}</span></li>`), 'Nothing yet.')}
+    <h3>What suspects told me</h3>${list(cs.sus.map((s, i) => (G.asked.includes(i) || G.tips.includes(i)) ? `<li><span><b>${nm(i)}${G.busted.includes(i) ? ' (FIBBER!)' : ''}:</b> ${G.asked.includes(i) ? `"${THINGS[s.thing].claim}" ` : ''}${G.tips.includes(i) ? `"${tipText(s)}"` : ''}</span></li>` : '').filter(Boolean), 'Nobody has talked yet. Tap a suspect!')}`;
+}
+const tipText = s => TRAITS[s.tip.trait][s.tip.is ? 'yes' : 'no'](s.tip.value);
+
+/* ---------- dialogs ---------- */
+let lastFocus = null;
+function modal(html, wide) {
+  const b = $('box');
+  if ($('modal').hidden) lastFocus = document.activeElement;
+  b.className = 'box panel' + (wide ? ' wide' : '');
+  b.innerHTML = html; $('modal').hidden = false; $('modal').scrollTop = 0;
+  b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  b.focus({ preventScroll: true });
+  b.querySelectorAll('[data-close]').forEach(x => { x.onclick = closeModal; });
+}
+let onClose = null;
+function closeModal() {
+  if ($('modal').hidden) return;
+  $('modal').hidden = true;
+  const f = onClose; onClose = null;
+  if (f) f();
+  // the screen is redrawn after each step, so find the same button again
+  if (lastFocus && !lastFocus.isConnected && lastFocus.dataset && lastFocus.dataset.i) lastFocus = document.querySelector(`.${lastFocus.classList[0]}[data-i="${lastFocus.dataset.i}"]`);
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+}
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && !onClose) closeModal(); });
+document.addEventListener('keydown', e => {
+  if ($('modal').hidden) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Tab') { // keep keyboard focus inside the open box
+    const els = [...$('box').querySelectorAll('button:not(:disabled)')]; if (!els.length) return;
+    const a = document.activeElement, first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && (a === first || a === $('box'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+});
+const X = '<button class="x" type="button" data-close aria-label="Close">✕</button>';
+
+/* ---------- searching ---------- */
+function search(i) {
+  const r = cs.rooms[i], again = G.found.includes(i);
+  if (!again) { G.found.push(i); persist(); }
+  render();
+  const b = $('house').children[i]; b.classList.add('jig');
+  SFX.rummage();
+  const T = cs.sus[cs.thief];
+  let head, art, text;
+  if (r.kind === 'clue') { head = 'A thief clue!'; art = TRAITS[r.trait].art(T[r.trait]); text = TRAITS[r.trait].clue(T[r.trait]); SFX.clue(); }
+  else if (r.kind === 'thing') { head = 'Interesting...'; art = pic(r); text = thingText(r.who); SFX.clue(); }
+  else { head = 'Hmm.'; art = pic(r); text = SILLY[r.line]; SFX.silly(); }
+  modal(`${X}<div class="center"><h2>${head}</h2>${art.replace('<svg', '<svg width="170" height="150"')}<p style="font-size:19px">${text}</p><button class="btn" type="button" data-close>${r.kind === 'silly' ? 'OK then' : 'Write it down'}</button></div>`);
+  if (!again) say(r.kind === 'clue' ? "Ooh! The thief left that behind. Check which suspects match!" : r.kind === 'thing' ? "Did anybody say they were using that? See if their story fits." : "Well, that was no help at all. I love it.");
+}
+
+/* ---------- talking ---------- */
+function talk(i, note) {
+  const s = cs.sus[i], p = PEOPLE[s.id], fib = G.busted.includes(i), t = THINGS[s.thing];
+  const asked = G.asked.includes(i);
+  modal(`${X}<h2 style="padding-right:44px">${p.name}</h2>
+    <div class="talk"><button class="who" id="who" type="button" aria-label="Boop ${p.name}">${drawPerson(s, fib ? 'worry' : '')}</button><div>
+      ${note ? `<div class="bubble">${note}</div>` : ''}
+      ${asked ? `<div class="bubble${fib ? ' fibbed' : ''}">"${t.claim}"${fib ? `<br><b>That was a FIB!</b> "${t.oops}"` : '<br><button class="btn" id="fib" type="button">🚨 That\'s a FIB!</button>'}</div>` : ''}
+      ${G.tips.includes(i) ? `<div class="bubble">"${tipText(s)}"</div>` : ''}
+      ${G.lines.includes(i) ? `<div class="bubble">"${p.lines[s.line]}"</div>` : ''}
+      <div class="qs">
+        ${asked ? '' : '<button class="btn" data-q="asked" type="button">Where were you last night?</button>'}
+        ${G.tips.includes(i) ? '' : '<button class="btn alt" data-q="tips" type="button">Did you see the thief?</button>'}
+        ${G.lines.includes(i) ? '' : '<button class="btn alt" data-q="lines" type="button">Anything else to say?</button>'}
+      </div></div></div>
+    <div class="traits">${TRAIT_IDS.map(k => `<div class="trait">${TRAITS[k].art(s[k])}${TRAITS[k].label(s[k])}</div>`).join('')}</div>
+    ${fib ? '' : `<div class="row marks"><span>My hunch:</span><button type="button" data-m="ok" aria-pressed="${G.marks[i] === 'ok'}">👍 Honest</button><button type="button" data-m="hmm" aria-pressed="${G.marks[i] === 'hmm'}">🤨 Fishy</button></div>`}`);
+  $('who').onclick = e => {
+    const b = e.currentTarget; b.classList.remove('boop'); void b.offsetWidth; b.classList.add('boop'); SFX.boop();
+  };
+  $('box').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => { G[b.dataset.q].push(i); persist(); babble(p); render(); talk(i); }; });
+  $('box').querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { if (G.marks[i] === b.dataset.m) delete G.marks[i]; else G.marks[i] = b.dataset.m; persist(); render(); talk(i, note); }; });
+  if ($('fib')) $('fib').onclick = () => callFib(i);
+}
+function callFib(i) {
+  const s = cs.sus[i], things = G.found.filter(k => cs.rooms[k].kind === 'thing');
+  if (!things.length) return talk(i, "<b>Ajax:</b> You need proof first! Search some rooms.");
+  modal(`${X}<h2 style="padding-right:44px">Prove it! What shows it's a fib?</h2><div class="bubble">"${THINGS[s.thing].claim}"</div>
+    <div class="proofs">${things.map(k => `<button type="button" data-k="${k}">${pic(cs.rooms[k])}<span>${thingText(cs.rooms[k].who)}</span></button>`).join('')}</div><button class="btn alt" id="back" type="button">Never mind</button>`);
+  $('back').onclick = () => talk(i);
+  $('box').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => tryProof(i, +b.dataset.k); });
+}
+function tryProof(i, k) {
+  const s = cs.sus[i], p = PEOPLE[s.id], t = THINGS[s.thing];
+  if (cs.rooms[k].who === i && s.fibs) {
+    G.busted.push(i); delete G.marks[i]; persist(); SFX.bust(); render();
+    say(LEVELS[G.level].fibs > 1 ? "Busted! But careful: a fibber might just be embarrassed. Does this one match the thief clues?" : "Busted! Now name the thief!");
+    modal(`${X}<div class="center"><div class="stamp">FIB BUSTED!</div>${drawPerson(s, 'worry').replace('<svg', '<svg width="190" height="234"')}<p style="font-size:19px"><b>${p.name}:</b> "${pick(FLUSTER)} ${t.oops}"</p><button class="btn" type="button" data-close>Very suspicious...</button></div>`);
+    return;
+  }
+  G.goofs++; persist(); SFX.nope(); render();
+  talk(i, cs.rooms[k].who === i ? `"Ha! That proves I was telling the TRUTH!"` : `"What does that have to do with me? Hee hee!"`);
+}
+
+/* ---------- hints ---------- */
+// why suspect c can't be the thief, using only things the player has already found out
+function whyNot(c) {
+  const s = cs.sus[c], T = cs.sus[cs.thief];
+  const bad = G.found.map(k => cs.rooms[k]).find(r => r.kind === 'clue' && s[r.trait] !== T[r.trait]);
+  if (bad) return `The thief has ${TRAITS[bad.trait].label(T[bad.trait])}, but ${nm(c)} has ${TRAITS[bad.trait].label(s[bad.trait])}.`;
+  const h = cs.sus.findIndex((x, i) => !x.fibs && G.tips.includes(i) && !tipFits(x.tip, s));
+  if (h >= 0) return `${nm(h)} told the truth about the ${THINGS[cs.sus[h].thing].low}, so believe this tip: "${tipText(cs.sus[h])}" That doesn't fit ${nm(c)}.`;
+  return '';
+}
+function hintText() {
+  const un = cs.rooms.findIndex((r, i) => !G.found.includes(i) && r.kind !== 'silly');
+  const ask = cs.sus.findIndex((s, i) => !G.asked.includes(i));
+  const fib = cs.sus.findIndex((s, i) => s.fibs && !G.busted.includes(i) && G.asked.includes(i) && G.found.includes(roomOf(i)));
+  if (fib >= 0) return `Look closely at ${nm(fib)}'s story. Then look at what you found at the ${THINGS[cs.sus[fib].thing].low}!`;
+  if (un >= 0) return `My nose is tingling! Search here: ${roomName(cs.rooms[un])}.`;
+  if (ask >= 0) return `Ask ${nm(ask)} where they were last night.`;
+  const tip = cs.sus.findIndex((s, i) => !s.fibs && !G.tips.includes(i));
+  const out = cs.sus.map((s, i) => i).filter(i => i !== cs.thief && cs.sus[i].fibs && !G.wrong.includes(i));
+  const stuck = out.find(i => !whyNot(i));
+  if (stuck !== undefined && tip >= 0) return `Ask ${nm(tip)} if they saw the thief. That story checks out, so the tip will be true!`;
+  if (out.length) return whyNot(out[0]) + ' So it must be another fibber!';
+  return `Only one fibber is left. You've got this!`;
+}
+function hint() {
+  G.hints++; if (G.hints > 1) G.goofs++;
+  persist(); SFX.boop(); render(); say(hintText());
+  $('say').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------- the big accusation ---------- */
+function accuse() {
+  const who = G.busted.filter(i => !G.wrong.includes(i));
+  modal(`${X}<div class="center"><h2>Who stole ${SOCKS[G.sock].name}?</h2><p>The thief fibbed <b>and</b> matches every clue.</p>
+    <div class="suspects">${who.map(i => `<button type="button" class="sus fib" data-i="${i}">${drawPerson(cs.sus[i], 'worry')}${nm(i)}</button>`).join('')}</div><p><button class="btn alt" type="button" data-close>I need more clues</button></p></div>`);
+  $('box').querySelectorAll('.sus').forEach(b => { b.onclick = () => verdict(+b.dataset.i); });
+}
+function verdict(i) {
+  if (i !== cs.thief) {
+    G.wrong.push(i); G.goofs += 2; persist(); SFX.nope(); render();
+    const w = whyNot(i);
+    say(w || "Wrong fibber! Look for more clues, and listen to the honest suspects.");
+    modal(`${X}<div class="center"><div class="stamp">OOPS!</div>${drawPerson(cs.sus[i], '').replace('<svg', '<svg width="170" height="209"')}<p style="font-size:19px"><b>${nm(i)}:</b> "It wasn't me! FINE. I fibbed because I was ${cs.sus[i].secret}."</p>${w ? `<p>${w}</p>` : '<p>There must be a clue or a tip you missed.</p>'}<button class="btn" type="button" data-close>Sorry about that!</button></div>`);
+    return;
+  }
+  closeModal(); runChase();
+}
+function runChase() {
+  const el = $('chase'), run = $('runner'), T = cs.sus[cs.thief], need = 3;
+  let hits = 0;
+  el.hidden = false; SFX.drum();
+  run.innerHTML = drawPerson(T, 'worry');
+  $('chaseTxt').textContent = `It WAS ${nm(cs.thief)}! They're getting away! Tap to catch!`;
+  const move = () => {
+    const w = innerWidth - 150, h = innerHeight - 200, top = Math.min(130, h);
+    run.style.left = 5 + Math.random() * Math.max(0, w) + 'px'; run.style.top = top + Math.random() * Math.max(0, h - top) + 'px';
+  };
+  move(); clearInterval(chase); chase = setInterval(move, 900);
+  run.focus({ preventScroll: true });
+  const hit = () => {
+    if (el.hidden) return;
+    hits++; SFX.boop();
+    if (hits >= need) {
+      clearInterval(chase); run.onpointerdown = run.onclick = null; SFX.bust();
+      $('chaseTxt').textContent = 'GOTCHA!';
+      run.style.left = run.offsetLeft + 'px'; run.style.top = run.offsetTop + 'px';
+      // short pause, so the catching tap can't also press something in the next box
+      setTimeout(() => { el.hidden = true; win(); }, 800);
+      return;
+    }
+    $('chaseTxt').textContent = pick(['Almost! They wriggled free!', 'So slippery! Again!', 'You got a sleeve! Again!']) + ` (${need - hits} to go)`;
+    move();
+  };
+  run.onpointerdown = e => { e.preventDefault(); hit(); };
+  run.onclick = e => { if (e.detail === 0) hit(); }; // keyboard and screen readers
+}
+function win() {
+  const T = cs.sus[cs.thief], stars = goofStars(G.goofs), old = rank(save.solved), sock = G.sock, lv = G.level;
+  const isNew = !save.socks[sock];
+  save.solved++; save.socks[sock] = Math.max(save.socks[sock] || 0, stars);
+  save.cur = null; persist(); SFX.win(); confetti(sock);
+  const now = rank(save.solved), others = cs.sus.map((s, i) => i).filter(i => i !== cs.thief && cs.sus[i].fibs);
+  onClose = showTitle;
+  modal(`<div class="center"><div class="stamp">CASE CLOSED!</div>
+    <div class="row">${drawPerson(T, 'worry').replace('<svg', '<svg width="150" height="185"')}${drawSock(sock).replace('<svg', '<svg width="110" height="140"')}</div>
+    <div class="big" role="img" aria-label="${stars} of 3 stars">${starRow(stars)}</div>
+    <p style="font-size:19px"><b>${nm(cs.thief)}:</b> "OK, I did it! ${cs.reason}"</p>
+    <ul class="why"><li>The thief had ${cs.clues.map(t => TRAITS[t].label(T[t])).join(' and ')}, just like ${nm(cs.thief)}.</li>
+      <li>${nm(cs.thief)} fibbed about the ${THINGS[T.thing].low}.</li>
+      ${others.map(i => `<li>${nm(i)} fibbed too, but was only ${cs.sus[i].secret}.</li>`).join('')}
+      <li>${nm(cs.thief)} now has to ${cs.sentence}.</li></ul>
+    <p><b>${SOCKS[sock].name}</b> ${isNew ? 'goes in your Sock Drawer!' : 'is safe again!'}${now !== old ? ` You are now a <b>${now}</b>!` : ''}</p>
+    <div class="row"><button class="btn" id="next" type="button">Next case</button><button class="btn alt" type="button" data-close>Menu</button></div></div>`);
+  $('next').onclick = () => { onClose = null; level = suggest(lv); startCase(level); };
+}
+function confetti(sock) {
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('div'); d.className = 'conf'; d.innerHTML = drawSock(i % 3 ? Math.floor(Math.random() * SOCKS.length) : sock);
+    d.style.left = Math.random() * 95 + 'vw'; d.style.animationDelay = Math.random() * .9 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+  }
+}
+
+/* ---------- title and sock drawer ---------- */
+// gently move up as cases are solved, but never below what the player picked
+const suggest = lv => Math.max(lv, save.solved < 2 ? 0 : save.solved < 5 ? 1 : save.solved < 9 ? 2 : 3);
+function showTitle() {
+  onClose = null; closeModal(); $('game').hidden = true;
+  const el = $('title'); el.hidden = false;
+  const got = Object.keys(save.socks).length;
+  const crew = [['moo', 'purple', 'clown', 'cheese', 'tophat'], ['zoom', 'pink', 'skates', 'donut', 'propeller'], ['bot', 'blue', 'bunny', 'banana', 'crown'], ['quack', 'yellow', 'boots', 'spaghetti', 'chef']];
+  el.innerHTML = `<div class="parade">${crew.map(([id, color, feet, snack, hat]) => drawPerson({ id, color, feet, snack, hat })).join('')}</div>
+    <h2>Somebody keeps stealing socks!</h2>
+    <p class="rank">Rank: ${rank(save.solved)} · Cases solved: ${save.solved}</p>
+    <ol class="how"><li><b>Search the house.</b> The thief left clues behind.</li><li><b>Question the suspects.</b> Does their story fit what you found?</li>
+      <li><b>Bust the fibs!</b> The thief always fibs, but some suspects fib because they're embarrassed.</li><li><b>Name the thief:</b> the fibber who matches every clue.</li></ol>
+    <p style="margin:0 0 10px">Honest suspects give true tips. Fibbers give false ones!</p>
+    ${save.cur ? '<p><button class="btn" id="resume" type="button">Keep going with my case</button></p>' : ''}
+    <div class="levels">${LEVELS.map((l, i) => `<button type="button" class="level" data-l="${i}" aria-pressed="${i === level}">${l.name}<small>${l.n} suspects</small></button>`).join('')}</div>
+    <div class="row"><button class="btn${save.cur ? ' alt' : ''}" id="start" type="button">Start a new case</button><button class="btn gold" id="drawer" type="button">Sock Drawer (${got}/${SOCKS.length})</button></div>`;
+  el.querySelectorAll('.level').forEach(b => { b.onclick = () => { level = +b.dataset.l; el.querySelectorAll('.level').forEach(x => x.setAttribute('aria-pressed', x === b)); }; });
+  if ($('resume')) $('resume').onclick = openCase;
+  $('start').onclick = () => startCase(level);
+  $('drawer').onclick = () => modal(`${X}<h2>Sock Drawer</h2><p style="margin:0;padding-right:44px">Every sock you have rescued. They smell... brave.</p><div class="drawer">${SOCKS.map((s, i) => save.socks[i] ? `<div>${drawSock(i)}${s.name}<br>${'⭐'.repeat(save.socks[i])}</div>` : `<div class="no">${drawSock(i)}???</div>`).join('')}</div>`, true);
+}
+$('mute').onclick = () => { save.muted = !save.muted; persist(); showMute(); SFX.boop(); };
+const showMute = () => { $('mute').textContent = save.muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-pressed', save.muted); };
+
+level = suggest(0);
+showMute(); showTitle();
+})();
+</script>
+</body>
+</html>
