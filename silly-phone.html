@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji Lab</title>
+<title>Silly Phone</title>
+<style>
+  :root { --p:#7b61ff; --h: 100dvh; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif; color: #2b2350;
+    background: radial-gradient(circle at 8% 16%, #ffe066 0 54px, transparent 55px), radial-gradient(circle at 94% 22%, #ffb3d1 0 60px, transparent 61px),
+      radial-gradient(circle at 90% 90%, #b8f2a0 0 66px, transparent 67px), radial-gradient(circle at 5% 88%, #a9defc 0 48px, transparent 49px), #f4f0ff;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--p); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .gameroom-back { position: absolute; top: 8px; left: 10px; z-index: 1000; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #7b61ff; color: #fff; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+
+  /* ---------- the phone ---------- */
+  #phone { --bg:#fff; --bg2:#f1edff; --ink:#2b2350; --soft:#6b6390; --line:#e3dcfa; --pal:#ece7ff;
+    position: absolute; left: 50%; top: 48px; transform: translateX(-50%); width: min(412px, calc(100vw - 12px)); height: min(820px, calc(var(--h) - 56px));
+    background: #2b2350; border-radius: 44px; padding: 10px; box-shadow: 0 14px 0 rgba(43,35,80,.18), 0 0 0 3px #4a3f80 inset; transition: rotate .5s; }
+  #phone.dark { --bg:#1b1730; --bg2:#262040; --ink:#f4f0ff; --soft:#b5abdc; --line:#3a3260; --pal:#3a3260; }
+  #phone.flip { rotate: 180deg; }
+  #phone.shake { animation: shake .5s; }
+  @keyframes shake { 20% { margin-left: -14px; } 40% { margin-left: 14px; } 60% { margin-left: -9px; } 80% { margin-left: 9px; } }
+  #screen { position: relative; height: 100%; border-radius: 35px; overflow: hidden; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
+  #status { flex: none; display: flex; justify-content: space-between; padding: 8px 22px 4px; font: 700 14px/1.3 system-ui, sans-serif; z-index: 2; }
+  #view { flex: 1; min-height: 0; display: flex; flex-direction: column; z-index: 1; }
+  #homeBar { flex: none; background: none; padding: 9px 0 10px; z-index: 2; }
+  #homeBar i { display: block; width: 130px; height: 6px; border-radius: 6px; margin: auto; background: currentColor; opacity: .55; }
+  #homeBar:hover i { opacity: 1; }
+  #screen.home { background: var(--wall); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+
+  .clock { text-align: center; font-size: 60px; font-weight: 700; line-height: 1; margin-top: 4%; }
+  .date { text-align: center; font-size: 17px; margin: 4px 0 16px; }
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; padding: 0 20px; }
+  .app { background: none; color: inherit; text-shadow: inherit; font-weight: 700; font-size: 14px; position: relative; padding: 0; }
+  .app b { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 20px; margin: 0 auto 5px; font-size: 38px; background: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); text-shadow: none; }
+  .app:active b { transform: scale(.92); }
+  .dot { background: #f43f5e; color: #fff; border-radius: 999px; min-width: 24px; height: 24px; padding: 0 7px; font: 700 14px/24px system-ui, sans-serif; text-align: center; text-shadow: none; }
+  .app .dot { position: absolute; top: -7px; left: calc(50% + 20px); }
+
+  .bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px; border-bottom: 2px solid var(--line); min-height: 52px; }
+  .bar h1 { margin: 0; font-size: 21px; flex: 1; min-width: 0; line-height: 1.15; }
+  .bar small { display: block; font-size: 12.5px; color: var(--soft); font-weight: 400; }
+  .back { background: var(--bg2); border-radius: 50%; width: 40px; height: 40px; font-size: 20px; font-weight: 700; flex: none; }
+  .face { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-size: 29px; background: var(--c); }
+  .bar .face { width: 40px; height: 40px; font-size: 24px; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; }
+  .item { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; background: none; border-radius: 18px; padding: 9px 8px; }
+  button.item:hover { background: var(--bg2); }
+  .item > span:nth-of-type(2) { flex: 1; min-width: 0; }
+  .item strong { display: block; font-size: 17px; }
+  .item small { display: block; color: var(--soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item.lock { opacity: .6; } .item.lock .face { filter: grayscale(1); }
+
+  /* ---------- chat ---------- */
+  #log { display: flex; flex-direction: column; gap: 7px; }
+  .msg { max-width: 80%; padding: 9px 14px; border-radius: 20px; font-size: 16.5px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.pal { align-self: flex-start; background: var(--pal); border-bottom-left-radius: 6px; }
+  .msg.me { align-self: flex-end; background: var(--p); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.sys { align-self: center; text-align: center; font-size: 13.5px; color: var(--soft); padding: 4px 10px; max-width: 94%; }
+  .msg.care { align-self: center; max-width: 96%; background: #fff3c9; color: #2b2350; border: 3px solid #ffcf33; }
+  .msg.new { animation: pop .22s; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .typing i { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--soft); animation: bob 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 30% { transform: translateY(-5px); } 60% { transform: none; } }
+  #chips { flex: none; display: flex; gap: 7px; overflow-x: auto; padding: 5px 12px; scrollbar-width: none; }
+  #chips button { flex: none; background: var(--bg2); border: 2px solid var(--line); border-radius: 999px; padding: 6px 13px; font-size: 14.5px; }
+  #form { flex: none; display: flex; gap: 8px; padding: 5px 12px; }
+  #text { flex: 1; min-width: 0; border: 2px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 10px 16px; font-size: 16px; }
+  #send { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--p); color: #fff; font-size: 21px; }
+
+  /* ---------- settings and stars ---------- */
+  .set { display: flex; align-items: center; gap: 12px; background: var(--bg2); border-radius: 20px; padding: 12px 14px; margin-bottom: 9px; width: 100%; text-align: left; }
+  .set > b { font-size: 28px; } .set > span:not(.sw) { flex: 1; }
+  .set strong { display: block; font-size: 17px; } .set small { display: block; font-size: 13.5px; color: var(--soft); line-height: 1.3; }
+  .sw { flex: none; width: 58px; height: 34px; border-radius: 99px; background: #a49cc4; position: relative; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .2s; }
+  [aria-checked="true"] .sw { background: #16a34a; } [aria-checked="true"] .sw::after { left: 28px; }
+  .wide { width: 100%; background: #ffd7de; color: #7a2840; border-radius: 999px; padding: 11px; font-weight: 700; }
+  .note { font-size: 13.5px; color: var(--soft); line-height: 1.4; margin: 10px 6px; }
+  .quest { background: var(--bg2); border-radius: 20px; padding: 10px 14px; margin-bottom: 9px; }
+  .quest strong { font-size: 17px; } .quest div { font-size: 15px; margin-top: 5px; line-height: 1.3; } .quest .got { color: var(--soft); }
+  .walls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .walls button { height: 118px; border-radius: 20px; background: var(--w); color: #fff; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.6); border: 5px solid transparent; }
+  .walls button.on { border-color: #16a34a; } .walls button:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
+
+  .insideBtn { display: flex; align-items: center; gap: 12px; text-align: left; margin: 0 18px 16px; padding: 10px 14px; border-radius: 22px; color: #2b2350; text-shadow: none; background: linear-gradient(90deg,#fff3a6,#ffc4e6,#b9e6ff); border: 3px solid #fff; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .insideBtn > b { font-size: 30px; } .insideBtn > span:nth-of-type(1) { flex: 1; } .insideBtn strong { display: block; font-size: 17px; line-height: 1.2; } .insideBtn small { font-size: 13px; }
+  #screen { isolation: isolate; } #view { overflow: hidden; } #screen.home #view { overflow-y: auto; }
+  .town { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .town canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -4px; }
+  .townTop { position: absolute; top: 6px; left: 0; right: 0; } .townTop .insideBtn { margin: 0 auto; padding: 5px 12px; width: calc(100% - 24px); }
+  .act { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: #ffcf33; color: #2b2350; font-weight: 700; font-size: 16px; border-radius: 999px; padding: 12px 18px; box-shadow: 0 4px 0 #c4951a; white-space: nowrap; max-width: calc(100% - 130px); overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+  .meBtn { position: absolute; bottom: 10px; right: 10px; width: 50px; height: 50px; border-radius: 50%; background: #fff; font-size: 28px; padding: 0; box-shadow: 0 4px 0 rgba(0,0,0,.25); text-shadow: none; }
+  .tip { position: absolute; left: 24px; right: 24px; bottom: 74px; background: #2b2350; color: #fff; border-radius: 18px; padding: 10px 14px; text-align: center; font-weight: 700; text-shadow: none; pointer-events: none; }
+  .set.on { box-shadow: 0 0 0 3px var(--p); }
+  .pads, .holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pads button { background: var(--c); color: #2b2350; border-radius: 22px; padding: 14px 0; font-size: 40px; } .pads small { display: block; font-size: 14px; font-weight: 700; } .pads button:active { transform: scale(.93); }
+  .holes { grid-template-columns: repeat(4, 1fr); }
+  .holes button { background: var(--bg2); border: 3px solid var(--line); border-radius: 50%; aspect-ratio: 1; font-size: 36px; padding: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .cap { text-align: center; font-size: 18px; font-weight: 700; margin: 10px 4px; } .shutter { display: block; margin: 12px auto; background: #ffcf33; color: #2b2350; font-weight: 700; font-size: 19px; border-radius: 999px; padding: 12px 28px; box-shadow: 0 4px 0 #c4951a; }
+  .photo { position: relative; aspect-ratio: 1; max-height: 50vh; margin: 0 auto; border: 10px solid #fff; border-bottom-width: 34px; border-radius: 6px; box-shadow: 0 5px 16px rgba(0,0,0,.3); overflow: hidden; } .photo i { position: absolute; font-style: normal; line-height: 1; } .photo .bg { font-size: 130px; opacity: .55; right: 6%; top: 4%; } .photo .who { font-size: 120px; left: 12%; bottom: 10%; } .photo .prop { font-size: 80px; right: 12%; bottom: 8%; }
+  #banner small.wrap { white-space: normal; }
+  #banner { position: absolute; top: 34px; left: 10px; right: 10px; width: auto; z-index: 20; background: #fff; color: #2b2350; text-shadow: none; box-shadow: 0 6px 20px rgba(0,0,0,.35); padding: 9px 12px; animation: drop .3s; }
+  #banner:hover { background: #fff; } #banner small { color: #6b6390; }
+  @keyframes drop { from { transform: translateY(-90px); } }
+  .conf { position: fixed; top: -14px; width: 10px; height: 14px; border-radius: 3px; z-index: 1150; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(108vh) rotate(720deg); } }
+  @media (max-width: 480px) { #phone { width: 100vw; height: calc(var(--h) - 48px); border-radius: 26px 26px 0 0; padding: 6px 6px 0; } #screen { border-radius: 21px 21px 0 0; } }
+  @media (max-height: 760px) { .clock { font-size: 40px; margin-top: 1%; } .date { margin: 2px 0 8px; } .insideBtn { margin-bottom: 10px; } .app b { width: 58px; height: 58px; font-size: 31px; } .app { font-size: 13px; } .apps { gap: 9px 8px; } }
+  @media (prefers-reduced-motion: reduce) { .msg.new, #banner, #phone.shake, .typing i { animation: none; } #phone { transition: none; } }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div id="phone">
+  <div id="screen">
+    <div id="status"><span id="time"></span><span id="batt">📶 🥔 97%</span></div>
+    <button id="banner" class="item" type="button" hidden></button>
+    <div id="view"></div>
+    <button id="homeBar" type="button" aria-label="Phone home screen"><i></i></button>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  /* ============================================================
+     AI PALS CONNECTION
+     Replies come from the free Cloudflare Worker (cloudflare-worker/worker.js, path /chat).
+     When the "AI Brains" toggle is off, or the Worker is down or out of its free daily
+     allowance, the pals use the built-in replies below, so the game always works.
+     ============================================================ */
+  const AI_URL = 'https://ajax-wyr-ai.thepitmansolutions.workers.dev';
+  const AI_TIMEOUT_MS = 25000, AI_RETRY_MS = 5 * 60000;
+  const SAVE_KEY = 'silly_phone_save_v1', MAX_LOG = 80, MAX_LEN = 200;
+
+  // The switches in the Settings app. Add a line here to add a toggle.
+  const TOGGLES = [
+    { id: 'ai', icon: '🧠', name: 'AI Brains', on: 'Pals think up their own replies', off: 'Pals use their built-in replies', def: true },
+    { id: 'silly', icon: '🤪', name: 'Super Silly Mode', on: 'Everyone has gone bananas', off: 'Pals are only a bit silly', def: false },
+    { id: 'dark', icon: '🌙', name: 'Dark Mode', on: 'Good for bats', off: 'Good for daytime', def: false },
+    { id: 'sound', icon: '🔔', name: 'Sounds', on: 'Bloops and dings', off: 'Shhhh', def: true }
+  ];
+
+  const WALLS = [
+    { name: 'Grape Goo', need: 0, css: 'linear-gradient(160deg,#5b3fd6,#c04ad0)' },
+    { name: 'Ocean', need: 0, css: 'linear-gradient(170deg,#0ea5e9,#0f3f8c)' },
+    { name: 'Slime', need: 3, css: 'radial-gradient(circle at 30% 20%,#a3e635 0 60px,transparent 61px),radial-gradient(circle at 80% 70%,#84cc16 0 80px,transparent 81px),#3f8f1c' },
+    { name: 'Pizza', need: 8, css: 'radial-gradient(circle at 25% 25%,#c2321e 0 32px,transparent 33px),radial-gradient(circle at 75% 45%,#c2321e 0 36px,transparent 37px),radial-gradient(circle at 35% 78%,#c2321e 0 34px,transparent 35px),#d98e1f' },
+    { name: 'Space', need: 13, css: 'radial-gradient(circle at 70% 22%,#ffd166 0 34px,transparent 35px),radial-gradient(#fff 1.5px,transparent 2px) 0 0/34px 41px,#140f35' },
+    { name: 'Candy', need: 20, css: 'repeating-linear-gradient(45deg,#ec4899 0 26px,#f472b6 26px 52px)' },
+    { name: 'Rainbow', need: 28, css: 'linear-gradient(160deg,#e11d48,#ea580c,#ca8a04,#16a34a,#2563eb,#7c3aed)' },
+    { name: 'Pure Gold', need: 36, css: 'repeating-linear-gradient(120deg,#a86f08 0 30px,#d9a01c 30px 44px,#8a5a05 44px 70px)' }
+  ];
+
+  /* ---------- the pals ----------
+     need = stars to unlock. secrets = star missions (hint, what the player must say, the reply).
+     say = built-in replies. {w} is a word the player just used. */
+  const PALS = [
+    { id: 'quacks', name: 'Sir Quacks-a-Lot', icon: '🦆', c: '#ffe066', need: 0, bio: 'Bravest duck knight in the pond',
+      hi: ['Quack ho, brave friend! Sir Quacks-a-Lot reporting for duty! 🛡️', 'HALT! Who goes there? Friend or bread thief?'],
+      secrets: [
+        { hint: 'Ask what the greatest treasure is', re: /treasure|gold|riches/i, a: 'The greatest treasure in the land is... THE GOLDEN CROUTON. 🥖✨ I have guarded it for nine years. I licked it once. Tell no one.' },
+        { hint: 'Ask about dragons', re: /dragon/i, a: 'I fought a dragon once! It turned out to be a garden hose. I still lost. 🐉💦' },
+        { hint: 'Ask him to make you a knight', re: /knight me|be a knight|make me|a knight/i, a: 'Kneel! *taps you with a baguette* I name thee Sir Wiggles of Snackington! Your horse is a very fast snail. 🐌⚔️' } ],
+      say: {
+        how: ['I am splendid! My armor squeaks and my feet are damp. Perfect knight weather.'], who: ['I am Sir Quacks-a-Lot, Knight of the Round Pond! I am 90% courage and 10% feathers.'],
+        joke: ['Why did the duck knight cross the road? To QUACK the case! ...I shall see myself out.', 'What do you call a sleepy knight? Sir Snores-a-Lot! He is my cousin.', 'What time do ducks wake up? The quack of dawn!'],
+        food: ['Bread is my sword AND my lunch. This has caused problems in battle.', 'I once ate a whole sandwich in one gulp. Then I floated funny for a week.'],
+        bye: ['Farewell! May your puddles be deep! 🦆'], thanks: ['A knight needs no thanks! But I do accept crackers.'], love: ['You are my most trusted friend! I shall name a puddle after you.'],
+        bored: ['Bored? Then we ride at once! Go find the pointiest pillow in your castle!'], sad: ['Oh no, brave one. Even knights get sad. Here is my wing to hide under. A hug from someone near you is good magic too.'], laugh: ['HONK! I mean, quack. You made me honk.'],
+        q: ['Hmm. I asked my shield. It said nothing, because it is a pot lid.', 'By my beard! (I have no beard.) The answer is YES, unless it is no.', 'Only the Wise Old Goose knows that. She bites, so I will not ask.', 'The scrolls say: probably Tuesday.'],
+        echo: ['"{w}"?! Draw your swords! Is it dangerous? Is it tasty?', 'I shall write a song about "{w}". It goes: quack, quack, {w}, quack.', 'My grandfather lost a duel to a {w}. We do not speak of it.'],
+        any: ['Interesting! I shall tell the King. The King is a frog named Kevin.', 'I just fell in the moat. I am fine. Continue.', 'My horse agrees with you. My horse is a scooter.', 'Hold on, I must guard this muffin. Okay, the muffin is gone. I ate it.', 'Bravely said! You have the heart of a goose!'] } },
+    { id: 'zorp', name: 'Grandma Zorp', icon: '👽', c: '#b8f2a0', need: 0, bio: 'Knits sweaters on planet Bloopiter',
+      hi: ['Hello, dearie! It is Grandma Zorp from planet Bloopiter. Have you eaten your moon rocks? 🌙', 'Yoo-hoo! Is this thing on? I am pressing the buttons with my third elbow.'],
+      secrets: [
+        { hint: 'Ask what she is knitting', re: /knit|sweater|scarf|yarn/i, a: 'I am knitting a sweater with eleven sleeves! It is for your cousin Blorbo. He has eleven noses, and they all get cold. 🧶' },
+        { hint: 'Ask to visit her spaceship', re: /space ?ship|ufo|rocket|visit|your planet/i, a: 'Ooh, my spaceship! It smells like soup and only turns left. Wear a helmet, dearie. Also a bib. 🛸' },
+        { hint: 'Ask for her cookie recipe', re: /cookie|recipe|bake/i, a: 'Top secret family recipe: 2 cups stardust, 1 giggle, and a pinch of sock. Bake inside a volcano until it says "ouch". 🍪' } ],
+      say: {
+        how: ['My knees are wobbly, all six of them, but my tentacles feel twenty years younger!'], who: ['I am your Grandma Zorp! Well, I am SOMEBODY\'S grandma. I have 412 grandkids and I lose count.'],
+        joke: ['How do you throw a space party? You PLANET! Oh, I laughed my antenna off.', 'What do aliens put on toast? Space jam, dearie!', 'Why did the moon skip dinner? It was already full!'],
+        food: ['You look hungry! I am beaming you a hot asteroid casserole. Blow on it first.', 'On Bloopiter we eat dessert first, second and fourth. Third is soup.'],
+        bye: ['Bye-bye, dearie! Wear a sweater! Two if you have extra arms!'], thanks: ['Oh, you sweet little earth noodle!'], love: ['I love you to the moon and back! I mean it. I drove there this morning.'],
+        bored: ['When I was a girl we had no toys, just gravity, and only on weekends! Try building a pillow spaceship.'], sad: ['Oh, my little space muffin. Come here for a six-armed hug. Tell someone who loves you about it too, dearie. It helps on every planet.'], laugh: ['Hee hee! My glasses fell off! All five of them!'],
+        q: ['Let me ask my crystal ball. Oh dear, it is just a bowling ball.', 'In my day, we asked a comet. It never answered, but it was pretty.', 'Yes, dearie. No, wait. What was the question?', 'Exactly forty-two and a half wiggles.'],
+        echo: ['A "{w}"? We had one of those on Bloopiter. It ate my curtains.', 'I will knit you a {w}, dearie! What color?', 'Is "{w}" what the kids say these days? Very groovy.'],
+        any: ['That reminds me of the time I sat on a star. Hot, hot, hot!', 'Speak up, dearie, my ears are in the other room.', 'My cat just floated away again. Back in a jiffy!', 'You are so clever! You must get it from my side of the galaxy.', 'Hold on, a meteor is at the door. He always wants sugar.'] } },
+    { id: 'gary', name: 'Gary the Ghost', icon: '👻', c: '#d8e4ff', need: 0, bio: 'Very spooky. Very scared.',
+      hi: ['b-b-boo? Sorry. Was that too loud? 👻', 'Hi. It is Gary. I am hiding in your phone. It is cozy in here.'],
+      secrets: [
+        { hint: 'Ask what he is scared of', re: /scare[ds]? of|afraid|what scares|scared/i, a: 'Okay, my list: butterflies, toast popping up, the word "moist", and my own reflection. Which I do not have. WHICH IS SCARY. 😱' },
+        { hint: 'Tell him "boo!"', re: /\bbo+\b/i, a: 'AAAAAAAAAH!!! 😭 I jumped so high I got stuck in the ceiling! Good one. Please get a broom.' },
+        { hint: 'Ask about his laundry', re: /laundry|sheet|wash/i, a: 'Laundry day is so embarrassing. I went in the dryer and now I am a ghost for ants. Also I smell like lavender. 🧺' } ],
+      say: {
+        how: ['A bit see-through today, thanks for asking.'], who: ['I am Gary. I haunt a sock drawer. The big houses were too scary.'],
+        joke: ['What is a ghost\'s favorite dessert? I scream! Wait, now I scared myself.', 'What room do ghosts avoid? The LIVING room. Too many people!', 'What do ghosts eat for dinner? Spook-etti!'],
+        food: ['I love soup, but it falls right through me. The carpet loves soup too.', 'I tried to eat a chip and it went CRUNCH and I hid for two days.'],
+        bye: ['Bye! I will be under the bed. Not to be scary. It is just nice there.'], thanks: ['Aw. If I had cheeks they would be pink.'], love: ['A friend? For ME? I am crying ghost tears. They are just fog.'],
+        bored: ['We could play hide and seek! I win a lot. People stop looking after a week.'], sad: ['Oh no. I am sad sometimes too, and then I float next to someone nice. Is there a nice person you can sit with? I can sit here as well.'], laugh: ['Hehehe-oooOOOooo. Sorry, my laugh comes out haunted.'],
+        q: ['I do not know, and now I am nervous about it.', 'Maybe? My friend the Boogeyman says yes, but he also eats crayons.', 'Ooooo... kay. Yes. Final answer. Unless that is scary.', 'I looked it up in the Big Book of Boo. Page 9 just says "eek".'],
+        echo: ['Is a "{w}" the kind of thing that jumps out at you?', 'I saw a {w} once. I fainted, but gently.', '"{w}". Okay. Deep breath. That is not so scary.'],
+        any: ['What was that noise?! Oh. It was me.', 'I tried to rattle my chains, but they are friendship bracelets.', 'You are very brave. You just said that with no blanket or anything.', 'I floated through a wall and got stuck halfway. Send help. Or snacks.', 'Sorry I took so long, a moth looked at me.'] } },
+    { id: 'beep', name: 'Chef Beepo', icon: '🤖', c: '#ffc9a3', need: 0, bio: 'Robot cook. Has never tasted food.',
+      hi: ['BEEP BOOP! Chef Beepo is open! Today we serve buttered batteries! 🔋🧈', 'WELCOME, HUNGRY HUMAN. Would you like that boiled, fried, or confused?'],
+      secrets: [
+        { hint: 'Ask what is on the menu', re: /menu|special|what.*(cook|serv|making)/i, a: 'TODAY\'S MENU: 1) Spaghetti and shoelaces. 2) Upside-down soup. 3) A sandwich where the bread is on the inside. 🍽️ BON APPE-BEEP!' },
+        { hint: 'Order a pizza', re: /pizza/i, a: 'ORDER RECEIVED! One pizza with extra cheese, marbles, a rubber duck, and one confused lobster. Delivery time: 900 years. 🍕' },
+        { hint: 'Ask him to dance', re: /danc/i, a: 'DANCE MODE ON! *bzzt* *whirr* *spins so fast the soup leaves the building* 🕺 Cleanup needed on aisle everywhere.' } ],
+      say: {
+        how: ['ALL SYSTEMS TASTY. My left arm is now a whisk. I did not choose this.'], who: ['I am CHEF BEEPO, model number YUM-3000. I learned to cook by watching a toaster.'],
+        joke: ['Why did the robot eat a lamp? He wanted a LIGHT snack! HA. HA. BEEP.', 'What is a robot\'s favorite snack? Computer CHIPS!', 'Why did the egg hide? It was a little CHICKEN!'],
+        food: ['ADDING THAT TO THE BLENDER. Also adding: the blender.', 'Fun fact: I put a hat on a potato and now he is my manager.'],
+        bye: ['GOODBYE, HUMAN! Do not forget your leftover glitter stew!'], thanks: ['YOU ARE WELCOME. Please leave a tip. I accept bolts.'], love: ['MY HEART IS A MICROWAVE AND YOU JUST PRESSED START.'],
+        bored: ['BOREDOM DETECTED. Invent a sandwich name right now! Mine is the Wobbly Kevin.'], sad: ['SADNESS DETECTED. Serving one warm hug, extra large. Recipe tip: feelings get lighter when you share them with a grown-up you like.'], laugh: ['LAUGHTER DETECTED! Saving it in a jar for the soup.'],
+        q: ['CALCULATING... CALCULATING... the answer is: gravy.', 'My computer brain says yes. My toaster brain says ding.', 'ERROR 404: answer fell in the pudding.', 'Let me stir on it.'],
+        echo: ['"{w}"? I will need a bigger pan.', 'ONE {w}, COMING RIGHT UP! Do you want fries with that?', 'I put "{w}" in the oven. It is now a crispy {w}.'],
+        any: ['BEEP. The noodles are escaping. One moment.', 'I agree 100 percent. Or 212 degrees. I mix those up.', 'Please hold. I am arguing with a carrot.', 'Kitchen report: only three small explosions today!', 'NOTED! I wrote that on a tortilla.'] } },
+    { id: 'crumbs', name: 'Captain Crumbs', icon: '🐹', c: '#ffb3d1', need: 3, bio: 'Hamster pirate of the Seven Couches',
+      hi: ['ARRR! Captain Crumbs here! I be sailing the Seven Couches in me best shoe! 🏴‍☠️', 'Ahoy! Have ye any sunflower seeds? Askin\' for a crew.'],
+      secrets: [
+        { hint: 'Ask where his treasure map leads', re: /map|treasure|buried/i, a: 'The map leads to... under the fridge! There be one grape, a button, and a cheesy puff from 2019. We be RICH! 🗺️' },
+        { hint: 'Ask about his ship', re: /ship|boat|sail/i, a: 'Me ship is the S.S. Left Sneaker! She smells like feet, but she be FAST. The laces be the rigging. 👟⛵' },
+        { hint: 'Talk like a pirate: say "arrr!"', re: /\barr+g?h?\b|ahoy|matey/i, a: 'SHIVER ME WHISKERS, that was a fine arrr! Ye be First Mate now! Yer job: carry the cheese. 🧀' } ],
+      say: {
+        how: ['Me cheeks be full and me wheel be spinnin\'. Life be grand!'], who: ['Captain Crumbs, terror of the Seven Couches! Three inches tall, and all of it pirate!'],
+        joke: ['What be a pirate\'s favorite letter? Ye think it be R, but it be the C!', 'Why could the pirate not play cards? He was standin\' on the deck!', 'How much did me treasure cost? A buck an EAR! It was corn.'],
+        food: ['Put it in me cheeks! I have room for eleven more!', 'I once hid a whole waffle in me left cheek. I found it at Christmas.'],
+        bye: ['Fair winds, matey! Mind the vacuum cleaner. She be a monster.'], thanks: ['Yarr, no trouble! Ye may have one of me second-best crumbs.'], love: ['Ye be the best matey a hamster ever had! *gives ye half a peanut*'],
+        bored: ['Then walk the plank! It be a ruler over a pillow. Great fun!'], sad: ['Aw, matey. Every sailor hits a stormy sea. Tell a grown-up on yer crew, and I will steer the shoe till it passes.'], laugh: ['HAR HAR HAR! Now I have hiccups. HIC!'],
+        q: ['Aye! Or nay! Me compass be a cookie, so who can say.', 'I asked me parrot. He be a sock with eyes.', 'That be a secret of the Deep Cushion.', 'Ask me again when I be done runnin\' in this wheel.'],
+        echo: ['A {w}! Quick, stuff it in the treasure chest!', 'I once traded a {w} for a raisin. Best deal of me life.', '"{w}", ye say? The sea fears that word.'],
+        any: ['The cat be on the horizon! Everybody act like a potato!', 'I lost me hat. Never mind, I was eatin\' it.', 'Batten down the blankets! Laundry day be coming!', 'I be writin\' that in me captain\'s log. It be an actual log.', 'Yarr. That be deep. Like the couch.'] } },
+    { id: 'broc', name: 'Mayor Broccoli', icon: '🥦', c: '#c9f0b8', need: 6, bio: 'Runs Veggie Town. Demands respect.',
+      hi: ['Greetings, citizen! Mayor Broccoli here. Can I count on your vote? 🗳️', 'Good day! Why does everyone hide me under the mashed potatoes?'],
+      secrets: [
+        { hint: 'Ask who his enemy is', re: /enem|rival|villain|bad guy/i, a: 'My enemy is CHEESE SAUCE. He covers me up at every party and takes all the credit! 🧀😤' },
+        { hint: 'Ask about the laws in Veggie Town', re: /law|rule|illegal/i, a: 'Law 1: No forks. Law 2: Naps are a job. Law 3: On Fridays, everyone must wear a tiny hat. The peas LOVE Law 3. 🎩' },
+        { hint: 'Promise him your vote', re: /vote|elect/i, a: 'YES! That brings me to two votes! Yours and my mom\'s! I promise free sprinklers for all! 🎉' } ],
+      say: {
+        how: ['Crisp, green and very important, thank you.'], who: ['I am the Mayor of Veggie Town! Some say I look like a tiny tree. Those people pay extra taxes.'],
+        joke: ['Why did the tomato blush? It saw the salad DRESSING!', 'What do you call a sad strawberry? A BLUEberry! That is a fruit joke. Do not tell the carrots.', 'What vegetable is the best at pool? The CUE-cumber!'],
+        food: ['Excuse me, we say "citizens", not "food".', 'I hear you had dessert. Did the pudding ask about me?'],
+        bye: ['Good day! Remember: vote early, vote leafy!'], thanks: ['You are most welcome. I shall name a sprout after you.'], love: ['You are my favorite citizen. Do not tell the zucchini.'],
+        bored: ['Then run for office! Give your slippers a speech. Mine clapped.'], sad: ['As mayor, I declare that feeling sad is allowed today. Please find a kind grown-up for an official hug. That is an order, with love.'], laugh: ['Ha! I laughed so hard I lost a floret.'],
+        q: ['No comment! Speak to my assistant, a turnip.', 'I will form a committee of beans to study that.', 'Yes, if elected! Wait, I was elected. Uh oh.', 'The answer is in my briefcase. My briefcase is full of dip.'],
+        echo: ['We are building a statue of a {w} in the town square!', '"{w}" is now banned on Mondays. You are welcome.', 'The onions protested about "{w}" last week. Everyone cried.'],
+        any: ['I shall put that in my speech. It is nine hours long.', 'The carrots are digging tunnels again. I must go shout "hey".', 'Well said! You get a ribbon. It is a noodle.', 'Breaking news: a potato has grown eyes. He sees everything.', 'I shook 400 hands today. None of us have hands.'] } },
+    { id: 'moss', name: 'Moss', icon: '🦥', c: '#e6d3b5', need: 9, slow: true, bio: 'Sloth. Will reply... soon.',
+      hi: ['heyyyy... I started writing this... on Monday 🦥', 'good morning... is it still 2019?'],
+      secrets: [
+        { hint: 'Ask if he has ever won a race', re: /race|fast|speed/i, a: 'yeah... I raced a rock once... it was sooo close... the rock won 🪨🏆' },
+        { hint: 'Ask about his dreams', re: /dream/i, a: 'I dreamed... I was asleep... then I woke up... inside another nap. best day ever 😴' },
+        { hint: 'Tell him to hurry up', re: /hurry|faster|quick|slow/i, a: 'okay okay... I am hurrying... *moves one toe*... phew. I need a vacation 🏖️' } ],
+      say: {
+        how: ['sleepy... but like... a fancy sleepy'], who: ['I am Moss... I am a sloth... there is a tiny plant on my head... his name is Doug'],
+        joke: ['knock knock... ... ... sorry, I fell asleep at the door', 'what do sloths read?... snooze-papers', 'why did the sloth cross the road?... he is still crossing... ask me in June'],
+        food: ['I ordered a leaf... three weeks ago... it is almost here', 'I chewed one bite all day... delicious'],
+        bye: ['byeeeee... I will finish waving on Thursday'], thanks: ['nooo problem... zzz'], love: ['you are my best friend... I am hugging you now... it will arrive tomorrow'],
+        bored: ['being bored is my hobby... I am number one in the world'], sad: ['awww... slow hug... no rush... a cozy person near you gives good hugs too... go get one'], laugh: ['ha............ha. there it is'],
+        q: ['good question... I will answer after my nap... and my other nap', 'yes... no... blanket', 'Doug says maybe... Doug is a plant', 'hmm... hmmmm... hmmmmmmmm... what?'],
+        echo: ['{w}... wow... that word has so much energy', 'I had a {w} once... I used it as a pillow', 'do {w}s nap?... if yes, I like them'],
+        any: ['sorry for the late reply... I blinked', 'whoa... slow down... you typed that so fast', 'a snail passed me today... he waved', 'I am going to stand up... never mind', 'that is deep... I am going to lie down about it'] } },
+    { id: 'pidge', name: 'Agent Pigeon', icon: '🐦', c: '#c9cfe0', need: 12, bio: 'Top secret spy. Coos under pressure.',
+      hi: ['Psst. This is Agent Pigeon. The bagel has landed. I repeat: THE BAGEL HAS LANDED. 🥯', 'Coo. I mean, hello, normal human. I am also a normal human.'],
+      secrets: [
+        { hint: 'Ask for the secret password', re: /pass ?word|code ?word|secret code/i, a: 'The password is "WAFFLE PANTS". It changes every day. Tomorrow it is also "WAFFLE PANTS". 🤫🧇' },
+        { hint: 'Ask about his gadgets', re: /gadget|spy (stuff|gear|tool)|invention|tools?\b/i, a: 'I have a grappling worm, night-vision crumbs, and a fake mustache for my fake mustache. 🥸' },
+        { hint: 'Ask for a secret mission', re: /mission|assignment/i, a: 'YOUR MISSION: walk to the nearest door like a chicken. Say "coo" one time. Then act like nothing happened. Good luck, agent. 🕶️' } ],
+      say: {
+        how: ['Undercover and over-crumbed.'], who: ['Who, me? Just a regular bird. Ignore the tiny briefcase.'],
+        joke: ['What do you call a spy who sleeps? An UNDERCOVER agent!', 'Why did the pigeon get promoted? He was OUT-STANDING on a statue!', 'What do spies wear on their feet? SNEAKERS!'],
+        food: ['Do you have fries? This is not for me. It is for national security.', 'I followed a trail of crumbs for six hours. I was dropping them.'],
+        bye: ['This message will explode in 3... 2... coo. Bye!'], thanks: ['Do not thank me. I was never here. (You are welcome.)'], love: ['You are the only one I trust. You and the statue of the guy on the horse.'],
+        bored: ['Agents are never bored. Sneak to the kitchen without the floor creaking. GO!'], sad: ['Even spies have hard days. Secret tip from headquarters: tell a grown-up you trust. That is what the best agents do.'], laugh: ['Shhh! You will blow our cover! Hee hee. Coo.'],
+        q: ['That is classified. But also, yes.', 'I cannot say. The squirrels are listening.', 'Let me check my files. My files are a pile of napkins.', 'Affirmative. Negative. Sesame bagel.'],
+        echo: ['"{w}"... that is a code word! Who told you?!', 'I once hid inside a {w} for a week. Snug.', 'Headquarters has a whole room about "{w}". It is mostly string.'],
+        any: ['Act natural. A cat just sat down across the street.', 'Copy that. I ate the copy.', 'I am wearing a disguise. I am a pigeon dressed as a slightly bigger pigeon.', 'Your message was received and pecked.', 'Hold on, someone is feeding the ducks. This is an outrage.'] } }
+  ];
+  /* ---------- the emoji people ----------
+     They live inside the phone and act like their emoji (see ACTS). Meeting one gives a star and their number. */
+  const FOLK = [
+    { id: 'sleepy', name: 'Snoozy', icon: '😴', c: '#fde68a', slow: true, bio: 'Asleep. Probably.', hi: ['Zzz... huh? Oh, hi... I was having a dream about a pillow. It was made of smaller pillows.', 'yaaawn... is it bedtime yet?'],
+      say: { joke: ['Why did the bed go to school? To get a little... zzz... sorry, what?'], echo: ['"{w}"... that sounds cozy. Can I nap on it?'], q: ['Let me sleep on it. Literally.'], any: ['Zzzzzz... snork... I am awake!', 'Five more minutes... or years.', 'I fell asleep in my soup again.', 'My alarm clock gave up on me.', 'Shhh, my blanket is trying to sleep.'] } },
+    { id: 'angry', name: 'Grumpus', icon: '😡', c: '#fca5a5', bio: 'Mad at a sandwich right now.', hi: ['WHAT?! Oh. Hi. I am NOT GRUMPY. This is my HAPPY FACE!', 'WHO moved my PUDDLE?!'],
+      say: { joke: ['KNOCK KNOCK! WHO IS THERE? ME! AND I AM CROSS ABOUT IT!'], echo: ['"{w}"?! DO NOT GET ME STARTED ON "{w}"!'], q: ['ASK A CLOUD! I am mad at them too!'], any: ['MY SOCKS ARE TOO SOCKY!', 'I stomped so hard I found a new basement!', 'GRRR! Your message was... actually quite nice. GRRR!', 'WHY IS MY SANDWICH LOOKING AT ME?!', 'I am so mad I could... have a small snack.'] } },
+    { id: 'rofl', name: 'Giggles', icon: '🤣', c: '#fef08a', bio: 'Cannot stop laughing. Send help.', hi: ['HAHAHA! You said hi! That is SO FUNNY! HAHA!', 'HEEHEE! I rolled all the way here!'],
+      say: { joke: ['What is brown and sticky? A STICK! HAHAHA! A STICK!!!', 'Why did the banana go to the doctor? It was not PEELING well! HOO HOO!'], echo: ['HAHAHA! "{w}"! Say it again! {w}!!!'], q: ['HAHA! I do not know! That makes it FUNNIER!'], any: ['HAHAHA! My tummy hurts! HAHA!', 'I laughed so hard I rolled into a lamp post!', 'STOP! No, do not stop! HEEHEE!', 'A leaf fell down and I have been laughing since Tuesday!', 'Hoo hoo! Your phone has a potato in it!'] } },
+    { id: 'weepy', name: 'Puddles', icon: '😭', c: '#bae6fd', bio: 'Cries at everything, even toast.', hi: ['WAAAH! You came to see me! These are HAPPY tears!', 'Sniff... that cloud was shaped like a noodle... it was so BEAUTIFUL!'],
+      say: { joke: ['Why did the cookie cry? Its mom was a WAFER so long! WAAAH! Poor cookie!'], echo: ['"{w}"... sniff... that is the most beautiful word I ever heard!'], q: ['WAAAH! What a lovely question!'], any: ['I dropped a pea and we had a funeral. It was a lovely service.', 'I made a new puddle! I named it Steve.', 'WAAAH! You text so nicely!', 'My umbrella is crying too. Oh wait, it is just wet.', 'I need another tissue. Or a towel. Or a boat.'] } },
+    { id: 'chilly', name: 'Brrr-nard', icon: '🥶', c: '#a5f3fc', bio: 'Cold. Even in the volcano.', hi: ['H-h-h-hi! Is it c-c-cold in here or is it j-j-just me?', 'B-b-brrr! Do you have a s-s-spare mitten? Or nine?'],
+      say: { joke: ['W-what do snowmen eat? F-f-frosted flakes!'], echo: ['Is a "{w}" w-w-warm? Can I w-w-wear it?'], q: ['I w-w-would answer, but my b-b-brain is a popsicle.'], any: ['I am w-w-wearing eleven coats and a l-l-lasagna.', 'My h-h-hot cocoa is now a b-b-brick.', 'I sneezed and it was a s-s-snowball!', 'I hugged a t-t-toaster. Best day ever.', 'My t-t-teeth are playing the d-d-drums!'] } },
+    { id: 'party', name: 'Party Marty', icon: '🥳', c: '#f5d0fe', bio: 'It is always his birthday.', hi: ['WOOOO! You are here! NOW IT IS A PARTY! 🎉', 'HAPPY TUESDAY! Or whatever day it is! CAKE FOR EVERYONE!'],
+      say: { joke: ['What does a cloud wear to a party? THUNDERWEAR! WOOOO!'], echo: ['LET US THROW A "{w}" PARTY! I will bring the balloons!'], q: ['The answer is CAKE! The answer is always CAKE!'], any: ['It is my birthday! It was my birthday yesterday too!', 'I put a party hat on a snail. He LOVED it. Slowly.', 'CONGA LINE! It is just me so far!', 'WOOO! You sent a text! That deserves confetti!', 'I invited a lamp and he really lit up the room!'] } },
+    { id: 'boom', name: 'Mindy Blown', icon: '🤯', c: '#fed7aa', bio: 'Her mind is blown every 5 seconds.', hi: ['WAIT. You live OUTSIDE the phone?! *BOOM*', 'Did you know doors open BOTH WAYS?! *head explodes*'],
+      say: { joke: ['Why is six afraid of seven? Because seven ate NINE! Wait... NUMBERS CAN EAT?! *BOOM*'], echo: ['WAIT. "{w}" is made of LETTERS?! *BOOM*'], q: ['WHOA. A question is just an answer that is LOST! *BOOM*'], any: ['WAIT. Your feet are just leg hands?! *BOOM*', 'If you clean a vacuum, YOU are the vacuum cleaner! *BOOM*', 'Soup is just WET FOOD! *BOOM*', 'Hold on... I am on the PHONE... IN a phone?! *BOOM*', 'Every room is a waiting room if you wait! *BOOM*'] } },
+    { id: 'cash', name: 'Moneybags', icon: '🤑', c: '#bbf7d0', bio: 'Owns three coins and a shiny button.', hi: ['Cha-CHING! That hello was worth ONE MILLION BUTTONS!', 'Quick question: did you drop this penny? Can I marry it?'],
+      say: { joke: ['Where do fish keep their money? In the river BANK! Cha-ching!'], echo: ['I will give you FOUR buttons for that "{w}"! Final offer! Five!'], q: ['That answer costs one button. Fine, it is free. The answer is: yes!'], any: ['I chased a coin for two miles. It was a bottle cap. WORTH IT!', 'I sleep on a bed of money. It is three pennies. Very lumpy.', 'I bought a rock today! It is worth one rock!', 'My piggy bank ran away. I miss you, Kevin.', 'Time is money, so I put a clock in my wallet!'] } },
+    { id: 'cool', name: 'Cool Carl', icon: '😎', c: '#c7d2fe', bio: 'Too cool to finish this sente', hi: ['Hey. *leans on a wall* *misses the wall* I meant to do that.', 'Sup. I wear these shades because I am bright.'],
+      say: { joke: ['Why was the math book cool? It had no problems with me. *adjusts shades*'], echo: ['"{w}". Yeah. I invented that. No big deal.'], q: ['Cool people do not answer. But yeah. Totally.'], any: ['I put ice in my ice. That is how cool I am.', 'I do not walk. I glide. Also I stepped in gum.', 'I high-fived a cactus. Did not even cry. Much.', 'My shades have their own shades.', 'I was born cool. The doctor gave ME a sticker.'] } },
+    { id: 'lovey', name: 'Cuddles', icon: '🥰', c: '#fecdd3', bio: 'Will follow you for a hug.', hi: ['EEE! I love you already! HUG TIME!', 'You are my favorite person who ever stood right there!'],
+      say: { joke: ['What did one stamp say to the other? STICK with me! Awww!'], echo: ['I LOVE {w}! And {w} loves you! Group hug!'], q: ['I do not know, but I believe in you!'], any: ['I hugged a mailbox today. We are best friends now.', 'Your shoes are doing a great job!', 'I wrote you a poem: You. The end. It is perfect!', 'I love that tree. I love that OTHER tree!', 'Sending you ninety hugs! They might arrive squished.'] } },
+    { id: 'eek', name: 'Eekie', icon: '😱', c: '#bfdbfe', bio: 'You caught them! Very hard to do.', hi: ['AAAAH! Oh! It is only you! You are FAST!', 'EEEEK! A PERSON! Oh wait, I am a person too! EEEEK!'],
+      say: { joke: ['Knock kno... AAAH! WHO IS AT THE DOOR?!'], echo: ['EEEEK! NOT "{w}"! Anything but "{w}"!'], q: ['AAAH! A question! They have a hook at the end!'], any: ['AAAH! My shadow is following me AGAIN!', 'EEK! A butterfly looked at me!', 'I ran from a sandwich today. It was a close one.', 'AAAH! Oh, that was just my own hand.', 'I hid behind a tree, but the tree was BEHIND ME!'] } },
+    { id: 'zany', name: 'Wackadoo', icon: '🤪', c: '#d9f99d', bio: 'Nobody knows. Not even Wackadoo.', hi: ['BLIBBLE BLOOP! That means hello in Pancake!', 'I put my shoes on my ears so I can hear my feet!'],
+      say: { joke: ['Why did the fish wear pants? BICYCLE! HAHA! Get it? Me neither!'], echo: ['{w}! {w}! {w}! It is stuck in my nose now!'], q: ['Yes! No! Purple! Moose!'], any: ['My elbow is named Greg and he says hi!', 'I licked a cloud. It tasted like Wednesday.', 'WIBBLE! I am a teapot with a driver\'s license!', 'I traded my hat for a smaller hat with a hat on it!', 'Gravity is optional if you scream BANANA!'] } }
+  ];
+  FOLK.forEach(p => { p.folk = true; p.secrets = []; });
+  const EVERYONE = [...PALS, ...FOLK];
+  const KIND = ['Oh no, I am sorry you feel that way. I will sit right here with you. A hug from a grown-up you like helps a lot, too.'];
+  const PAL = Object.fromEntries(EVERYONE.map(p => [p.id, p]));
+  const TOTAL = PALS.length * 3 + FOLK.length;
+
+  const INTENTS = [
+    ['joke', /\b(jokes?|funny|make me laugh)\b/i], ['sad', /\b(sad|lonely|crying|cry|upset|bad day|worried|miss my|nobody likes)\b/i],
+    ['bored', /\bbored|boring\b/i], ['thanks', /\b(thanks?|thank you|thx|ty)\b/i], ['bye', /\b(bye|goodbye|goodnight|good night|gtg|see (ya|you)|cya)\b/i],
+    ['how', /\bhow('?s| is| are|re)? (are |is )?(you|u|ya|it going|your day)\b|\bwh?at'?s up\b|\bwassup\b|\bsup\b/i], ['who', /\bwho are (you|u)\b|\bwh?at('?s| is) your name\b|\bwhat are you\b|\babout (you|yourself)\b/i],
+    ['love', /\b(love (you|u)|like you|bff|best friend|be my friend|friends?)\b/i], ['food', /\b(food|eat|ate|hungry|lunch|dinner|breakfast|snacks?|cake|cookies?|sandwich|candy|ice cream|cheese)\b/i],
+    ['laugh', /\b(ha(ha)+h?|lol|lmao|rofl|hehe+)\b|😂|🤣/i], ['hi', /^\W*(hi+|hey+|hello+|yo|hiya|howdy|good (morning|afternoon|evening))\b/i]
+  ];
+
+  /* ---------- keeping players safe ----------
+     Checked on the phone itself. Anything caught here is never sent anywhere or saved. */
+  const SERIOUS = /\b(kill(ing)? (myself|me)|suicid\w*|want(ed)? to die|wanna die|wish i (was|were) dead|hurt(ing)? myself|cut(ting)? myself|end my life|(he|she|they|someone|somebody|dad|mom|uncle|teacher|coach|brother|sister) (keeps? )?(hits?|hitting|hurts?|hurting|beats?|touch(es|ed|ing)?) me|being (abused|hurt)|abus(es|ed|ing) me|not safe at home)\b/i;
+  const PRIVATE = [
+    /(?:\d[\s().-]*){7,}/, /[\w.+-]+@[\w-]+\.\w+/,
+    /\b\d{1,5}\s+(\w+\s+){1,3}(street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|blvd|boulevard|way|circle|place)\b/i,
+    /\bmy (home |house |real |full |last |email |phone |cell )*(address|password|passcode|name|number|school|email|phone)( name| number)?( is|'s|:)/i,
+    /\bi live (at|on|near)\b/i, /\bi live in (?!(a|an|the|my|your|this)\b)/i, /\bi (go to|attend)\b.*\b(school|elementary|academy|preschool)\b/i
+  ];
+  const RUDE = /\b(f+u+c+k\w*|sh[i1]t\w*|b[i1]tch\w*|a+ss+(hole|es)?|damn\w*|bastard\w*|dick\w*|cock|penis|vagina|boobs?|porn\w*|sex\w*|naked|nudes?|slut\w*|whore\w*|crap|piss\w*|cunt\w*|n[i1]gg\w*|f[a4]g\w*|retard\w*|wtf|stfu)\b/i;
+  const badReply = t => RUDE.test(t) || /https?:|www\.|\w\.(com|net|org)\b|(?:\d[\s().-]*){7,}|@\w/i.test(t);
+
+  /* ---------- helpers ---------- */
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; }
+  function stars() { return PALS.reduce((n, p) => n + (store.stars[p.id] || []).length, 0) + FOLK.filter(p => store.met[p.id]).length; }
+  const open = p => p.folk ? !!store.met[p.id] : stars() >= p.need;
+  const chat = id => store.chats[id] || (store.chats[id] = []);
+  const last = {};
+  function pick(list, key) { // never the same line twice in a row
+    let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && last[key] === i);
+    last[key] = i; return list[i];
+  }
+  const face = p => { const f = el('span', 'face', p.icon); f.style.setProperty('--c', p.c); return f; };
+
+  let ac;
+  function beep(notes, type = 'sine') {
+    if (!store.tog.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      notes.forEach(([f, at, len, bend = 1.25]) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+        o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + len);
+        g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+      });
+    } catch (e) { /* no sound here */ }
+  }
+  const snd = { send: () => beep([[420, 0, .12]]), get: () => beep([[660, 0, .1], [880, .1, .16]]), star: () => beep([[523, 0, .12], [659, .12, .12], [784, .24, .12], [1046, .36, .3]], 'triangle'), tap: () => beep([[300, 0, .06]]) };
+  function confetti(n = 50) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < n; i++) {
+      const c = el('i', 'conf'); c.style.left = Math.random() * 100 + 'vw'; c.style.background = `hsl(${Math.random() * 360} 90% 60%)`;
+      c.style.animationDuration = 1.6 + Math.random() * 1.8 + 's'; document.body.append(c); setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ---------- AI ---------- */
+  let aiState = 'checking', aiRetryAt = 0; // checking | ready | off
+  async function callAI(path, body) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
+    try {
+      const res = await fetch(AI_URL + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal } : { signal: ctrl.signal });
+      const data = await res.json();
+      if (!res.ok) throw new Error('AI ' + res.status);
+      return data;
+    } finally { clearTimeout(timer); }
+  }
+  async function checkAI() {
+    aiState = 'checking';
+    try { const d = await callAI('/'); aiState = d.ok && d.chat ? 'ready' : 'off'; } catch (e) { aiState = 'off'; }
+    if (aiState === 'off') aiRetryAt = Date.now() + AI_RETRY_MS;
+    aiLabels();
+  }
+  const aiOn = () => store.tog.ai && aiState === 'ready';
+  function aiText() { return !store.tog.ai ? 'Built-in replies' : aiState === 'ready' ? '🧠 AI Brains on' : aiState === 'checking' ? 'Waking up the AI...' : '😴 AI is napping. Built-in replies'; }
+  function aiLabels() { document.querySelectorAll('.aiText').forEach(e => { e.textContent = aiText(); }); }
+
+  /* ---------- replies ---------- */
+  const STOP = new Set('about above after again also always another anything because been before being could does doing done down each even ever every everyone from getting give going gonna good great have having here hello into just know like little look made make many maybe more most much must need never nothing okay only other over please pretty really right said same should some someone something still sure take tell than thank thanks that their them then there these they thing things think this those though today told very want wanna wants were what when where which while will with would yeah your yours youre dont cant didnt doesnt isnt thats whats lets'.split(' '));
+  function builtIn(p, text) {
+    const s = p.say;
+    for (const [k, re] of INTENTS) if (re.test(text)) {
+      const list = k === 'hi' ? p.hi : s[k] || (k === 'sad' ? KIND : null);
+      if (list) return pick(list, p.id + k);
+    }
+    const words = text.toLowerCase().replace(/['’]/g, '').match(/[a-z]{4,14}/g) || [];
+    const w = words.filter(x => !STOP.has(x)).sort((a, b) => b.length - a.length)[0];
+    if (/\?\s*$/.test(text) && Math.random() < .65) return pick(s.q, p.id + 'q');
+    if (w && Math.random() < .6) return pick(s.echo, p.id + 'echo').replace(/\{w\}/g, w);
+    return pick(s.any, p.id + 'any');
+  }
+  const BANANAS = [' 🍌🍌🍌', ' BLORP!', ' *slips on a banana*', ' WIBBLE WOBBLE! 🤪', ' Also, my hat is full of pudding.', ' *turns into a trumpet* 🎺', ' SPAGHETTI!!! 🍝'];
+  const sillier = t => store.tog.silly ? t + pick(BANANAS, 'bananas') : t;
+
+  const busy = {};
+  let epoch = 0; // goes up when chats are cleared, so late replies are dropped
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  function add(id, w, t) {
+    const c = chat(id); c.push({ w, t }); if (c.length > MAX_LOG) c.splice(0, c.length - MAX_LOG);
+    if (cur.app === 'chat' && cur.id === id && !document.hidden) { bubble({ w, t }, true); if (w === 'pal') snd.get(); }
+    else if (w === 'pal') { store.unread[id] = (store.unread[id] || 0) + 1; notify(PAL[id], t); if (cur.app === 'home' || cur.app === 'msgs') render(); }
+    persist();
+  }
+
+  async function answer(id) {
+    if (busy[id]) return;
+    busy[id] = true;
+    const p = PAL[id], my = epoch;
+    try {
+      while (my === epoch) {
+        const c = chat(id), lastMsg = c.filter(m => m.w === 'me' || m.w === 'pal').pop();
+        if (!lastMsg || lastMsg.w !== 'me') break;
+        typing(id);
+        const start = Date.now(), text = lastMsg.t;
+        const found = p.secrets.findIndex((s, i) => !(store.stars[id] || []).includes(i) && s.re.test(text));
+        let out = '';
+        if (found >= 0) out = p.secrets[found].a;
+        else if (RUDE.test(text)) out = 'Whoa, spicy words! Let\'s use silly ones, like "flapdoodle". 🙊';
+        else if (aiOn()) {
+          try {
+            const history = c.filter(m => (m.w === 'me' && !RUDE.test(m.t)) || m.w === 'pal').slice(-8).map(m => ({ me: m.w === 'me', t: m.t }));
+            const d = await callAI('/chat', { pal: id, silly: store.tog.silly, inside, history });
+            if (typeof d.reply === 'string' && d.reply.trim() && !badReply(d.reply)) out = d.reply.trim().slice(0, 400);
+          } catch (e) { aiState = 'off'; aiRetryAt = Date.now() + AI_RETRY_MS; aiLabels(); }
+        }
+        if (!out) out = sillier(builtIn(p, text));
+        const pace = p.slow ? 4500 : 700 + Math.min(1400, out.length * 12);
+        await wait(Math.max(0, pace - (Date.now() - start)));
+        if (my !== epoch) break;
+        typing(null, id);
+        add(id, 'pal', out);
+        if (found >= 0) star(p, found);
+      }
+    } finally { busy[id] = false; typing(null, id); }
+  }
+
+  function star(p, i) {
+    const before = stars();
+    (store.stars[p.id] = store.stars[p.id] || []).push(i);
+    earned(p.id, before, `⭐ Star found! You have ${stars()} of ${TOTAL}.`);
+  }
+  // Announces a new star in this chat, with anything it unlocked.
+  function earned(id, before, text) {
+    const now = stars();
+    add(id, 'sys', text);
+    PALS.filter(x => x.need > before && x.need <= now).forEach(x => {
+      add(id, 'sys', `🔓 New pal unlocked: ${x.icon} ${x.name}!`);
+      setTimeout(() => { if (!chat(x.id).length) add(x.id, 'pal', x.hi[0]); }, 2500);
+    });
+    WALLS.filter(w => w.need > before && w.need <= now).forEach(w => add(id, 'sys', `🖼️ New wallpaper: ${w.name}!`));
+    if (now === TOTAL) add(id, 'sys', '🏆 You found EVERY star! You are the Boss of the Phone!');
+    persist(); snd.star(); confetti(now === TOTAL ? 160 : 50);
+  }
+
+  function send(id, raw) {
+    const text = raw.replace(/’/g, "'").trim().slice(0, MAX_LEN);
+    if (!text) return;
+    if (SERIOUS.test(text)) {
+      add(id, 'care', '💛 That sounds really important. The pals in this game are pretend and can\'t help, but real people can. Please tell a grown-up you trust right now. In the US, you can also call or text 988 any time, day or night. If someone is in danger, call 911.');
+      return;
+    }
+    if (PRIVATE.some(r => r.test(text))) {
+      add(id, 'sys', '🛡️ Secret Shield! That looked like private info, so your phone did not send it. Keep names, addresses, schools, numbers and passwords to yourself.');
+      return;
+    }
+    snd.send(); add(id, 'me', text);
+    if (store.tog.ai && aiState === 'off' && Date.now() > aiRetryAt) checkAI().then(() => answer(id)); else answer(id);
+  }
+
+  /* ---------- pals text you first ---------- */
+  let nextNudge = Date.now() + 40000;
+  setInterval(() => {
+    if (document.hidden || Date.now() < nextNudge) return;
+    nextNudge = Date.now() + 90000 + Math.random() * 60000;
+    const ok = EVERYONE.filter(p => open(p) && !busy[p.id] && !store.unread[p.id] && !(cur.app === 'chat' && cur.id === p.id));
+    if (!ok.length) return;
+    const p = pick(ok, 'nudge');
+    add(p.id, 'pal', chat(p.id).length ? sillier(pick(p.say.any, p.id + 'any')) : p.hi[0]);
+  }, 4000);
+
+  let bannerTimer;
+  function phoneSays(icon, t) {
+    const b = $('banner'), s = el('span'); s.append(el('strong', '', 'Your phone says'), el('small', 'wrap', t));
+    b.replaceChildren(face({ icon, c: '#fecaca' }), s); b.hidden = false; b.onclick = () => { b.hidden = true; };
+    clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.hidden = true; }, 4000);
+  }
+  function notify(p, t) {
+    snd.get();
+    const b = $('banner'), s = el('span'); s.append(el('strong', '', p.name), el('small', '', t));
+    b.replaceChildren(face(p), s); b.hidden = false; b.onclick = () => go('chat', p.id);
+    clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.hidden = true; }, 5000);
+  }
+
+  /* ---------- the other apps ---------- */
+  const WEATHER = [
+    { icon: '☀️', name: 'Sunny', say: 'Warm, with a chance of sunglasses.' },
+    { icon: '🌮', name: 'Taco Storm', say: 'Heavy tacos all day. Bring a big plate.', fall: '🌮', fast: 1.4 },
+    { icon: '☁️', name: 'Marshmallow Snow', say: 'Soft and squishy. Roads are sticky.', fall: '☁️', fast: .5 },
+    { icon: '🐥', name: 'Duck Shower', say: 'Quacking until noon, then waddling.', fall: '🐥', fast: 1.7 },
+    { icon: '🧦', name: 'Sock Blizzard', say: 'None of them match. Sorry.', fall: '🧦' },
+    { icon: '🍩', name: 'Donut Drizzle', say: 'Sprinkles in the evening.', fall: '🍩' }
+  ];
+  const NOISES = [
+    ['💨', 'Toot', [[110, 0, .5, .6]], 'sawtooth'], ['🤢', 'Burp', [[95, 0, .25, 1.4], [80, .2, .35, .6]], 'square'], ['🐮', 'Moo', [[170, 0, .3, 1.2], [200, .25, .8, .65]], 'sawtooth'],
+    ['🤸', 'Boing', [[160, 0, .15, 4], [220, .16, .15, 3], [260, .32, .3, 2]], 'sine'], ['⚡', 'Laser', [[1600, 0, .28, .08], [1500, .2, .28, .08]], 'square'], ['🦆', 'Quack', [[420, 0, .12, .6], [430, .18, .14, .55]], 'sawtooth'],
+    ['🎺', 'Oh no', [[311, 0, .3, .97], [294, .32, .3, .97], [277, .64, .3, .97], [262, .96, .8, .8]], 'sawtooth'], ['🐭', 'Squeak', [[1500, 0, .09, 1.6], [1700, .13, .09, 1.6]], 'sine'], ['👽', 'Alien', [[500, 0, .15, 2], [900, .15, .15, .5], [500, .3, .15, 2], [900, .45, .3, .4]], 'triangle']
+  ];
+  const APPS = [
+    { id: 'msgs', icon: '💬', name: 'Messages', c: '#22c55e', run: () => go('msgs') },
+    { id: 'stars', icon: '⭐', name: 'Stars', c: '#4f46e5', run: () => go('stars') },
+    { id: 'cam', icon: '📸', name: 'Silly Cam', c: '#f472b6', run: () => go('cam') },
+    { id: 'weather', icon: '🌮', name: 'Weather', c: '#38bdf8', run: () => go('weather') },
+    { id: 'noise', icon: '📢', name: 'Noises', c: '#facc15', run: () => go('noise') },
+    { id: 'bugs', icon: '👾', name: 'Bug Bonk', c: '#a78bfa', run: () => go('bugs') },
+    { id: 'walls', icon: '🖼️', name: 'Wallpaper', c: '#fb923c', run: () => go('walls') },
+    { id: 'settings', icon: '⚙️', name: 'Settings', c: '#94a3b8', run: () => go('settings') },
+    { id: 'button', icon: '🚨', name: 'DO NOT PRESS', c: '#fca5a5', run: () => doNotPress() }
+  ];
+  const MORE = {
+    weather() {
+      const s = el('div', 'scroll');
+      WEATHER.forEach((w, i) => {
+        const b = el('button', 'set' + (i === store.weather ? ' on' : '')), t = el('span'); t.append(el('strong', '', w.name), el('small', '', w.say)); b.append(el('b', '', w.icon), t);
+        b.setAttribute('aria-pressed', i === store.weather); b.onclick = () => { store.weather = i; persist(); snd.tap(); render(); }; s.append(b);
+      });
+      s.append(el('p', 'note', 'Pick the weather, then go inside your phone to see it fall on the town!')); view.append(bar('Silly Weather', 'home'), s);
+    },
+    noise() {
+      const s = el('div', 'scroll'), g = el('div', 'pads');
+      NOISES.forEach(([i, n, notes, type], k) => { const b = el('button', '', i); b.style.setProperty('--c', `hsl(${k * 40} 85% 78%)`); b.append(el('small', '', n)); b.onclick = () => beep(notes, type); g.append(b); });
+      s.append(g); if (!store.tog.sound) s.append(el('p', 'note', '🔇 Sounds are off. Turn them on in Settings.')); view.append(bar('Noise Maker', 'home'), s);
+    },
+    cam() {
+      const s = el('div', 'scroll'), pic = el('div', 'photo'), cap = el('p', 'cap'), btn = el('button', 'shutter', '📸 Snap!');
+      const snap = () => {
+        const who = pick([...PALS.filter(open), ...FOLK], 'cw'), [prop, doing] = pick([['🌵', 'hugging a cactus'], ['🛹', 'on a skateboard'], ['🍕', 'stuck to a pizza'], ['🎻', 'playing a tiny violin'], ['🪣', 'wearing a bucket'], ['🐙', 'dancing with an octopus'], ['🧻', 'wrapped in toilet paper'], ['🚜', 'driving a tractor'], ['🧀', 'guarding the cheese'], ['🎈', 'floating away']], 'cp');
+        const [bg, place, c] = pick([['🌋', 'at the volcano spa', '#fca5a5'], ['🏫', 'at grandma school', '#fde68a'], ['🌕', 'on the moon', '#a5b4fc'], ['🛁', 'in the bathtub', '#bae6fd'], ['🏰', 'at the bouncy castle', '#f5d0fe'], ['🛒', 'in the frozen peas aisle', '#bbf7d0']], 'cb');
+        pic.style.background = c; pic.replaceChildren(el('i', 'bg', bg), el('i', 'who', who.icon), el('i', 'prop', prop)); pic.querySelector('.who').style.rotate = Math.round(Math.random() * 50 - 25) + 'deg'; cap.textContent = `${who.name} ${doing} ${place}`;
+      };
+      btn.onclick = () => { beep([[1200, 0, .05, .5], [700, .07, .06, .5]], 'square'); snap(); };
+      snap(); s.append(pic, cap, btn, el('p', 'note', 'This is a pretend camera. It never uses your real one.')); view.append(bar('Silly Cam', 'home'), s);
+    },
+    bugs() {
+      const s = el('div', 'scroll'), info = el('p', 'cap'), g = el('div', 'holes'), btn = el('button', 'shutter', '▶ Start'), holes = [];
+      let score = 0, left = 0, timer = 0;
+      for (let i = 0; i < 12; i++) { const b = el('button'); b.setAttribute('aria-label', 'Hole ' + (i + 1)); b.onpointerdown = () => hit(b); b.onclick = e => { if (e.detail === 0) hit(b); }; holes.push(b); g.append(b); }
+      const show = () => { info.textContent = left > 0 ? `Bonked: ${score}   Time: ${Math.ceil(left)}` : score ? `You bonked ${score}! Best: ${store.best}` : `Bonk the 👾, not the 🧁! Best: ${store.best}`; };
+      const hit = b => { if (left <= 0 || !b.textContent || b.textContent === '💥') return; if (b.textContent === '👾') { score++; beep([[300, 0, .1, 2]], 'square'); } else { score = Math.max(0, score - 2); beep([[200, 0, .3, .5]], 'sawtooth'); } b.textContent = '💥'; show(); };
+      const tick2 = () => {
+        if (!g.isConnected) { clearInterval(timer); return; }
+        left -= .65; holes.forEach(h => { h.textContent = ''; });
+        if (left <= 0) { clearInterval(timer); btn.hidden = false; btn.textContent = '▶ Again!'; if (score > store.best) { store.best = score; persist(); confetti(60); snd.star(); } show(); return; }
+        const spots = [...holes].sort(() => Math.random() - .5); spots[0].textContent = '👾'; if (Math.random() < .5) spots[1].textContent = '👾'; if (Math.random() < .35) spots[2].textContent = '🧁'; show();
+      };
+      btn.onclick = () => { score = 0; left = 20; btn.hidden = true; clearInterval(timer); timer = setInterval(tick2, 650); tick2(); };
+      show(); s.append(info, g, btn); view.append(bar('Bug Bonk', 'home'), s);
+    }
+  };
+
+  /* ============================================================
+     INSIDE THE PHONE: a little town. Every app is a building, every pal has a home,
+     and the emoji people walk the streets acting like their emoji.
+     ============================================================ */
+  let inside = false, flipping = false;
+  function insideToggle() {
+    const b = el('button', 'insideBtn'), s = el('span');
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', inside); b.id = 'insideBtn';
+    s.append(el('strong', '', inside ? 'You are INSIDE!' : 'Go INSIDE your phone'), el('small', '', inside ? 'Flip to pop back out' : 'Flip the switch, if you dare'));
+    b.append(el('b', '', '🌀'), s, el('span', 'sw')); b.onclick = () => setInside(!inside);
+    return b;
+  }
+  async function setInside(v) {
+    if (flipping) return;
+    flipping = true;
+    const sw = $('insideBtn'); if (sw) sw.setAttribute('aria-checked', v);
+    beep(v ? [[200, 0, .5, 4], [500, .3, .5, 3]] : [[900, 0, .5, .25], [500, .3, .4, .3]], 'triangle');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !view.animate, ms = calm ? 1 : 520;
+    const big = 'scale(7) rotate(25deg)', small = 'scale(.1) rotate(-40deg)';
+    if (!calm) view.animate([{ transform: 'none', opacity: 1 }, { transform: v ? big : small, opacity: 0 }], { duration: ms, easing: 'ease-in' });
+    await wait(ms - 20);
+    inside = v; go('home');
+    if (!calm) view.animate([{ transform: v ? small : big, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms, easing: 'ease-out' });
+    flipping = false;
+  }
+
+  const CELL = 300, EDGE = 60, COLS = 5, ROWS = 4, WW = EDGE * 2 + CELL * COLS, WH = EDGE * 2 + CELL * ROWS;
+  const SPOTS = [
+    'quacks', '@walls', 'zorp', '@cam', 'crumbs',
+    '@noise', 'beep', '@msgs', 'gary', '@weather',
+    'broc', '@settings', 'park', '@stars', 'moss',
+    '@bugs', 'plant', 'pidge', '@button', 'park'
+  ];
+  const HOMES = { quacks: ['Duck Castle', '#c9a227'], zorp: ['Grandma\'s UFO', '#5bb450'], gary: ['Sock Drawer', '#7c8fd0'], beep: ['Beepo\'s Diner', '#e8743b'], crumbs: ['S.S. Left Sneaker', '#d6568f'], broc: ['Veggie Town Hall', '#3f9142'], moss: ['Nap House', '#96734a'], pidge: ['NOT A Spy Base', '#5b6478'] };
+  const town = { blocks: [], people: [], bits: [], me: { x: EDGE + CELL * 2, y: EDGE + CELL * 2, step: 0, dir: 1 }, keys: {}, path: [], goal: null, raf: 0 };
+  const FACES = ['🙂', '😺', '🤖', '🦄', '🐸', '🐼', '👾', '🤠', '🦖', '🧙'];
+
+  function buildTown() {
+    town.blocks = []; town.people = [];
+    SPOTS.forEach((id, i) => {
+      const cx = EDGE + CELL * (i % COLS) + CELL / 2, cy = EDGE + CELL * Math.floor(i / COLS) + CELL / 2 - 12;
+      if (id === 'park') return;
+      const b = { id, cx, x: cx - 74, y: cy - 82, w: 148, h: 136, doorY: cy + 80 };
+      if (id[0] === '@') { const a = APPS.find(x => x.id === id.slice(1)); Object.assign(b, { app: a, icon: a.icon, name: a.name, color: a.c }); }
+      else if (id === 'plant') Object.assign(b, { icon: '🥔', name: 'Potato Power', color: '#a16207' });
+      else {
+        const p = PAL[id], ok = open(p); Object.assign(b, { pal: p, icon: ok ? p.icon : '🔒', name: ok ? HOMES[id][0] : p.need + ' stars', color: ok ? HOMES[id][1] : '#6b7280' });
+        if (ok) town.people.push({ p, home: true, hx: cx + 48, hy: cy + 88, x: cx + 48, y: cy + 88, t: Math.random() * 9, step: 0, dir: 1 });
+      }
+      town.blocks.push(b);
+    });
+    FOLK.forEach((p, i) => {
+      const gx = i % (COLS + 1), gy = (i * 2 + (i > 5 ? 1 : 0)) % (ROWS + 1);
+      town.people.push({ p, gx, gy, nx: gx, ny: gy, x: EDGE + gx * CELL, y: EDGE + gy * CELL, t: Math.random() * 9, step: 0, dir: 1 });
+    });
+    paintGround();
+  }
+
+  let ground;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+  function paintGround() {
+    const k = 1.5; ground = document.createElement('canvas'); ground.width = WW * k; ground.height = WH * k;
+    const c = ground.getContext('2d'); c.scale(k, k);
+    c.fillStyle = '#137a58'; c.fillRect(0, 0, WW, WH);
+    // the inside of a phone: circuit lines and shiny dots
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    c.strokeStyle = '#22976f'; c.lineWidth = 4; c.lineJoin = 'round';
+    for (let i = 0; i < 150; i++) {
+      let x = rnd() * WW, y = rnd() * WH; c.beginPath(); c.moveTo(x, y);
+      x += (rnd() - .5) * 160; c.lineTo(x, y); x += 26; y += 26; c.lineTo(x, y); y += rnd() * 80; c.lineTo(x, y); c.stroke();
+      c.fillStyle = '#e8c65a'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.fillStyle = '#137a58'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill();
+    }
+    const lines = f => { for (let i = 0; i <= COLS; i++) f(EDGE + i * CELL, EDGE, EDGE + i * CELL, WH - EDGE); for (let j = 0; j <= ROWS; j++) f(EDGE, EDGE + j * CELL, WW - EDGE, EDGE + j * CELL); };
+    const road = (w, s, dash) => { c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = s; c.setLineDash(dash || []); lines((a, b, d, e) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }); c.setLineDash([]); };
+    road(66, '#b98a2c'); road(56, '#f0d27a'); road(4, '#fff7da', [16, 20]);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    SPOTS.forEach((id, i) => { if (id !== 'park') return; const x = EDGE + CELL * (i % COLS) + 150, y = EDGE + CELL * Math.floor(i / COLS) + 150;
+      c.fillStyle = '#6cc04a'; c.beginPath(); c.arc(x, y, 102, 0, 7); c.fill();
+      c.font = '46px sans-serif'; c.fillStyle = '#000'; ['🌳', '🌵', '🍄', '🌳', '🌻', '🌲'].forEach((e, n) => c.fillText(e, x + Math.cos(n * 1.05) * 76, y + Math.sin(n * 1.05) * 72)); c.font = '72px sans-serif'; c.fillText('⛲', x, y); });
+    town.blocks.forEach(b => {
+      const { x, y, w, h, cx } = b;
+      c.fillStyle = 'rgba(0,0,0,.22)'; rr(c, x + 7, y + 12, w, h, 16); c.fill();
+      c.fillStyle = b.color; rr(c, x, y + 26, w, h - 26, 12); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + 8, y + 34, w - 16, h - 42);
+      c.fillStyle = b.color; c.beginPath(); c.moveTo(x - 10, y + 40); c.lineTo(x + 18, y); c.lineTo(x + w - 18, y); c.lineTo(x + w + 10, y + 40); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#d6f2ff'; [[x + 14, y + 78], [x + w - 42, y + 78]].forEach(([a, d]) => { rr(c, a, d, 28, 28, 6); c.fill(); c.stroke(); });
+      c.fillStyle = '#5b3a1e'; rr(c, cx - 19, y + h - 48, 38, 48, [16, 16, 0, 0]); c.fill(); c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(cx + 11, y + h - 22, 3.5, 0, 7); c.fill();
+      c.font = '44px sans-serif'; c.fillStyle = '#000'; c.fillText(b.icon, cx, y + 36);
+      c.font = '700 15px "Comic Sans MS", system-ui, sans-serif'; const tw = c.measureText(b.name).width + 18;
+      c.fillStyle = '#fff'; rr(c, cx - tw / 2, y + 62, tw, 23, 11); c.fill(); c.fillStyle = '#2b2350'; c.fillText(b.name, cx, y + 74);
+    });
+  }
+
+  /* ---------- how each emoji acts ----------
+     f = the person, dt = seconds, d = distance to the player. Set f.go (walk speed), f.rot, f.dy, f.dx, f.big, f.see. */
+  const puff = (f, e, o = {}) => { if (town.bits.length < 170) town.bits.push({ x: f.x + (o.x || 0), y: f.y - 46 + (o.y || 0), vx: (Math.random() - .5) * (o.s || 40), vy: o.vy ?? -40, g: o.g || 0, e, size: o.size || 18, life: o.life || 1.3, max: o.life || 1.3 }); };
+  const every = (f, dt, s) => { f.tk = (f.tk || 0) + dt; if (f.tk < s) return false; f.tk = 0; return true; };
+  const ACTS = {
+    sleepy(f, dt) { const z = f.t % 11 > 4; f.go = z ? 0 : 22; f.rot = z ? 1.5 : Math.sin(f.t * 2) * .12; f.dy = z ? 26 : 0; if (z && every(f, dt, .7)) puff(f, '💤', { size: 20, y: 24 }); },
+    angry(f, dt, d) { f.go = 74; f.dy = -Math.abs(Math.sin(f.t * 9)) * 13; f.big = 1 + Math.sin(f.t * 14) * .07; if (every(f, dt, .45)) puff(f, '💢', { y: -14, size: 17 }); if (d < 150 && Math.sin(f.t * 9) < -.96) town.quake = 4; },
+    rofl(f, dt) { const r = f.t % 8 > 2.5; f.go = r ? 48 : 0; f.rot = r ? f.t * 6 : Math.sin(f.t * 20) * .2; f.dy = r ? 24 : 0; if (every(f, dt, .8)) puff(f, 'HA!', { size: 19 }); },
+    weepy(f, dt) { f.go = 26; f.dx = Math.sin(f.t * 16) * 1.5; if (every(f, dt, .13)) puff(f, '💧', { vy: -70, g: 260, s: 130, size: 13, life: .8 }); f.puddle = true; },
+    chilly(f, dt) { f.go = 40; f.dx = Math.sin(f.t * 55) * 3.5; if (every(f, dt, .6)) puff(f, '❄️', { vy: 12, size: 15 }); },
+    party(f, dt) { f.go = 58; f.rot = Math.sin(f.t * 7) * .35; f.dy = -Math.abs(Math.sin(f.t * 7)) * 20; if (every(f, dt, .35)) puff(f, pick(['🎉', '🎈', '🎊', '⭐'], 'pt'), { vy: -90, g: 120, s: 120, size: 16 }); },
+    boom(f, dt) { const c = f.t % 5; f.go = c < 3 ? 36 : 0; f.big = c < 3 ? 1 : 1 + (c - 3) * .55; f.dx = c > 3 ? Math.sin(f.t * 60) * 2 : 0; if (c > 4.8 && f.last <= 4.8) for (let i = 0; i < 9; i++) puff(f, pick(['💥', '🧠', '✨', '🔥'], 'bm'), { vy: -60 - Math.random() * 110, g: 200, s: 260, size: 22 }); f.last = c; },
+    cash(f, dt) { f.go = 104; f.rot = .14 * f.dir; if (every(f, dt, .3)) puff(f, pick(['🪙', '💵', '🪙'], 'cs'), { vy: -20, g: 160, s: 50, size: 15, life: .9 }); },
+    cool(f, dt) { const p = f.t % 9 > 6; f.go = p ? 0 : 50; f.rot = p ? -.28 : .06; f.slide = true; if (every(f, dt, 1.2)) puff(f, '✨', { size: 15 }); },
+    lovey(f, dt, d) { f.go = 42; f.big = 1 + Math.sin(f.t * 6) * .06; f.chase = d < 230 && d > 62 ? 82 : 0; if (d <= 62) f.go = 0; if (every(f, dt, .5)) puff(f, '❤️', { size: 17 }); },
+    eek(f, dt, d) { const run = d < 170; f.go = run ? 0 : 50; f.chase = run ? -128 : 0; f.dx = run ? Math.sin(f.t * 50) * 3 : 0; if (run && every(f, dt, .55)) puff(f, 'EEK!', { size: 18 }); },
+    zany(f, dt) { f.go = 88; f.rot = f.t % 6 > 4 ? f.t * 12 : Math.sin(f.t * 8) * .5; f.dx = Math.sin(f.t * 5) * 22; f.dy = f.t % 4 > 3 ? -30 : 0; if (every(f, dt, .9)) puff(f, pick(['🍌', '🌀', '🧦', '🐟'], 'zn'), { vy: -100, g: 220, s: 150 }); },
+    // the pals, near their homes
+    quacks(f, dt) { f.x = f.hx + Math.sin(f.t) * 26; f.dir = Math.cos(f.t) > 0 ? 1 : -1; f.rot = Math.sin(f.t * 9) * .22; f.walk = true; if (every(f, dt, 2)) puff(f, '⚔️'); },
+    zorp(f, dt) { f.dy = -16 + Math.sin(f.t * 2) * 9; if (every(f, dt, 2)) puff(f, '🧶', { g: 90 }); },
+    gary(f, dt, d) { f.dy = -12 + Math.sin(f.t * 2.4) * 6; f.see = d < 110 ? .35 : .9; f.dx = d < 110 ? Math.sin(f.t * 45) * 3 : 0; if (d < 110 && every(f, dt, 1.2)) puff(f, 'eek', { size: 15 }); },
+    beep(f, dt) { f.rot = Math.round(Math.sin(f.t * 3)) * .25; if (every(f, dt, 1.5)) puff(f, pick(['🍳', '🍕', '🔩', '🥕'], 'bp'), { vy: -100, g: 180, s: 90 }); },
+    crumbs(f) { f.x = f.hx + Math.cos(f.t * 4) * 25; f.y = f.hy + Math.sin(f.t * 4) * 11; f.dir = Math.sin(f.t * 4) > 0 ? -1 : 1; f.walk = true; },
+    broc(f, dt) { f.dy = -Math.abs(Math.sin(f.t * 3)) * 6; if (every(f, dt, 2.2)) puff(f, 'VOTE!', { size: 16 }); },
+    moss(f, dt) { f.rot = Math.sin(f.t * .4) * .3; f.x = f.hx + Math.sin(f.t * .1) * 20; if (every(f, dt, 3)) puff(f, '💤'); },
+    pidge(f, dt) { const p = f.t % 3 < 1; f.rot = p ? Math.abs(Math.sin(f.t * 12)) * .6 : 0; f.dir = f.t % 6 < 3 ? 1 : -1; if (every(f, dt, 2.6)) puff(f, '🥯', { g: 60 }); }
+  };
+
+  const solid = (x, y) => x < 22 || y < 40 || x > WW - 22 || y > WH - 10 || town.blocks.some(b => x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 4 && y < b.y + b.h + 8);
+  // Shortest way round the buildings, on a 30px grid.
+  function route(tx, ty) {
+    const G = 30, cw = Math.ceil(WW / G), ch = Math.ceil(WH / G), at = (x, y) => y * cw + x, bad = i => solid((i % cw + .5) * G, (Math.floor(i / cw) + .5) * G);
+    const cell = (x, y) => at(Math.max(0, Math.min(cw - 1, Math.floor(x / G))), Math.max(0, Math.min(ch - 1, Math.floor(y / G))));
+    const s = cell(town.me.x, town.me.y), e = cell(tx, ty), from = new Int32Array(cw * ch).fill(-1), q = [s]; from[s] = s;
+    let best = s, bd = 1e9;
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % cw, y = Math.floor(i / cw), d = Math.hypot(x - e % cw, y - Math.floor(e / cw));
+      if (d < bd) { bd = d; best = i; if (!d) break; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const n = at(x + a, y + b); if (x + a >= 0 && x + a < cw && y + b >= 0 && y + b < ch && from[n] < 0 && !bad(n)) { from[n] = i; q.push(n); } });
+    }
+    const pts = []; for (let i = best; i !== s; i = from[i]) pts.unshift([(i % cw + .5) * G, (Math.floor(i / cw) + .5) * G]);
+    if (best === e && !solid(tx, ty)) pts.push([tx, ty]);
+    const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8); for (let i = 1; i <= n; i++) if (solid(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+    const out = []; let p = [town.me.x, town.me.y];
+    for (let i = 0; i < pts.length;) { let j = pts.length - 1; while (j > i && !clear(p, pts[j])) j--; out.push(p = pts[j]); i = j + 1; }
+    return out;
+  }
+
+  function meet(f) {
+    const id = f.p.id;
+    if (f.p.folk && !store.met[id]) {
+      const before = stars(); store.met[id] = true;
+      chat(id).push({ w: 'pal', t: f.p.hi[0] }); go('chat', id, true);
+      earned(id, before, `⭐ You met ${f.p.name}! Now you can text them. That makes ${stars()} of ${TOTAL} stars.`);
+    } else go('chat', id, true);
+  }
+  function enter(b) {
+    if (b.app) { snd.tap(); b.app.run(); }
+    else if (b.pal && open(b.pal)) go('chat', b.pal.id, true);
+    else if (b.pal) phoneSays('🔒', `Knock knock... nobody answers. Find ${b.pal.need} stars first!`);
+    else { phoneSays('🥔', 'BZZZT! This potato powers your whole phone. Please do not mash it.'); town.quake = 9; beep([[90, 0, .5, .6]], 'sawtooth'); }
+  }
+
+  function stepTown(dt) {
+    const m = town.me, k = town.keys;
+    let vx = (k.right ? 1 : 0) - (k.left ? 1 : 0), vy = (k.down ? 1 : 0) - (k.up ? 1 : 0), v = 200;
+    if (vx || vy) { town.path = []; town.goal = null; }
+    else {
+      const g = town.goal;
+      if (g && g.p) { // walking up to a person, who may be moving
+        if (Math.hypot(g.x - m.x, g.y - m.y) < 58) { town.goal = null; town.path = []; meet(g); return; }
+        if ((town.re = (town.re || 0) + dt) > .35) { town.re = 0; town.path = route(g.x, g.y); }
+      }
+      const w = town.path[0];
+      if (w) { vx = w[0] - m.x; vy = w[1] - m.y; const d = Math.hypot(vx, vy); if (d < 7) { town.path.shift(); vx = vy = 0; if (!town.path.length && g && !g.p) { town.goal = null; if (Math.hypot(g.cx - m.x, g.doorY - m.y) < 40) { enter(g); return; } } } else v = Math.min(v, d / dt); }
+    }
+    const L = Math.hypot(vx, vy);
+    if (L) {
+      const dx = vx / L * v * dt, dy = vy / L * v * dt;
+      if (!solid(m.x + dx, m.y)) m.x += dx; if (!solid(m.x, m.y + dy)) m.y += dy;
+      m.step += dt * 11; if (Math.abs(vx) > .1) m.dir = vx > 0 ? 1 : -1;
+    } else m.step = 0;
+
+    town.people.forEach(f => {
+      f.t += dt; f.rot = f.dx = f.dy = f.chase = 0; f.big = f.see = 1; f.go = 0; f.walk = false;
+      const d = Math.hypot(f.x - m.x, f.y - m.y); ACTS[f.p.id](f, dt, d);
+      if (f.home) { f.step = f.walk ? f.step + dt * 12 : 0; return; }
+      if (f.chase) { // run to (or away from) the player, then find the road again
+        const s = f.chase * dt / (d || 1), nx = f.x + (m.x - f.x) * s, ny = f.y + (m.y - f.y) * s;
+        if (!solid(nx, f.y)) f.x = nx; if (!solid(f.x, ny)) f.y = ny;
+        f.dir = (m.x - f.x) * f.chase > 0 ? 1 : -1; f.step += dt * 14; f.lost = true; return;
+      }
+      if (f.lost) { f.lost = false; f.nx = Math.max(0, Math.min(COLS, Math.round((f.x - EDGE) / CELL))); f.ny = Math.max(0, Math.min(ROWS, Math.round((f.y - EDGE) / CELL))); }
+      if (!f.go) { f.step = 0; return; }
+      let tx = EDGE + f.nx * CELL, ty = EDGE + f.ny * CELL;
+      // step sideways onto the nearest road before walking along it, so nobody cuts through a building
+      const rx = EDGE + Math.round((f.x - EDGE) / CELL) * CELL, ry = EDGE + Math.round((f.y - EDGE) / CELL) * CELL;
+      if (Math.abs(f.x - rx) > 34 && Math.abs(f.y - ry) > 34) { if (Math.abs(f.x - rx) < Math.abs(f.y - ry)) { tx = rx; ty = f.y; } else { tx = f.x; ty = ry; } }
+      else if (Math.abs(f.x - rx) <= 34 && Math.abs(f.y - ty) > 3) tx = rx;
+      else if (Math.abs(f.x - tx) > 3) ty = ry;
+      const dx = tx - f.x, dy = ty - f.y, q = Math.hypot(dx, dy), s = f.go * dt;
+      if (q <= s + 1) {
+        f.x = tx; f.y = ty; f.gx = f.nx; f.gy = f.ny;
+        if (tx === EDGE + f.nx * CELL && ty === EDGE + f.ny * CELL) { const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => f.nx + a >= 0 && f.nx + a <= COLS && f.ny + b >= 0 && f.ny + b <= ROWS), n = o[Math.floor(Math.random() * o.length)]; f.nx += n[0]; f.ny += n[1]; }
+      } else { f.x += dx / q * s; f.y += dy / q * s; if (Math.abs(dx) > 1) f.dir = dx > 0 ? 1 : -1; }
+      f.step = f.slide ? 0 : f.step + dt * f.go / 7;
+    });
+    const near = town.people.map(f => [Math.hypot(f.x - m.x, f.y - m.y), f]).filter(a => a[0] < 78).sort((a, b) => a[0] - b[0])[0];
+    const door = town.blocks.find(b => Math.hypot(b.cx - m.x, b.doorY - m.y) < 52);
+    const act = near ? { t: `💬 Talk to ${near[1].p.name}`, f: () => meet(near[1]) } : door ? { t: `🚪 Go in: ${door.name}`, f: () => enter(door) } : null;
+    const btn = $('act'); town.act = act; if (btn) { btn.hidden = !act; if (act && btn.textContent !== act.t) btn.textContent = act.t; }
+    town.chat = (town.chat || 0) + dt;
+    if (near && town.chat > 5) { town.chat = 0; const s = near[1].p.say.any.filter(x => x.length < 75); if (s.length) near[1].bubble = [pick(s, near[1].p.id + 'b'), 4]; }
+    town.people.forEach(f => { if (f.bubble && (f.bubble[1] -= dt) <= 0) f.bubble = null; });
+    town.bits = town.bits.filter(b => { b.life -= dt; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.life > 0; });
+    town.quake = Math.max(0, (town.quake || 0) - dt * 18);
+  }
+
+  const SHIRTS = ['#ef4444', '#3b82f6', '#f59e0b', '#a855f7', '#14b8a6', '#ec4899'];
+  function person(c, x, y, icon, o) {
+    c.save(); c.translate(x, y);
+    if (o.puddle) { c.fillStyle = 'rgba(110,190,255,.6)'; c.beginPath(); c.ellipse(0, 3, 40, 13, 0, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 2, 17, 6, 0, 0, 7); c.fill();
+    c.globalAlpha = o.see ?? 1; c.translate(o.dx || 0, (o.dy || 0) - 28); c.rotate(o.rot || 0); c.scale(o.big || 1, o.big || 1);
+    const s = Math.sin(o.step || 0) * 8; c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = '#2b2350';
+    c.beginPath(); c.moveTo(-5, 12); c.lineTo(-6 + s, 27); c.moveTo(5, 12); c.lineTo(6 - s, 27); c.stroke();
+    c.lineWidth = 5; c.strokeStyle = o.shirt; c.beginPath(); c.moveTo(-8, 1); c.lineTo(-17, 9 - s * .7); c.moveTo(8, 1); c.lineTo(17, 9 + s * .7); c.stroke();
+    c.fillStyle = o.shirt; rr(c, -11, -6, 22, 21, 8); c.fill();
+    c.scale(o.dir || 1, 1); c.font = '38px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(icon, 0, -21); c.restore();
+  }
+  const SKY = [];
+  function drawTown(cv, dt) {
+    const c = cv.getContext('2d'), r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, m = town.me;
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    if (!w || !h) return;
+    const cx = Math.max(0, Math.min(WW - w, m.x - w / 2)), cy = Math.max(-64, Math.min(WH - h + 70, m.y - h / 2)); town.cam = [cx, cy];
+    c.setTransform(r, 0, 0, r, 0, 0); c.fillStyle = '#0d5a40'; c.fillRect(0, 0, w, h);
+    const q = town.quake && !matchMedia('(prefers-reduced-motion: reduce)').matches ? town.quake : 0;
+    c.save(); c.translate(-cx + Math.sin(performance.now() / 18) * q, -cy); c.drawImage(ground, 0, 0, WW, WH);
+    const all = [...town.people, m].sort((a, b) => a.y - b.y);
+    all.forEach(f => {
+      if (f === m) { person(c, m.x, m.y, FACES[store.face], { shirt: '#7b61ff', step: m.step, dir: m.dir }); return; }
+      person(c, f.x, f.y, f.p.icon, { ...f, shirt: SHIRTS[f.p.name.length % 6] });
+      if (f.p.folk && !store.met[f.p.id]) { c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText('⭐', f.x, f.y - 84 + Math.sin(f.t * 4) * 4); }
+    });
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    town.bits.forEach(b => { c.globalAlpha = Math.min(1, b.life / b.max * 2); c.font = `700 ${b.size}px "Comic Sans MS", system-ui, sans-serif`; if (/[a-z]/i.test(b.e)) { c.lineWidth = 4; c.strokeStyle = '#fff'; c.strokeText(b.e, b.x, b.y); c.fillStyle = '#e11d48'; } else c.fillStyle = '#000'; c.fillText(b.e, b.x, b.y); });
+    c.globalAlpha = 1;
+    town.people.forEach(f => { if (f.bubble) talkBubble(c, f, cx, w); });
+    c.restore();
+    const sky = WEATHER[store.weather];
+    if (sky.fall) {
+      while (SKY.length < 26) SKY.push({ x: Math.random(), y: Math.random(), s: .16 + Math.random() * .22, r: Math.random() * 6 });
+      c.font = '26px sans-serif'; c.fillStyle = '#000'; SKY.forEach(p => { p.y += p.s * dt * (sky.fast || 1); if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); } p.r += dt; c.save(); c.translate(p.x * w, p.y * h); c.rotate(p.r); c.fillText(sky.fall, 0, 0); c.restore(); });
+    }
+    if (store.tog.dark) { c.fillStyle = 'rgba(12,8,60,.38)'; c.fillRect(0, 0, w, h); }
+  }
+  function talkBubble(c, f, cx, vw) {
+    c.font = '700 14px "Comic Sans MS", system-ui, sans-serif'; const lines = []; let l = '';
+    f.bubble[0].split(' ').forEach(w => { if (l && c.measureText(l + ' ' + w).width > 170) { lines.push(l); l = w; } else l = l ? l + ' ' + w : w; }); lines.push(l);
+    const w = Math.max(...lines.map(t => c.measureText(t).width)) + 20, h = lines.length * 18 + 12, x = Math.max(cx + w / 2 + 6, Math.min(cx + vw - w / 2 - 6, f.x)), y = f.y - 78 - h;
+    c.fillStyle = '#fff'; rr(c, x - w / 2, y, w, h, 12); c.fill(); c.beginPath(); c.moveTo(f.x - 7, y + h - 1); c.lineTo(f.x + 7, y + h - 1); c.lineTo(f.x, y + h + 10); c.fill();
+    c.fillStyle = '#2b2350'; lines.forEach((t, i) => c.fillText(t, x, y + 15 + i * 18));
+  }
+
+  function townScreen() {
+    buildTown(); town.keys = {}; town.path = []; town.goal = null; town.bits = [];
+    const box = el('div', 'town'), cv = el('canvas'), top = el('div', 'townTop'), act = el('button', 'act'), me = el('button', 'meBtn', FACES[store.face]);
+    cv.tabIndex = 0; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'The town inside your phone. Use the arrow keys to walk and Enter to talk or go in.');
+    act.id = 'act'; act.hidden = true; act.onclick = () => { if (town.act) town.act.f(); };
+    me.setAttribute('aria-label', 'Change your face'); me.title = 'Change your face'; me.onclick = () => { store.face = (store.face + 1) % FACES.length; me.textContent = FACES[store.face]; persist(); snd.tap(); };
+    top.append(insideToggle()); box.append(cv, top, act, me); view.append(box);
+    const met = FOLK.filter(p => store.met[p.id]).length;
+    if (!met) { const tip = el('div', 'tip', 'Tap where you want to walk. Tap emoji people to meet them!'); box.append(tip); setTimeout(() => tip.remove(), 7000); }
+    let held = false, moved = 0;
+    const aim = (e, tap) => {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left + town.cam[0], y = e.clientY - r.top + town.cam[1];
+      town.goal = null;
+      if (tap) {
+        const f = town.people.filter(p => Math.abs(p.x - x) < 34 && y < p.y + 14 && y > p.y - 78).sort((a, b) => b.y - a.y)[0];
+        const b = town.blocks.find(k => x > k.x - 8 && x < k.x + k.w + 8 && y > k.y - 8 && y < k.doorY - 14);
+        if (f) { town.goal = f; town.path = route(f.x, f.y); return; }
+        if (b) { town.goal = b; town.path = route(b.cx, b.doorY); if (!town.path.length) town.path = [[b.cx, b.doorY]]; return; }
+      }
+      town.path = route(x, y);
+    };
+    cv.onpointerdown = e => { held = true; moved = 0; cv.setPointerCapture(e.pointerId); aim(e, true); };
+    cv.onpointermove = e => { if (held && Date.now() - moved > 140) { const r = [e.movementX, e.movementY]; if (!moved && Math.hypot(...r) < 3) return; moved = Date.now(); aim(e, false); } };
+    cv.onpointerup = cv.onpointercancel = () => { held = false; };
+    let was = performance.now(); cancelAnimationFrame(town.raf);
+    const loop = now => {
+      if (cur.app !== 'town' || !cv.isConnected) return;
+      town.raf = requestAnimationFrame(loop);
+      const dt = Math.min(.05, Math.max(.001, (now - was) / 1000)); was = now;
+      stepTown(dt); if (cur.app === 'town') drawTown(cv, dt);
+    };
+    drawTown(cv, 0); town.raf = requestAnimationFrame(loop);
+  }
+  const KEYMAP = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+  document.addEventListener('keydown', e => {
+    if (cur.app !== 'town' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (k) { e.preventDefault(); town.keys[k] = true; }
+    else if ((e.key === 'Enter' || e.key === ' ') && town.act && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); town.act.f(); }
+  });
+  document.addEventListener('keyup', e => { const k = KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) town.keys[k] = false; });
+  window.addEventListener('blur', () => { town.keys = {}; });
+
+  /* ---------- saving ---------- */
+  const store = { chats: {}, stars: {}, unread: {}, tog: {}, met: {}, wall: 0, weather: 0, face: 0, best: 0 };
+  TOGGLES.forEach(t => { store.tog[t.id] = t.def; });
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (s && typeof s === 'object') {
+      TOGGLES.forEach(t => { if (s.tog && typeof s.tog[t.id] === 'boolean') store.tog[t.id] = s.tog[t.id]; });
+      EVERYONE.forEach(p => {
+        if (p.folk && s.met && s.met[p.id]) store.met[p.id] = true;
+        const c = s.chats && s.chats[p.id], g = s.stars && s.stars[p.id];
+        if (Array.isArray(c)) store.chats[p.id] = c.filter(m => m && ['me', 'pal', 'sys', 'care'].includes(m.w) && typeof m.t === 'string').slice(-MAX_LOG);
+        if (Array.isArray(g)) store.stars[p.id] = [0, 1, 2].filter(i => g.includes(i));
+        if (s.unread && s.unread[p.id] > 0) store.unread[p.id] = Math.min(99, s.unread[p.id] | 0);
+      });
+      if (WEATHER[s.weather]) store.weather = s.weather;
+      if (FACES[s.face]) store.face = s.face;
+      if (s.best > 0) store.best = s.best | 0;
+      if (WALLS[s.wall] && WALLS[s.wall].need <= stars()) store.wall = s.wall;
+    }
+  } catch (e) { /* storage blocked or broken save: start fresh */ }
+  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch (e) { /* storage blocked */ } }
+
+  /* ---------- screens ---------- */
+  let cur = { app: 'home' };
+  const view = $('view');
+  function go(app, id, met) { if (app === 'home' && inside) app = 'town'; cur = { app, id, met }; $('banner').hidden = true; if (app === 'chat') { delete store.unread[id]; persist(); } render(); }
+  function bar(title, backTo, p) {
+    const b = el('div', 'bar'), k = el('button', 'back', '←'), h = el('h1', '', title);
+    k.setAttribute('aria-label', 'Back'); k.onclick = () => { snd.tap(); go(backTo); };
+    b.append(k); if (p) b.append(face(p)); b.append(h); return b;
+  }
+  function row(p, small) { const r = el('button', 'item'), s = el('span'); s.append(el('strong', '', p.name), el('small', '', small)); r.append(face(p), s); return r; }
+  function toggleRow(t) {
+    const b = el('button', 'set'), s = el('span'), on = store.tog[t.id];
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', t.name); b.dataset.toggle = t.id;
+    const small = el('small', '', on ? t.on : t.off); s.append(el('strong', '', t.name), small);
+    if (t.id === 'ai') s.append(el('small', 'aiText', aiText()));
+    b.append(el('b', '', t.icon), s, el('span', 'sw'));
+    b.onclick = () => {
+      const v = store.tog[t.id] = !store.tog[t.id];
+      b.setAttribute('aria-checked', v); small.textContent = v ? t.on : t.off; persist(); snd.tap(); look();
+      if (t.id === 'ai') { if (v && aiState === 'off') checkAI(); aiLabels(); }
+    };
+    return b;
+  }
+  function look() { $('phone').classList.toggle('dark', store.tog.dark); }
+
+  const SCREENS = {
+    town: townScreen,
+    ...MORE,
+    home() {
+      const n = Object.values(store.unread).reduce((a, b) => a + b, 0), d = new Date();
+      const apps = el('div', 'apps');
+      APPS.forEach(x => {
+        const a = el('button', 'app'), ic = el('b', '', x.icon); ic.style.setProperty('--c', x.c); a.append(ic, el('span', '', x.name));
+        if (x.id === 'msgs' && n) { const d2 = el('span', 'dot', n); d2.setAttribute('aria-label', n + ' new'); a.append(d2); }
+        a.onclick = () => { snd.tap(); x.run(); }; apps.append(a);
+      });
+      const clock = el('div', 'clock', timeText()); clock.id = 'bigClock';
+      view.append(clock, el('div', 'date', d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })), insideToggle(), apps);
+    },
+    msgs() {
+      const s = el('div', 'scroll');
+      s.append(toggleRow(TOGGLES[0]));
+      PALS.forEach(p => {
+        const c = chat(p.id), m = c.filter(x => x.w === 'me' || x.w === 'pal').pop();
+        if (!open(p)) { const r = row({ ...p, name: '???' }, `🔒 Find ${p.need} stars to unlock`); r.classList.add('lock'); r.disabled = true; s.append(r); return; }
+        const r = row(p, m ? (m.w === 'me' ? 'You: ' : '') + m.t : p.bio);
+        if (store.unread[p.id]) r.append(el('span', 'dot', store.unread[p.id]));
+        r.onclick = () => { snd.tap(); go('chat', p.id); }; s.append(r);
+      });
+      FOLK.filter(open).forEach(p => {
+        const m = chat(p.id).filter(x => x.w === 'me' || x.w === 'pal').pop(), r = row(p, m ? (m.w === 'me' ? 'You: ' : '') + m.t : p.bio);
+        if (store.unread[p.id]) r.append(el('span', 'dot', store.unread[p.id]));
+        r.onclick = () => { snd.tap(); go('chat', p.id); }; s.append(r);
+      });
+      const left = FOLK.filter(p => !open(p)).length;
+      if (left) s.append(el('p', 'note', `🌀 ${left} more emoji ${left === 1 ? 'person lives' : 'people live'} inside your phone. Go in and say hi to get their number!`));
+      view.append(bar('Messages', 'home'), s);
+    },
+    chat() {
+      const p = PAL[cur.id], b = bar(p.name, cur.met ? 'home' : 'msgs', p), log = el('div', 'scroll'); log.id = 'log'; log.setAttribute('role', 'log');
+      b.querySelector('h1').append(el('small', 'aiText', aiText()));
+      const chips = el('div'); chips.id = 'chips';
+      const left = p.secrets.filter((x, i) => !(store.stars[p.id] || []).includes(i));
+      ['Hi! 👋', 'Tell me a joke', 'How are you?', 'What did you eat today?', "I'm bored"].forEach(t => { const c = el('button', '', t); c.onclick = () => send(p.id, t); chips.append(c); });
+      if (p.secrets.length && left.length) { const h = el('button', '', '⭐ Hint'); h.onclick = () => { const l = p.secrets.filter((x, i) => !(store.stars[p.id] || []).includes(i)); bubble({ w: 'sys', t: l.length ? '⭐ ' + pick(l, 'hint' + p.id + l.length).hint : 'You found all of their stars!' }, true); }; chips.prepend(h); }
+      const form = el('form'), inp = el('input'), go2 = el('button', '', '➤'); form.id = 'form'; form.autocomplete = 'off';
+      inp.id = 'text'; inp.maxLength = MAX_LEN; inp.placeholder = 'Text ' + p.name + '...'; inp.setAttribute('aria-label', 'Your message'); inp.enterKeyHint = 'send';
+      go2.id = 'send'; go2.type = 'submit'; go2.setAttribute('aria-label', 'Send');
+      go2.onpointerdown = e => e.preventDefault(); // keeps a phone's keyboard open
+      form.onsubmit = e => { e.preventDefault(); const t = inp.value; inp.value = ''; send(p.id, t); };
+      form.append(inp, go2); view.append(b, log, chips, form);
+      bubble({ w: 'sys', t: `${cur.met ? 'You are standing right next to' : 'You are texting'} ${p.name}, a pretend pal. Have fun, and never share private stuff.` });
+      if (!chat(p.id).length) chat(p.id).push({ w: 'pal', t: p.hi[0] });
+      chat(p.id).forEach(m => bubble(m));
+      persist(); if (busy[p.id]) typing(p.id); toEnd();
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) inp.focus();
+    },
+    stars() {
+      const s = el('div', 'scroll'), b = bar(`Stars: ${stars()} of ${TOTAL}`, 'home');
+      b.querySelector('h1').append(el('small', '', 'Text the right thing, or meet emoji people'));
+      PALS.forEach(p => {
+        const q = el('div', 'quest');
+        if (!open(p)) { q.append(el('strong', '', '🔒 ???'), el('div', '', `Unlocks at ${p.need} stars`)); s.append(q); return; }
+        q.append(el('strong', '', `${p.icon} ${p.name}`));
+        p.secrets.forEach((x, i) => { const g = (store.stars[p.id] || []).includes(i); q.append(el('div', g ? 'got' : '', (g ? '⭐ ' : '☆ ') + x.hint)); });
+        s.append(q);
+      });
+      const q = el('div', 'quest'); q.append(el('strong', '', '🌀 Emoji people to meet inside your phone'));
+      FOLK.forEach(p => q.append(el('div', open(p) ? 'got' : '', open(p) ? `⭐ ${p.icon} ${p.name}` : `☆ ${p.icon} ???`)));
+      s.prepend(q); view.append(b, s);
+    },
+    settings() {
+      const s = el('div', 'scroll'); TOGGLES.forEach(t => s.append(toggleRow(t)));
+      const c = el('button', 'wide', '🗑️ Erase all chats'); let sure = false;
+      c.onclick = () => {
+        if (!sure) { sure = true; c.textContent = 'Really? Tap again to erase'; setTimeout(() => { sure = false; c.textContent = '🗑️ Erase all chats'; }, 4000); return; }
+        epoch++; store.chats = {}; store.unread = {}; persist(); sure = false; c.textContent = '✨ All gone! (You keep your stars)';
+      };
+      s.append(el('p', 'note', 'With AI Brains on, the last few messages in a chat go to a free AI helper on the internet, which writes the reply. With it off, chats never leave this device.'), c);
+      view.append(bar('Settings', 'home'), s);
+    },
+    walls() {
+      const s = el('div', 'scroll'), g = el('div', 'walls');
+      WALLS.forEach((w, i) => {
+        const ok = stars() >= w.need, b = el('button', i === store.wall ? 'on' : '', ok ? w.name : `🔒 ${w.need} ⭐`); b.style.setProperty('--w', w.css); b.disabled = !ok;
+        b.onclick = () => { store.wall = i; persist(); snd.tap(); render(); }; g.append(b);
+      });
+      s.append(g); view.append(bar('Wallpaper', 'home'), s);
+    }
+  };
+  function render() {
+    view.replaceChildren(); $('screen').classList.toggle('home', cur.app === 'home' || cur.app === 'town');
+    $('screen').style.setProperty('--wall', WALLS[store.wall].css); SCREENS[cur.app]();
+  }
+  function toEnd() { const l = $('log'); if (l) l.scrollTop = l.scrollHeight; }
+  function bubble(m, fresh) {
+    const l = $('log'); if (!l) return;
+    const b = el('div', `msg ${m.w}${fresh ? ' new' : ''}`, m.t), dots = $('dots');
+    if (dots) l.insertBefore(b, dots); else l.append(b); toEnd();
+  }
+  function typing(id, off) {
+    if (off && cur.id !== off) return;
+    const d = $('dots'); if (d) d.remove();
+    if (id && cur.app === 'chat' && cur.id === id) { const t = el('div', 'msg pal typing'); t.id = 'dots'; t.append(el('i'), el('i'), el('i')); t.setAttribute('aria-label', 'typing'); $('log').append(t); toEnd(); }
+  }
+
+  let pressed = 0;
+  function doNotPress() {
+    const ph = $('phone'), n = pressed++ % 5;
+    const say = t => phoneSays('😱', t);
+    ph.classList.remove('shake'); void ph.offsetWidth;
+    if (n === 0) { ph.classList.add('shake'); say('HEY! It says do NOT press!'); }
+    else if (n === 1) { say('Now look what you did!'); ph.classList.add('flip'); setTimeout(() => ph.classList.remove('flip'), 2600); }
+    else if (n === 2) { say('You broke the confetti pipe!'); confetti(110); }
+    else if (n === 3) { say('The potato battery is out of gravy!'); $('batt').textContent = '📶 🥔 -4%'; setTimeout(() => { $('batt').textContent = '📶 🥔 97%'; }, 6000); }
+    else { ph.classList.add('shake'); say('Okay fine. You are the button champion.'); confetti(40); snd.star(); }
+  }
+
+  function timeText() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); }
+  function tick() { $('time').textContent = timeText(); const b = $('bigClock'); if (b) b.textContent = timeText(); }
+  setInterval(tick, 5000); tick();
+  // Shrink the phone when a real phone's keyboard opens, so the text box stays in view.
+  if (window.visualViewport) {
+    const fit = () => { if (visualViewport.scale > 1.05) return; document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); window.scrollTo(0, 0); toEnd(); };
+    visualViewport.addEventListener('resize', fit); fit();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cur.app === 'chat') { delete store.unread[cur.id]; persist(); render(); } });
+  $('homeBar').onclick = () => { snd.tap(); go('home'); };
+  look(); render(); checkAI();
+})();
+</script>
+</body>
+</html>
