@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haunted Hotel Helper</title>
+<style>
+  :root { --ink:#f4ecff; --bg:#1d1238; --panel:#33225c; --panel2:#46307c; --hot:#ff8a3d; --slime:#8ee04e; --line:#120a26; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; color: var(--ink); overflow-x: hidden; position: relative; padding-top: 54px;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: radial-gradient(circle at 80% 8%, #5a3d9a, transparent 40%), linear-gradient(180deg, #2a1a52, #1d1238 60%, #150c2b); background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible { outline: 3px dashed #ffe27a; outline-offset: 2px; }
+  svg { display: block; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 12px 36px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { text-align: center; font-size: clamp(28px, 7vw, 48px); line-height: 1.1; color: #fff; text-shadow: 3px 3px 0 #ff8a3d, 6px 6px 0 var(--line); }
+  .sub { text-align: center; margin: 6px 0 10px; opacity: .85; }
+  .gameroom-back { position: absolute; top: 10px; left: 10px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff; text-decoration: none; font: 700 14px/1.2 system-ui, -apple-system, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; }
+  .topright { position: absolute; top: 8px; right: 10px; z-index: 40; display: flex; gap: 6px; }
+  .pill { border: none; border-radius: 999px; background: var(--panel2); padding: 6px 12px; font-weight: 700; font-size: 16px; }
+
+  .btn { border: none; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 17px; background: var(--panel2); box-shadow: 0 5px 0 var(--line); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+  .btn.big { background: var(--hot); color: #2a1000; font-size: 22px; padding: 13px 30px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
+
+  /* home */
+  .hotel { width: min(100%, 620px, 78vh); margin: 0 auto; border-radius: 24px; overflow: hidden; border: 5px solid var(--line); }
+  .rank { max-width: 620px; margin: 12px auto 0; background: var(--panel); border-radius: 18px; padding: 10px 16px; text-align: center; }
+  .bar { height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: var(--slime); border-radius: 99px; }
+  .small { font-size: 14px; opacity: .85; }
+  .seg { display: inline-flex; background: var(--line); border-radius: 999px; padding: 4px; }
+  .seg button { border: none; background: none; border-radius: 999px; padding: 6px 13px; font-weight: 700; font-size: 15px; }
+  .seg button[aria-pressed=true] { background: var(--panel2); }
+
+  /* decorating */
+  .guestbar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .guestbar .pic { width: 92px; flex: none; animation: float 3s ease-in-out infinite; }
+  .bubble { flex: 1; background: #fff; color: #2b1b4d; border-radius: 20px; padding: 10px 14px; font-size: 16px; line-height: 1.35; position: relative; min-width: 0; }
+  .bubble::before { content: ""; position: absolute; left: -12px; top: 34px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; border-right-width: 13px; }
+  .bubble b.nm { display: block; font-size: 14px; color: #7a3bd0; }
+  .bubble ul { margin: 4px 0 0; padding-left: 20px; }
+  .bubble.cross { background: #ffe1e1; } .bubble.cross::before { border-right-color: #ffe1e1; }
+  .bubble.joy { background: #e6ffd2; } .bubble.joy::before { border-right-color: #e6ffd2; }
+  .deco { display: grid; gap: 10px; }
+  .deco .row { margin-top: 0; }
+  @media (max-width: 699px) and (min-height: 560px) { .roombox { position: sticky; top: 6px; z-index: 5; max-width: calc(38vh * 1.54); } }
+  .roombox { border: 5px solid var(--line); border-radius: 20px; overflow: hidden; background: #000; position: relative; width: 100%; max-width: calc(50vh * 1.54); margin: 0 auto; }
+  .roombox svg { width: 100%; height: auto; }
+  .spot { cursor: pointer; }
+  .meter { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px; }
+  .tag { background: var(--line); border-radius: 99px; padding: 3px 10px; font-size: 14px; font-weight: 700; opacity: .55; white-space: nowrap; }
+  .tag.on { opacity: 1; background: #6a50ad; } .tag.want { box-shadow: 0 0 0 2px var(--slime); opacity: 1; } .tag.hate { box-shadow: 0 0 0 2px #ff6b6b; opacity: 1; }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; }
+  .tabs button { border: none; background: var(--panel); border-radius: 12px; padding: 7px 0; font-weight: 700; font-size: 13px; position: relative; }
+  .tabs button span { display: block; font-size: 20px; line-height: 1.2; }
+  .tabs button[aria-pressed=true] { background: var(--hot); color: #2a1000; }
+  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .item { border: 3px solid transparent; background: var(--panel); border-radius: 14px; padding: 6px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .item svg { width: 100%; height: 74px; border-radius: 9px; background: #57457f; margin-bottom: 5px; }
+  .item[aria-pressed=true] { border-color: var(--slime); }
+  .item .t { display: block; font-size: 12px; font-weight: 400; margin-top: 3px; opacity: .95; }
+  @media (min-width: 700px) {
+    .deco { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+    .deco .panel { grid-area: 1 / 2 / 3 / 3; }
+    .roombox { max-width: none; }
+  }
+  @media (max-width: 480px) { .guestbar .pic { width: 70px; } .bubble { font-size: 15px; } .tabs button { font-size: 11px; } .tray { grid-template-columns: repeat(3, 1fr); } .item { font-size: 12px; } .item svg { height: 58px; } .item .t { font-size: 11px; } .tag { font-size: 12px; padding: 2px 8px; } .meter { gap: 4px; } }
+
+  /* night shift */
+  .shiftbar { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+  .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 860px; margin: 0 auto; background: #4a2f3a; padding: 10px; border-radius: 16px; border: 5px solid var(--line); position: relative; }
+  .rm { position: relative; border: 4px solid var(--line); border-radius: 12px; padding: 0; overflow: hidden; background: #000; min-width: 0; }
+  .rm > svg { width: 100%; height: auto; filter: brightness(.6); }
+  .rm.call > svg { filter: none; }
+  .rm.call { border-color: #ffe27a; }
+  .rm .who { position: absolute; left: 4px; bottom: 0; width: 34%; animation: float 2.6s ease-in-out infinite; }
+  .rm .say { position: absolute; left: 4px; right: 4px; top: 4px; background: #fff; color: #2b1b4d; border-radius: 10px; font-size: clamp(12px, 1.9vw, 16px); font-weight: 700; padding: 5px 6px 9px; line-height: 1.15; overflow: hidden; }
+  .rm .say i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--hot); width: 100%; }
+  .rm .say.ok { background: #d9ffb8; } .rm .say.no { background: #ffd3d3; }
+  .tools { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; max-width: 860px; margin: 10px auto 0; }
+  .tools button { border: 3px solid transparent; background: #6a50ad; border-radius: 14px; padding: 6px 2px; font-weight: 700; font-size: 13px; line-height: 1.15; min-width: 0; }
+  .tools button span { display: block; font-size: 28px; line-height: 1.15; }
+  .tools button[aria-pressed=true] { background: var(--hot); color: #2a1000; border-color: #fff; }
+  .tourist { position: absolute; bottom: 6px; width: 74px; background: none; border: none; padding: 0; z-index: 5; }
+  @media (max-width: 600px) { .rooms { grid-template-columns: repeat(2, 1fr); padding: 7px; gap: 7px; } .tools { grid-template-columns: repeat(3, 1fr); } .tools button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 2px; font-size: 14px; } .tools button span { font-size: 22px; } }
+
+  /* cards */
+  h3.sub { margin-top: 20px; }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 12px; }
+  .cardx { background: var(--panel); border-radius: 18px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .cardx .pic { width: 70px; flex: none; } .cardx .pic.unk { filter: brightness(0); opacity: .5; }
+  .cardx .th { width: 104px; flex: none; border-radius: 10px; overflow: hidden; background: #57457f; } .cardx .th svg { width: 100%; height: 74px; }
+  .cardx > div:last-child { min-width: 0; flex: 1; }
+  .cardx .btn { padding: 6px 14px; font-size: 15px; margin-top: 6px; box-shadow: 0 3px 0 var(--line); }
+  .cardx .btn.can { background: var(--hot); color: #2a1000; }
+  .stars { font-size: 20px; letter-spacing: 2px; } .stars s { text-decoration: none; opacity: .22; filter: grayscale(1); }
+  .head2 { text-align: center; margin-top: 4px; } .head2 h2 { font-size: 30px; }
+  .modal { position: fixed; inset: 0; z-index: 60; background: rgba(10,5,25,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal > div { background: var(--panel); border: 5px solid var(--hot); border-radius: 26px; padding: 20px; max-width: 440px; width: 100%; text-align: center; max-height: 92vh; overflow: auto; }
+  .modal p { margin: 8px 0; line-height: 1.4; } .modal .pic { width: 120px; margin: 0 auto; }
+  .toast { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); background: #ffe27a; color: #2a1000; font-weight: 700; border-radius: 99px; padding: 9px 18px; z-index: 70; text-align: center; max-width: 92vw; width: max-content; animation: toast 2.6s forwards; pointer-events: none; }
+  .conf { position: fixed; top: -40px; font-size: 28px; z-index: 65; pointer-events: none; animation: fall linear forwards; }
+
+  @keyframes toast { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fall { to { transform: translateY(115vh) rotate(500deg); } }
+  @keyframes float { 50% { transform: translateY(-7px); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes bob { 50% { transform: translateY(7px); } }
+  @keyframes wig { 0%, 100% { transform: skewX(-7deg); } 50% { transform: skewX(7deg); } }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(60px); opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
+  @keyframes flick { 0%, 88%, 94% { opacity: 0; } 90%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+  @keyframes pop { 0% { opacity: .2; } 60% { opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .a-sway, .a-bob, .a-wig, .a-drip, .a-blink { transform-box: fill-box; }
+  .a-sway { transform-origin: 50% 0; animation: sway 3.2s ease-in-out infinite; }
+  .a-bob { animation: bob 2.4s ease-in-out infinite; }
+  .a-wig { transform-origin: 50% 100%; animation: wig 1.4s ease-in-out infinite; }
+  .a-drip { animation: drip 2.6s ease-in infinite; }
+  .a-flick { opacity: 0; animation: flick 5s linear infinite; }
+  .a-blink { transform-origin: 50% 50%; animation: blink 4s infinite; }
+  .still * { animation: none !important; }
+  .popin { animation: pop .3s; } .shake { animation: shake .16s 3; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .toast { animation: none; } }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<div class="topright"><span class="pill" id="coins" title="Boo-bucks">🪙 0</span><button class="pill" id="muteBtn" type="button" aria-label="Sound on or off">🔊</button></div>
+<main class="wrap" id="app"></main>
+<div id="modalHost"></div>
+<script>
+(() => {
+  'use strict';
+  // ====================================================================
+  // ART. Everything is drawn in code as SVG. A room is 800 x 520:
+  // wall from 0 to 360, floor below. Each item draws itself in place.
+  // ====================================================================
+  const K = '#1a1030';
+  const each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const circ = (x, y, r, f, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${more}/>`;
+  const rect = (x, y, w, h, f, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${more}/>`;
+  const path = (d, f, more = '') => `<path d="${d}" fill="${f}" ${more}/>`;
+  const line = (d, s, w, more = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+  const OUT = `stroke="${K}" stroke-width="5" stroke-linejoin="round"`;
+  const eye = (x, y, r, look = 0, more = '') => `<g class="a-blink" ${more}>${circ(x, y, r, '#fff', `stroke="${K}" stroke-width="3"`)}${circ(x + look, y + 1, r * .5, K)}</g>`;
+  const web = (x, y, s, fx = 1, fy = 1) => `<g transform="translate(${x} ${y}) scale(${s * fx} ${s * fy})">${line('M0 0L100 8M0 0L82 48M0 0L48 82M0 0L8 100', '#e9e4f5', 2)}${line('M35 3Q27 12 29 17Q19 21 17 29Q12 27 3 35M66 5Q52 22 55 32Q38 40 32 55Q22 52 5 66M95 8Q74 32 78 46Q56 56 46 78Q32 74 8 95', '#e9e4f5', 2)}</g>`;
+
+  const frame = inner => `${rect(80, 60, 190, 190, '#6b4a35', OUT)}${rect(96, 76, 158, 158, '#141030')}${inner}`;
+  const cross = line('M175 76V234M96 155H254', '#6b4a35', 9);
+  // Bed frame: headboard on the right wall side, mattress in the middle.
+  const bed = (wood, matt, cover, pillow, extra = '') => `${rect(300, 250, 26, 200, wood, OUT)}${rect(590, 310, 24, 140, wood, OUT)}${rect(316, 350, 284, 66, matt, OUT)}${path('M400 340H600V420H400Q386 380 400 340Z', cover, OUT)}${path('M330 352Q326 318 360 320H392Q412 326 404 352Z', pillow, OUT)}${extra}`;
+  const teddy = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${circ(-26, -92, 14, c, OUT)}${circ(26, -92, 14, c, OUT)}${path('M-36 0Q-52 -60 0 -60Q52 -60 36 0Z', c, OUT)}${circ(0, -72, 34, c, OUT)}${circ(-12, -78, 4, K)}${circ(12, -78, 4, K)}${circ(0, -62, 11, '#ffe9c9')}${line('M-7 -61Q0 -53 7 -61', K, 3)}${path('M-14 -40L0 -34L14 -40V-24L0 -30L-14 -24Z', '#ff5c8a', `stroke="${K}" stroke-width="3"`)}</g>`;
+
+  // tags: dusty slimy dark loud cold wiggly nice
+  const ITEMS = [
+    // ---------------- walls ----------------
+    { id: 'w_rainbow', at: 'wall', n: 'Rainbow Wallpaper', t: ['nice'], c: 'There is a RAINBOW on my wall. It is judging me.',
+      d: () => rect(0, 0, 800, 360, '#bfe9ff') + each(3, i => `<g transform="translate(${130 + i * 270} 200)">${['#ff6b6b', '#ffb03b', '#ffe45c', '#7fd96b', '#5fb4ff'].map((c, k) => line(`M${-90 + k * 13} 40A${90 - k * 13} ${90 - k * 13} 0 0 1 ${90 - k * 13} 40`, c, 13)).join('')}${circ(-70, 44, 22, '#fff')}${circ(70, 44, 22, '#fff')}</g>`) },
+    { id: 'w_duck', at: 'wall', n: 'Ducky Wallpaper', t: ['nice'], c: 'The wallpaper has DUCKIES. One winked at me.',
+      d: () => rect(0, 0, 800, 360, '#aee6e0') + each(15, i => { const x = 70 + (i % 5) * 165 + (i % 2) * 20, y = 60 + Math.floor(i / 5) * 115; return `<g transform="translate(${x} ${y})">${path('M-34 8Q-30 34 0 34Q34 34 36 4Q18 12 6 6Z', '#ffd93b')}${circ(-8, -6, 19, '#ffd93b')}${circ(-13, -10, 3, K)}${path('M-26 -6L-40 0L-25 4Z', '#ff8a3d')}</g>`; }) },
+    { id: 'w_web', at: 'wall', n: 'Cobweb Wallpaper', t: ['dusty'],
+      d: () => rect(0, 0, 800, 360, '#7b6f8f') + each(8, i => rect(i * 100, 0, 50, 360, '#6f6383')) + web(0, 0, 1.8) + web(800, 0, 1.8, -1) + web(330, 360, 1, 1, -1) + web(800, 360, 1.1, -1, -1) + circ(560, 120, 9, K) + line('M560 0V112M548 112L540 104M572 112L580 104M548 124L540 132M572 124L580 132', K, 2) },
+    { id: 'w_ooze', at: 'wall', n: 'Oozing Walls', t: ['slimy'],
+      d: () => rect(0, 0, 800, 360, '#4c5b46') + path(`M0 0H800V120Q780 190 760 120Q740 70 710 110Q700 250 665 250Q640 240 640 120Q620 60 590 100Q570 170 545 100Q500 50 480 130Q470 210 440 190Q420 170 425 100Q390 50 360 100Q345 290 310 290Q280 280 285 110Q250 50 225 110Q210 170 190 110Q160 50 120 100Q110 240 75 240Q45 230 50 110Q30 60 0 110Z`, '#8ee04e') + each(5, i => circ([75, 310, 440, 665, 190][i], [215, 262, 165, 222, 96][i], 7, '#d6ffab')) + circ(665, 262, 10, '#8ee04e', 'class="a-drip"') + circ(75, 252, 9, '#8ee04e', 'class="a-drip"') },
+    { id: 'w_dark', at: 'wall', n: 'Midnight Black Paint', t: ['dark'],
+      d: () => rect(0, 0, 800, 360, '#191427') + each(9, i => line(`M${40 + i * 90} ${20 + (i % 3) * 30}V${300 - (i % 4) * 30}`, '#241c38', 14)) + each(3, i => eye(330 + i * 175, 60 + (i % 2) * 210, 8, 1) + eye(356 + i * 175, 60 + (i % 2) * 210, 8, 1)) },
+    { id: 'w_port', at: 'wall', n: 'Howling Portraits', t: ['loud', 'dusty'], cost: 30,
+      d: () => rect(0, 0, 800, 360, '#6a3346') + each(8, i => rect(i * 100, 0, 8, 360, '#5a293b')) + [[300, 40], [560, 40], [300, 190], [655, 190], [20, 262]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${rect(0, 0, 100, i === 4 ? 84 : 120, '#d9a441', OUT)}${rect(11, 11, 78, i === 4 ? 62 : 98, '#38445c')}<g class="a-bob"><ellipse cx="50" cy="${i === 4 ? 44 : 60}" rx="27" ry="${i === 4 ? 24 : 34}" fill="${['#f4d8b0', '#b7e3c0', '#d3c4f0', '#f0c4c4', '#f4d8b0'][i]}"/>${circ(40, i === 4 ? 34 : 48, 5, K)}${circ(60, i === 4 ? 34 : 48, 5, K)}<ellipse cx="50" cy="${i === 4 ? 53 : 74}" rx="8" ry="${i === 4 ? 9 : 14}" fill="${K}"/></g></g>`).join('') + web(300, 40, .5) + web(660, 40, .4, -1) },
+    { id: 'w_eyes', at: 'wall', n: 'Staring Eyeball Wallpaper', t: ['wiggly', 'dark'], cost: 35,
+      d: () => rect(0, 0, 800, 360, '#2b1a4a') + each(18, i => { const x = 60 + (i % 6) * 135 + (Math.floor(i / 6) % 2) * 50, y = 60 + Math.floor(i / 6) * 115; return `<g class="a-blink" style="animation-delay:${-i * .7}s">${circ(x, y, 28, '#fff')}${circ(x + 4, y + 3, 15, ['#8ee04e', '#ff8a3d', '#5fb4ff'][i % 3])}${circ(x + 5, y + 4, 7, K)}</g>`; }) },
+
+    // ---------------- window ----------------
+    { id: 'n_sun', at: 'window', n: 'Sunny Window', t: ['nice'], c: 'SUNSHINE? In MY room? It burns! Well, it itches.',
+      d: () => frame(rect(96, 76, 158, 158, '#8fdcff') + circ(215, 112, 24, '#ffe45c') + path('M96 234V200Q135 170 175 200Q215 170 254 200V234Z', '#7fd96b')) + cross + path('M76 58H130Q124 150 84 220Z', '#ff9ccf', OUT) + path('M274 58H220Q226 150 266 220Z', '#ff9ccf', OUT) },
+    { id: 'n_flow', at: 'window', n: 'Flower Box Window', t: ['nice'], c: 'I can smell FLOWERS. Fresh ones! Revolting.',
+      d: () => frame(rect(96, 76, 158, 158, '#c6f0ff') + circ(130, 110, 14, '#fff') + circ(148, 106, 18, '#fff')) + cross + rect(76, 238, 200, 34, '#d9743d', OUT) + each(5, i => line(`M${98 + i * 39} 238V210`, '#3f9a45', 6) + each(5, k => circ(98 + i * 39 + Math.cos(k * 1.257) * 11, 202 + Math.sin(k * 1.257) * 11, 9, ['#ff5c8a', '#ffd93b', '#b07bff'][i % 3])) + circ(98 + i * 39, 202, 7, '#fff')) },
+    { id: 'n_board', at: 'window', n: 'Boarded-Up Window', t: ['dark'],
+      d: () => frame('') + [[68, 92, -7], [70, 142, 5], [66, 192, -4]].map(([x, y, r]) => `<g transform="rotate(${r} 175 ${y + 15})">${rect(x, y, 216, 32, '#8a6242', OUT)}${circ(x + 14, y + 16, 4, K)}${circ(x + 202, y + 16, 4, K)}</g>`).join('') + eye(150, 136, 7, 1) + eye(172, 136, 7, 1) },
+    { id: 'n_storm', at: 'window', n: 'Thunderstorm Window', t: ['loud'],
+      d: () => frame(rect(96, 76, 158, 158, '#35406b') + rect(96, 76, 158, 158, '#cfd8ff', 'class="a-flick"') + circ(130, 104, 20, '#7f88ab') + circ(160, 98, 26, '#7f88ab') + circ(196, 104, 22, '#7f88ab') + path('M176 118L150 166H172L154 214L206 152H182L198 118Z', '#ffe45c', `stroke="${K}" stroke-width="3"`) + each(6, i => line(`M${108 + i * 26} ${180 + (i % 2) * 16}l-6 18`, '#9fd0ff', 3))) + rect(80, 60, 190, 190, 'none', 'stroke="#6b4a35" stroke-width="12"') },
+    { id: 'n_broke', at: 'window', n: 'Drafty Broken Window', t: ['cold'],
+      d: () => frame(rect(96, 76, 158, 158, '#7fa9d6') + path('M175 155L120 90L160 120L172 82L188 122L240 96L206 150L250 180L200 176L190 226L168 182L112 214L146 168L102 150Z', '#1d2a4d') + circ(120, 200, 4, '#fff', 'class="a-drip"') + circ(220, 130, 4, '#fff', 'class="a-drip"') + circ(180, 110, 4, '#fff', 'class="a-drip"')) + line('M250 120Q300 100 320 124Q330 146 306 144M250 180Q310 164 342 190Q350 214 324 208', '#d8f1ff', 5, 'class="a-bob"') + path('M82 250Q88 284 96 252Q104 274 112 252Q122 296 132 252Q140 270 148 252L240 252Q246 278 254 252Z', '#c9efff', `stroke="${K}" stroke-width="3"`) },
+    { id: 'n_tent', at: 'window', n: 'Tentacle Window', t: ['wiggly', 'slimy'], cost: 35,
+      d: () => frame(rect(96, 76, 158, 158, '#164a4a') + eye(175, 118, 26, 3)) + [[120, 0], [175, .5], [228, 1]].map(([x, dl], i) => `<g class="a-wig" style="animation-delay:${-dl}s">${line(`M${x} 236C${x - 40} 290 ${x + 50} 290 ${x + (i - 1) * 24} 340Q${x + (i - 1) * 24 + 4} 362 ${x + (i - 1) * 24 + 24} 350`, K, 30)}${line(`M${x} 236C${x - 40} 290 ${x + 50} 290 ${x + (i - 1) * 24} 340Q${x + (i - 1) * 24 + 4} 362 ${x + (i - 1) * 24 + 24} 350`, '#4fc08d', 21)}${circ(x - 4, 262, 5, '#c8ffe2')}${circ(x + 8, 290, 5, '#c8ffe2')}${circ(x + 4 + (i - 1) * 16, 318, 5, '#c8ffe2')}</g>`).join('') },
+    { id: 'n_fog', at: 'window', n: 'Foggy Moor Window', t: ['cold', 'dark'], cost: 30,
+      d: () => frame(rect(96, 76, 158, 158, '#232b4a') + circ(206, 116, 26, '#dfe8f5') + circ(198, 110, 5, '#b9c5da') + path('M96 214L130 190L160 212L200 186L254 214V234H96Z', '#0f1428') + line('M140 192V130M140 160L120 138M140 150L162 128', '#0f1428', 7)) + rect(80, 60, 190, 190, 'none', 'stroke="#3a3350" stroke-width="12"') + `<g class="a-bob" opacity=".75">${[[110, 254, 26], [150, 262, 32], [200, 258, 34], [248, 262, 26], [286, 272, 18], [76, 272, 18]].map(([x, y, r]) => circ(x, y, r, '#aebbd6')).join('')}</g>` },
+
+    // ---------------- bed ----------------
+    { id: 'b_cloud', at: 'bed', n: 'Fluffy Cloud Bed', t: ['nice'], c: 'This bed is COMFY. I slept for four seconds. Disgraceful.',
+      d: () => `${[[330, 390, 44], [390, 400, 46], [460, 404, 48], [530, 400, 46], [585, 388, 42]].map(([x, y, r]) => circ(x, y, r, '#fff', OUT)).join('')}${[[350, 356, 40], [420, 350, 46], [500, 350, 46], [565, 356, 38]].map(([x, y, r]) => circ(x, y, r, '#fff')).join('')}${rect(330, 356, 250, 60, '#fff')}${path('M400 334H590Q616 380 596 418H410Q388 380 400 334Z', '#ffc2e2', OUT)}${[[440, 370], [500, 392], [555, 364]].map(([x, y]) => path(`M${x} ${y + 10}l-10 -11a6 6 0 0 1 10 -6a6 6 0 0 1 10 6Z`, '#ff5c8a')).join('')}` },
+    { id: 'b_teddy', at: 'bed', n: 'Teddy Bear Bed', t: ['nice'], c: 'A teddy bear tried to CUDDLE me. I went right through it. Rude.',
+      d: () => bed('#f0b67a', '#fff', '#8fd3ff', '#fff', teddy(372, 346, .62, '#c98a4b') + each(6, i => circ(430 + (i % 3) * 62, 362 + Math.floor(i / 3) * 34, 8, '#fff'))) },
+    { id: 'b_dust', at: 'bed', n: '900-Year-Old Dusty Bed', t: ['dusty'],
+      d: () => bed('#6e5a4c', '#a79c8f', '#8d8378', '#bdb3a6', web(326, 262, .62) + web(590, 316, .5, -1) + path('M430 340v80M500 340v26l14 14v40M560 344v70', 'none', 'stroke="#6f665d" stroke-width="4"') + path('M456 372h34v28h-34z', '#b88a5a', 'stroke="#5e5449" stroke-width="3"') + `<g class="a-bob">${each(9, i => circ(350 + i * 28, 322 - (i % 3) * 18, 5 - (i % 3), '#d8cdbd'))}</g>`) },
+    { id: 'b_swamp', at: 'bed', n: 'Squelchy Swamp Bed', t: ['slimy'],
+      d: () => bed('#5b5a2b', '#6fae3c', '#4e8b34', '#b6e35a', path('M320 410Q332 456 346 412Q358 440 370 412Q392 470 410 412Q430 434 450 412Q474 480 494 412Q520 440 540 412Q560 462 580 412L600 410V396H320Z', '#8ee04e', OUT) + `<g class="a-bob"><ellipse cx="500" cy="332" rx="34" ry="22" fill="#5fc24a" ${OUT}/>${circ(484, 312, 11, '#fff', `stroke="${K}" stroke-width="3"`)}${circ(516, 312, 11, '#fff', `stroke="${K}" stroke-width="3"`)}${circ(484, 313, 5, K)}${circ(516, 313, 5, K)}${line('M482 336Q500 346 518 336', K, 4)}</g>` + circ(494, 446, 8, '#8ee04e', 'class="a-drip"')) },
+    { id: 'b_ice', at: 'bed', n: 'Solid Ice Bed', t: ['cold'],
+      d: () => path('M306 420L300 270L330 250L344 330H596L614 316V420Z', '#a8e4ff', OUT) + path('M344 330H596L584 360H352Z', '#e4f8ff') + line('M380 380L410 400M440 372L456 396M520 380L556 402', '#fff', 5) + path('M346 332Q344 304 374 306H398Q416 312 408 332Z', '#d6f3ff', OUT) + path('M310 420Q316 462 326 420ZM370 420Q380 474 392 420ZM460 420Q468 454 478 420ZM560 420Q570 470 582 420Z', '#d6f3ff', `stroke="${K}" stroke-width="3"`) + `<g transform="translate(500 322)">${path('M-20 0Q-24 -48 0 -50Q24 -48 20 0Z', '#2b2f45', OUT)}${path('M-11 0Q-14 -32 0 -32Q14 -32 11 0Z', '#fff')}${circ(-7, -36, 3, '#fff')}${circ(7, -36, 3, '#fff')}${path('M-5 -31H5L0 -24Z', '#ff8a3d')}</g>` },
+    { id: 'b_coffin', at: 'bed', n: 'Coffin Bunk', t: ['dark', 'dusty'], cost: 35,
+      d: () => path('M300 420L286 370L330 336H580L620 372L600 420Z', '#3b2636', OUT) + path('M322 366L346 350H572L594 372L586 384H318Z', '#6b1f3f') + path('M330 352Q334 326 362 330H390Q408 336 402 354Z', '#cdbccf', OUT) + `<g transform="rotate(-9 330 330)">${path('M318 268L330 236H560L594 262L560 292H334Z', '#4b3145', OUT)}${path('M446 250A17 17 0 1 0 446 280A20 20 0 0 1 446 250Z', '#ffd93b')}</g>` + web(584, 382, .7, -1, -1) + web(300, 376, .5) },
+    { id: 'b_mouth', at: 'bed', n: 'Snoring Monster Bed', t: ['loud', 'wiggly'], cost: 45,
+      d: () => `<g class="a-bob">${path('M296 420Q270 300 340 260Q460 214 580 262Q650 300 616 420Z', '#a65bd6', OUT)}${path('M330 392Q340 318 456 318Q572 318 584 392Q456 440 330 392Z', '#4a1236', OUT)}${path('M372 398Q456 366 540 398Q456 426 372 398Z', '#ff7ab0')}${each(7, i => path(`M${358 + i * 30} ${334 - Math.sin(i / 6 * 3.14) * 14}l11 24l11 -24Z`, '#fff', `stroke="${K}" stroke-width="2"`))}${line('M372 282Q392 296 412 280M500 280Q520 296 540 282', K, 6)}${path('M340 262L322 222L368 246ZM574 262L596 222L548 246Z', '#ffd93b', OUT)}</g>` + [[624, 250, 26], [650, 214, 34], [684, 168, 44]].map(([x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="#fff" stroke="${K}" stroke-width="2" font-family="inherit">Z</text>`).join('') },
+
+    // ---------------- ceiling ----------------
+    { id: 'c_chand', at: 'ceiling', n: 'Sparkly Chandelier', t: ['nice'], c: 'The chandelier is SPARKLING. My eyes! My lack of eyes!',
+      d: () => `<g class="a-sway">${line('M420 0V46', '#d9a441', 7)}${path('M340 86Q420 150 500 86L484 78Q420 116 356 78Z', '#ffd93b', OUT)}${path('M404 44H436L446 104H394Z', '#ffd93b', OUT)}${[348, 492, 420].map((x, i) => path(`M${x - 8} ${i === 2 ? 46 : 78}Q${x - 14} ${i === 2 ? 22 : 54} ${x} ${i === 2 ? 14 : 40}Q${x + 14} ${i === 2 ? 22 : 54} ${x + 8} ${i === 2 ? 46 : 78}Z`, '#fff3a0', OUT)).join('')}${[370, 396, 420, 444, 470].map((x, i) => path(`M${x} ${112 + [0, 8, 12, 8, 0][i]}l8 12l-8 14l-8 -14Z`, '#bff3ff', `stroke="${K}" stroke-width="3"`)).join('')}</g>` },
+    { id: 'c_ball', at: 'ceiling', n: 'Party Balloons', t: ['nice'], c: 'BALLOONS? It looks like someone is having FUN in here!',
+      d: () => [[350, 54, '#ff5c8a'], [420, 40, '#5fb4ff'], [490, 56, '#ffd93b']].map(([x, y, c], i) => `<g class="a-sway" style="animation-delay:${-i}s">${line(`M${x} ${y + 40}q-12 26 4 50q10 16 -4 34`, '#fff', 3)}<ellipse cx="${x}" cy="${y}" rx="34" ry="40" fill="${c}" ${OUT}/>${circ(x - 11, y - 14, 7, '#fff', 'opacity=".7"')}</g>`).join('') },
+    { id: 'c_candle', at: 'ceiling', n: 'Candles That Gave Up', t: ['dark'],
+      d: () => `<g class="a-sway">${line('M420 0V50M420 50L340 92M420 50L500 92', '#3b3550', 7)}${path('M334 92H506L490 112H350Z', '#3b3550', OUT)}${[352, 420, 488].map(x => rect(x - 9, 62, 18, 32, '#8a8399', OUT) + line(`M${x} 60q-8 -10 0 -18q8 -10 0 -20`, '#a9a2bb', 4)).join('')}</g>` },
+    { id: 'c_bats', at: 'ceiling', n: 'Squeaky Bats', t: ['loud'],
+      d: () => [[340, 66], [420, 88], [500, 62]].map(([x, y], i) => `<g class="a-bob" style="animation-delay:${-i * .6}s">${path(`M${x} ${y}Q${x - 22} ${y - 26} ${x - 50} ${y - 16}Q${x - 44} ${y + 6} ${x - 34} ${y + 6}Q${x - 24} ${y + 2} ${x - 20} ${y + 16}L${x} ${y + 26}L${x + 20} ${y + 16}Q${x + 24} ${y + 2} ${x + 34} ${y + 6}Q${x + 44} ${y + 6} ${x + 50} ${y - 16}Q${x + 22} ${y - 26} ${x} ${y}Z`, '#4a3a6b', OUT)}${path(`M${x - 14} ${y - 10}l-2 -18l12 10h8l12 -10l-2 18Z`, '#4a3a6b', OUT)}${circ(x, y + 4, 17, '#4a3a6b')}${circ(x - 6, y, 4, '#ffe45c')}${circ(x + 6, y, 4, '#ffe45c')}<ellipse cx="${x}" cy="${y + 11}" rx="5" ry="6" fill="#ff7ab0"/></g>`).join('') + `<text x="548" y="50" font-size="24" fill="#fff" font-weight="700" stroke="${K}" stroke-width="1">EEK!</text>` },
+    { id: 'c_spid', at: 'ceiling', n: 'Dangly Spiders', t: ['wiggly'],
+      d: () => [[340, 90, 20], [420, 130, 25], [505, 76, 18]].map(([x, y, r], i) => `<g class="a-sway" style="animation-delay:${-i * .8}s">${line(`M${x} 0V${y - r}`, '#fff', 3)}${each(4, k => line(`M${x} ${y}q${-r - 8} ${-20 + k * 10} ${-r - 16} ${-6 + k * 12}M${x} ${y}q${r + 8} ${-20 + k * 10} ${r + 16} ${-6 + k * 12}`, K, 5))}${circ(x, y, r, ['#ff8a3d', '#b07bff', '#5fc24a'][i], OUT)}${eye(x - 7, y - 3, 6, 1)}${eye(x + 7, y - 3, 6, -1)}${line(`M${x - 6} ${y + 8}q6 5 12 0`, K, 3)}</g>`).join('') },
+    { id: 'c_drip', at: 'ceiling', n: 'Dripping Icicles', t: ['cold', 'slimy'], cost: 30,
+      d: () => path('M290 0H560L540 74L520 10L496 120L470 10L446 90L424 10L396 146L372 10L350 88L330 10L308 60Z', '#b9ecff', OUT) + line('M396 20V110M496 20V90', '#fff', 5) + path('M360 0Q364 40 378 0ZM430 0Q440 54 456 0ZM520 0Q528 36 540 0Z', '#8ee04e') + circ(396, 152, 9, '#8ee04e', 'class="a-drip"') + circ(496, 126, 7, '#8ee04e', 'class="a-drip" style="animation-delay:-1.3s"') },
+    { id: 'c_disco', at: 'ceiling', n: 'Disco Skull', t: ['loud', 'dark'], cost: 40,
+      d: () => `<g class="a-sway">${line('M420 0V36', '#8a8399', 6)}${path('M364 92Q360 36 420 34Q480 36 476 92Q474 112 454 116V142H386V116Q366 112 364 92Z', '#d8d2ea', OUT)}${line('M372 66H468M366 92H474M392 40V116M420 34V80M448 40V116', '#a79fc2', 3)}<ellipse cx="396" cy="86" rx="14" ry="17" fill="${K}"/><ellipse cx="444" cy="86" rx="14" ry="17" fill="${K}"/>${circ(396, 88, 5, '#ff5c8a')}${circ(444, 88, 5, '#8ee04e')}${path('M420 98l-7 14h14Z', K)}${line('M403 122V140M420 122V140M437 122V140', K, 4)}</g>` + `<text x="324" y="70" font-size="34" fill="#ff7ab0" class="a-bob">♪</text><text x="500" y="110" font-size="40" fill="#8ee04e" class="a-bob">♫</text>` },
+
+    // ---------------- floor ----------------
+    { id: 'f_heart', at: 'floor', n: 'Heart Rug', t: ['nice'], c: 'The rug has a HEART on it. I feel loved. Make it stop.',
+      d: () => `<ellipse cx="180" cy="452" rx="140" ry="44" fill="#ff9ccf" ${OUT}/><ellipse cx="180" cy="452" rx="112" ry="32" fill="#ffd6ea"/>` + path('M180 478L142 450A20 13 0 0 1 180 440A20 13 0 0 1 218 450Z', '#ff3f7d') },
+    { id: 'f_pup', at: 'floor', n: 'Friendly Puppy', t: ['nice'], c: 'A puppy LICKED me. Now I have a wet spot and a best friend.',
+      d: () => `<ellipse cx="180" cy="470" rx="110" ry="30" fill="#5fb4ff" ${OUT}/>` + `<g class="a-bob">${path('M120 466Q112 410 180 410Q246 410 242 466Z', '#e8b06a', OUT)}${line('M240 440Q270 430 264 406', '#e8b06a', 13)}${circ(142, 398, 36, '#e8b06a', OUT)}${path('M112 380Q92 384 96 424Q114 428 120 398ZM170 376Q194 376 194 418Q176 424 166 396Z', '#a86f35', OUT)}${circ(130, 394, 5, K)}${circ(154, 394, 5, K)}<ellipse cx="142" cy="408" rx="8" ry="6" fill="${K}"/>${path('M136 417Q142 440 150 417Z', '#ff7ab0', `stroke="${K}" stroke-width="3"`)}</g>` },
+    { id: 'f_worm', at: 'floor', n: 'Wriggly Worm Rug', t: ['wiggly'],
+      d: () => `<ellipse cx="180" cy="456" rx="142" ry="46" fill="#7a4b32" ${OUT}/>` + [[80, 462], [140, 440], [196, 474], [244, 446]].map(([x, y], i) => `<g class="a-wig" style="animation-delay:${-i * .4}s">${line(`M${x} ${y}q12 -30 24 0q10 24 22 -4q4 -16 0 -30`, K, 21)}${line(`M${x} ${y}q12 -30 24 0q10 24 22 -4q4 -16 0 -30`, ['#ff9ccf', '#ff8a7a', '#ffb0d8', '#ff9a8a'][i], 13)}${circ(x + 43, y - 34, 2.6, K)}${circ(x + 50, y - 34, 2.6, K)}</g>`).join('') },
+    { id: 'f_slime', at: 'floor', n: 'Glorpy Slime Puddle', t: ['slimy'],
+      d: () => path('M44 456Q40 420 100 424Q130 402 180 418Q240 400 270 428Q326 430 314 464Q308 498 240 490Q190 512 140 492Q56 498 44 456Z', '#8ee04e', OUT) + `<g class="a-bob">${circ(130, 446, 17, '#b9f57f', `stroke="${K}" stroke-width="3"`)}${circ(236, 456, 12, '#b9f57f', `stroke="${K}" stroke-width="3"`)}</g>` + eye(172, 446, 13, 1) + eye(202, 446, 13, -1) + line('M174 470Q188 482 202 470', K, 5) },
+    { id: 'f_creak', at: 'floor', n: 'Extra-Creaky Floorboards', t: ['loud'],
+      d: () => [[40, 408, -3], [56, 438, 2], [36, 470, -2]].map(([x, y, r]) => `<g transform="rotate(${r} 180 ${y})">${rect(x, y, 270, 24, '#a8774a', OUT)}${circ(x + 14, y + 12, 4, K)}${circ(x + 256, y + 12, 4, K)}${line(`M${x + 50} ${y + 10}h60M${x + 150} ${y + 15}h70`, '#7a5230', 3)}</g>`).join('') + `<text x="86" y="402" font-size="26" font-weight="700" fill="#fff" stroke="${K}" stroke-width="1" transform="rotate(-8 90 400)">CREEEAK</text>` },
+    { id: 'f_trap', at: 'floor', n: 'Trapdoor to Nowhere', t: ['dark', 'cold'], cost: 30,
+      d: () => path('M70 480L104 414H276L300 480Z', '#5e4430', OUT) + path('M90 470L114 424H266L284 470Z', '#06030f') + path('M104 414L92 366H268L276 414Z', '#8a6242', OUT) + circ(180, 386, 8, '#d9a441', `stroke="${K}" stroke-width="3"`) + eye(164, 450, 8, 1) + eye(186, 450, 8, 1) + line('M220 436q18 -18 8 -36q-8 -14 4 -28M244 440q16 -14 10 -30', '#cfeaff', 4, 'class="a-bob"') },
+    { id: 'f_hands', at: 'floor', n: 'Grabby Hands Rug', t: ['wiggly', 'dusty'], cost: 35,
+      d: () => `<ellipse cx="180" cy="466" rx="142" ry="38" fill="#6d4a63" ${OUT}/>` + web(108, 480, .5, 1, -1) + web(268, 480, .5, -1, -1) + [[100, 470, '#b7d9a8'], [180, 484, '#c4b2e8'], [258, 470, '#e8c9a8']].map(([x, y, c], i) => `<g class="a-wig" style="animation-delay:${-i * .5}s">${path(`M${x - 14} ${y}V${y - 34}L${x - 34} ${y - 52}Q${x - 36} ${y - 64} ${x - 24} ${y - 60}L${x - 15} ${y - 52}L${x - 17} ${y - 78}Q${x - 11} ${y - 90} ${x - 5} ${y - 78}L${x - 3} ${y - 58}L${x + 1} ${y - 84}Q${x + 8} ${y - 94} ${x + 12} ${y - 82}L${x + 10} ${y - 56}L${x + 19} ${y - 72}Q${x + 28} ${y - 78} ${x + 28} ${y - 66}L${x + 15} ${y - 32}V${y}Z`, c, OUT)}</g>`).join('') },
+
+    // ---------------- corner ----------------
+    { id: 'k_bear', at: 'corner', n: 'Giant Teddy Bear', t: ['nice'], c: 'That GIANT TEDDY keeps smiling at me. Creepy, but the wrong creepy.',
+      d: () => teddy(706, 440, 1.7, '#d99a5b') },
+    { id: 'k_cookie', at: 'corner', n: 'Fresh Cookies and Milk', t: ['nice'], c: 'Somebody left me fresh COOKIES. How dare they be kind.',
+      d: () => rect(644, 350, 128, 18, '#c98a4b', OUT) + rect(658, 368, 16, 82, '#c98a4b', OUT) + rect(742, 368, 16, 82, '#c98a4b', OUT) + `<ellipse cx="690" cy="346" rx="42" ry="9" fill="#fff" ${OUT}/>` + [[672, 332], [706, 332], [689, 316]].map(([x, y]) => circ(x, y, 17, '#e0a45a', OUT) + circ(x - 5, y - 4, 3, '#5b3418') + circ(x + 6, y + 2, 3, '#5b3418') + circ(x - 2, y + 7, 3, '#5b3418')).join('') + path('M738 300H768L764 350H742Z', '#fff', OUT) + line('M676 296q-8 -12 0 -22M702 290q-8 -12 0 -22', '#fff', 4, 'class="a-bob"') },
+    { id: 'k_fridge', at: 'corner', n: 'Haunted Fridge', t: ['cold'],
+      d: () => rect(646, 200, 124, 250, '#bfe3f2', OUT) + line('M648 290H768', K, 5) + line('M662 226V268M662 312V372', '#5f7f93', 7) + eye(692, 246, 14, 2) + eye(730, 246, 14, -2) + path('M684 270Q711 284 738 270Q711 296 684 270Z', K) + path('M646 200H770V218Q762 240 754 218Q742 250 730 218Q716 234 704 218Q690 246 678 218Q666 236 646 220Z', '#fff') + rect(690, 330, 44, 34, '#ffe27a', `stroke="${K}" stroke-width="3" transform="rotate(6 712 347)"`) + `<text x="697" y="354" font-size="17" font-weight="700" fill="${K}">BRR</text>` },
+    { id: 'k_book', at: 'corner', n: 'Dusty Old Bookcase', t: ['dusty'],
+      d: () => rect(638, 190, 140, 260, '#5e4430', OUT) + each(3, r => rect(650, 202 + r * 82, 116, 70, '#2e2018') + each(6, i => rect(655 + i * 17.5, 214 + r * 82 + (i * 7 + r * 5) % 16, 14, 58 - (i * 7 + r * 5) % 16, ['#8c4a4a', '#4f6d8c', '#7a7a4a', '#6b4a7a', '#9c8a7a', '#4a7a62'][(i + r * 2) % 6], `stroke="${K}" stroke-width="2"`))) + web(640, 192, .8) + web(776, 192, .55, -1) + web(766, 436, .6, -1, -1) + `<g class="a-bob">${each(5, i => circ(650 + i * 28, 176 - (i % 2) * 12, 5, '#cfc4b4'))}</g>` },
+    { id: 'k_plant', at: 'corner', n: 'Hungry Monster Plant', t: ['wiggly'],
+      d: () => path('M664 396H752L738 450H678Z', '#c65a34', OUT) + rect(656, 382, 104, 20, '#dd6d42', OUT) + `<g class="a-wig">${line('M708 384Q676 330 712 270', '#3f9a45', 15)}${path('M702 350Q656 350 644 316Q690 306 706 340ZM700 330Q744 336 768 304Q730 284 698 314Z', '#5fc24a', OUT)}${path('M640 250Q640 170 712 168Q784 172 776 250Q712 220 640 250Z', '#d64a8f', OUT)}${path('M648 252Q700 306 772 252Q712 226 648 252Z', '#d64a8f', OUT)}${each(6, i => path(`M${656 + i * 18} ${246 - Math.sin(i / 5 * 3.14) * 12}l9 16l9 -17Z`, '#fff'))}${[[672, 206], [706, 190], [742, 208]].map(([x, y]) => circ(x, y, 9, '#ffc2e2')).join('')}</g>` },
+    { id: 'k_pot', at: 'corner', n: 'Burping Cauldron', t: ['slimy', 'loud'], cost: 40,
+      d: () => line('M660 440L648 456M756 440L768 456', K, 12) + path('M640 350Q620 444 708 450Q796 444 776 350Z', '#3b3550', OUT) + `<ellipse cx="708" cy="350" rx="76" ry="20" fill="#8ee04e" ${OUT}/>` + `<g class="a-bob">${circ(680, 330, 16, '#b9f57f', OUT)}${circ(722, 312, 22, '#b9f57f', OUT)}${circ(744, 340, 11, '#b9f57f', OUT)}</g>` + path('M660 366Q664 412 676 368Z', '#8ee04e') + `<text x="650" y="280" font-size="34" font-weight="700" fill="#fff" stroke="${K}" stroke-width="1" transform="rotate(-10 700 280)" class="a-bob">BURP</text>` },
+    { id: 'k_yeti', at: 'corner', n: 'Frozen Yeti in Storage', t: ['cold', 'dusty'], cost: 40,
+      d: () => path('M652 450Q640 330 666 260Q672 206 708 204Q746 206 752 260Q778 330 764 450Z', '#e8edf7', OUT) + `<ellipse cx="708" cy="258" rx="27" ry="24" fill="#8fb4d9"/>` + eye(698, 252, 8, 1) + eye(720, 252, 8, -1) + line('M696 270Q708 262 722 270', K, 4) + path('M700 268l4 10l4 -10ZM712 268l4 10l4 -10Z', '#fff') + path('M632 456L636 214L690 178H782V456Z', '#a8e4ff', `opacity=".42" stroke="#e8fbff" stroke-width="6"`) + line('M652 240L676 216M744 420L766 396M660 400L650 420', '#fff', 6) + web(782, 180, .7, -1) + web(634, 454, .5, 1, -1) }
+  ];
+  const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  const SPOTS = [
+    { id: 'wall', n: 'Walls', i: '🧱', box: '0 0 800 360' }, { id: 'window', n: 'Window', i: '🪟', box: '50 45 270 330' },
+    { id: 'bed', n: 'Bed', i: '🛏️', box: '270 205 440 285' }, { id: 'ceiling', n: 'Ceiling', i: '🦇', box: '270 -4 340 172' },
+    { id: 'floor', n: 'Floor', i: '🐾', box: '20 355 330 155' }, { id: 'corner', n: 'Corner', i: '🗄️', box: '610 160 190 305' }
+  ];
+  const DRAW_ORDER = ['wall', 'window', 'ceiling', 'corner', 'bed', 'floor'];
+  function roomSVG(room, still) {
+    return `<svg viewBox="0 0 800 520" class="${still ? 'still' : ''}" aria-hidden="true">${rect(0, 0, 800, 520, '#4b3a2e')}${rect(0, 360, 800, 160, '#5c4636')}${line('M0 400H800M0 446H800M0 490H800', '#4a372a', 4)}` +
+      DRAW_ORDER.map(s => (s === 'window' ? rect(0, 352, 800, 14, '#2e2136') : '') + `<g class="spot" data-spot="${s}">${ITEM[room[s]].d()}</g>`).join('') + '<g class="visitor"></g></svg>';
+  }
+  const thumb = it => `<svg viewBox="${SPOTS.find(s => s.id === it.at).box}" class="still" preserveAspectRatio="xMidYMid ${it.at === 'wall' ? 'slice' : 'meet'}" aria-hidden="true">${it.d()}</svg>`;
+
+  // ---------------- ghosts (120 x 140) ----------------
+  function ghostParts(g, mood) {
+    const c = g.color;
+    let s = path('M60 14C94 14 104 44 104 74V122Q95 134 86 122Q77 110 68 122Q60 134 52 122Q43 110 34 122Q25 134 16 122V74C16 44 26 14 60 14Z', c, OUT);
+    if (g.id === 'steve') s = path('M60 14C94 14 104 44 104 74L110 116H10L16 74C16 44 26 14 60 14Z', c, OUT) + `<g transform="translate(0 0)">${path('M34 118V130H18Q18 122 34 118ZM84 118V130H102Q102 122 84 118Z', '#e0483e', `stroke="${K}" stroke-width="4"`)}</g>`;
+    const eyes = {
+      ok: circ(45, 58, 7, K) + circ(75, 58, 7, K) + circ(47, 55, 2.5, '#fff') + circ(77, 55, 2.5, '#fff') + line('M50 78Q60 84 70 78', K, 4),
+      joy: line('M36 60Q45 48 53 60M67 60Q76 48 84 60', K, 5) + path('M44 72H76Q74 94 60 94Q46 94 44 72Z', K) + path('M50 86Q60 78 70 86Q66 93 60 93Q54 93 50 86Z', '#ff7ab0'),
+      cross: circ(45, 60, 6, K) + circ(75, 60, 6, K) + line('M34 46L52 54M86 46L68 54M48 84Q60 72 72 84', K, 5)
+    };
+    s += eyes[mood] + circ(33, 74, 6, '#ff7ab0', 'opacity=".45"') + circ(87, 74, 6, '#ff7ab0', 'opacity=".45"');
+    const O4 = `stroke="${K}" stroke-width="4" stroke-linejoin="round"`;
+    s += ({
+      bow: () => path('M60 104L40 94V114ZM60 104L80 94V114Z', '#ff5c5c', O4) + circ(60, 104, 5, '#ffd93b', O4),
+      granny: () => circ(60, 10, 13, '#b9b3c9', O4) + path('M24 38Q34 12 60 14Q86 12 96 38Q60 20 24 38Z', '#b9b3c9', O4) + circ(45, 58, 14, 'none', O4) + circ(75, 58, 14, 'none', O4) + line('M59 58H61', K, 4) + each(7, i => circ(33 + i * 9, 100 + Math.sin(i / 6 * 3.14) * 8, 5, '#fff', `stroke="${K}" stroke-width="2.5"`)),
+      pirate: () => path('M14 36Q22 0 60 2Q98 0 106 36Q60 20 14 36Z', '#2b2440', O4) + circ(60, 17, 7, '#fff') + line('M50 26L70 26', '#fff', 4) + line('M20 42L98 66', K, 4) + path('M66 48H88L84 68H70Z', K),
+      opera: () => path('M20 34L10 8L30 22L40 2L60 18L80 2L90 22L110 8L100 34Q60 16 20 34Z', '#ffd93b', O4) + circ(60, 26, 5, '#ff5c8a') + path('M40 48l-8 -6M80 48l8 -6', 'none', `stroke="${K}" stroke-width="4" stroke-linecap="round"`),
+      scarf: () => path('M14 92Q60 112 106 92V108Q60 128 14 108Z', '#ff5c5c', O4) + path('M82 106L94 136H76L70 112Z', '#ff5c5c', O4) + path('M26 34Q30 2 60 2Q90 2 94 34Z', '#5fb4ff', O4) + rect(20, 28, 80, 13, '#fff', O4 + ' rx="6"') + circ(60, 2, 8, '#fff', O4),
+      worm: () => line('M40 18Q36 -4 50 0Q62 6 56 20', K, 14) + line('M40 18Q36 -4 50 0Q62 6 56 20', '#ff9ccf', 7) + line('M74 20Q80 2 92 10', K, 14) + line('M74 20Q80 2 92 10', '#ffb27a', 7) + circ(90, 8, 1.8, K) + circ(50, -1, 1.8, K),
+      knight: () => path('M18 60V42Q20 6 60 6Q100 6 102 42V60H88V46H32V60Z', '#a9b4c9', O4) + path('M60 6Q66 -14 92 -4Q82 2 78 10Z', '#ff5c5c', O4) + line('M60 8V44', K, 4),
+      baby: () => path('M30 32Q34 4 60 8Q86 4 90 32Q60 18 30 32Z', '#ff9ccf', O4) + circ(60, 84, 11, '#8fd3ff', O4) + circ(60, 84, 4, '#fff') + path('M44 104H76L70 122H50Z', '#fff', O4),
+      chef: () => path('M32 36V22Q14 16 24 2Q34 -8 44 0Q60 -14 76 0Q88 -8 96 2Q106 16 88 22V36Z', '#fff', O4) + line('M32 28H88', K, 3) + path('M36 70Q48 62 60 70Q72 62 84 70Q74 80 60 74Q46 80 36 70Z', '#6b3a1f', `stroke="${K}" stroke-width="3"`),
+      dj: () => line('M18 58Q16 8 60 8Q104 8 102 58', K, 13) + line('M18 58Q16 8 60 8Q104 8 102 58', '#8ee04e', 6) + rect(6, 48, 18, 32, '#ff5c8a', O4 + ' rx="8"') + rect(96, 48, 18, 32, '#ff5c8a', O4 + ' rx="8"') + rect(32, 50, 56, 15, K, 'rx="7"') + line('M40 55h10M70 55h10', '#8ee04e', 3),
+      prof: () => path('M8 22L60 2L112 22L60 42Z', '#33284f', O4) + line('M112 22V48', '#ffd93b', 4) + circ(112, 52, 5, '#ffd93b') + circ(75, 58, 14, 'none', `stroke="#d9a441" stroke-width="4"`) + line('M87 66Q94 84 88 100', '#d9a441', 3),
+      count: () => path('M8 124Q0 80 20 62L36 94L24 126ZM112 124Q120 80 100 62L84 94L96 126Z', '#a61f3f', O4) + path('M22 38Q30 6 60 10Q90 6 98 38L78 28L60 44L42 28Z', '#241a3a', O4) + (mood === 'joy' ? path('M50 72l4 9l4 -9ZM62 72l4 9l4 -9Z', '#fff') : path('M51 80l3 8l3 -7ZM63 81l3 7l3 -8Z', '#fff', `stroke="${K}" stroke-width="1.5"`)),
+      steve: () => line('M28 22Q34 14 42 14', '#c9c2dc', 3) + rect(74, 93, 28, 16, '#ffe27a', `stroke="${K}" stroke-width="2"`) + `<text x="76.5" y="104.5" font-size="9" font-weight="700" fill="${K}">$4.99</text>`,
+      critic: () => path('M10 30Q60 6 110 30Q116 40 100 40Q60 24 20 40Q4 40 10 30Z', '#7a1fa0', O4) + path('M34 28Q36 -4 60 -4Q84 -4 86 28Q60 18 34 28Z', '#7a1fa0', O4) + path('M84 8Q108 -14 104 14Q98 22 84 20Z', '#ff8a3d', O4) + rect(70, 96, 34, 28, '#fff', O4) + line('M76 104H98M76 111H98M76 118H90', '#7a1fa0', 2.5)
+    }[g.acc])();
+    return s;
+  }
+  const ghostSVG = (g, mood = 'ok') => `<svg viewBox="-4 -16 128 156" aria-hidden="true">${ghostParts(g, mood)}</svg>`;
+  const touristSVG = scared => `<svg viewBox="0 0 80 120" aria-hidden="true">${path('M22 60H58L62 100H18Z', '#ff8a3d', OUT)}${line('M30 100V114M50 100V114', '#e8b98a', 9)}${circ(40, 38, 20, '#f2c79a', OUT)}${path('M14 30Q40 -4 66 30Z', '#fff3c4', OUT)}${line('M8 30H72', '#fff3c4', 7)}${scared ? circ(33, 38, 6, '#fff', `stroke="${K}" stroke-width="2"`) + circ(48, 38, 6, '#fff', `stroke="${K}" stroke-width="2"`) + circ(33, 38, 2, K) + circ(48, 38, 2, K) + `<ellipse cx="40" cy="50" rx="6" ry="6" fill="${K}"/>` : circ(33, 39, 3, K) + circ(47, 39, 3, K) + line('M34 48Q40 53 47 48', K, 3)}${rect(28, 70, 25, 17, '#444', OUT)}${circ(40, 78, 5, '#8fd3ff')}</svg>`;
+
+  // ---------------- hotel outside ----------------
+  const PROPS = [
+    { id: 'pumpkin', n: 'Giant Pumpkin', cost: 25, say: 'Nobody knows how it got so big. It will not say.', d: () => `<g transform="translate(92 398)"><ellipse cx="-24" cy="0" rx="30" ry="36" fill="#ff8a3d" ${OUT}/><ellipse cx="24" cy="0" rx="30" ry="36" fill="#ff8a3d" ${OUT}/><ellipse rx="30" ry="40" fill="#ff9d57" ${OUT}/>${path('M-6 -38Q-6 -56 10 -58L8 -38Z', '#3f9a45', OUT)}${path('M-22 -10l10 -14l8 14ZM6 -10l10 -14l8 14ZM-28 8Q0 34 28 8L16 14L8 8L0 16L-8 8L-16 14Z', '#ffe45c')}</g>` },
+    { id: 'bats', n: 'Bat Tornado', cost: 35, say: 'They only know one direction: around.', d: () => each(7, i => `<g class="a-bob" style="animation-delay:${-i * .35}s">${path(`M${350 + Math.cos(i * 1.3) * (60 + i * 16)} ${74 + Math.sin(i * 1.3) * 34}q-9 -14 -26 -8q8 4 8 12q8 -4 12 4h12q4 -8 12 -4q0 -8 8 -12q-17 -6 -26 8Z`, '#120a26')}</g>`) },
+    { id: 'moat', n: 'Slime Moat', cost: 45, say: 'Keeps the salespeople away.', d: () => path('M0 440Q60 424 120 440T240 440T360 440T480 440T600 440V480H0Z', '#8ee04e', OUT) + `<g class="a-wig">${line('M486 452Q470 410 496 392Q516 384 516 402', K, 26)}${line('M486 452Q470 410 496 392Q516 384 516 402', '#b07bff', 16)}</g>` + eye(410, 452, 9, 2) + eye(432, 452, 9, 2) },
+    { id: 'neon', n: 'Buzzing Neon Sign', cost: 60, say: 'It says BOO. The other letters were extra.', d: () => rect(404, 130, 118, 62, '#120a26', OUT) + line('M416 192V214M510 192V214', '#120a26', 6) + `<text x="463" y="177" text-anchor="middle" font-size="44" font-weight="700" fill="#ff7ab0" stroke="#fff" stroke-width="1">BOO!</text>` },
+    { id: 'storm', n: 'Personal Thundercloud', cost: 75, say: 'It follows the hotel around. The hotel does not move.', d: () => `<g class="a-bob">${[[200, 48, 30], [240, 36, 38], [286, 44, 34], [322, 54, 24]].map(([x, y, r]) => circ(x, y, r, '#55507a')).join('')}</g>` + path('M256 74L230 118H254L236 158L286 104H262L280 74Z', '#ffe45c', 'class="a-flick"') },
+    { id: 'gold', n: 'Golden Toilet Statue', cost: 120, say: 'The fanciest thing in the whole graveyard.', d: () => `<g transform="translate(550 398)">${rect(-34, 26, 68, 18, '#8a8399', OUT)}${rect(-26, -50, 52, 34, '#ffd93b', OUT)}<ellipse cx="0" cy="-10" rx="32" ry="12" fill="#ffe98a" ${OUT}/>${path('M-30 -6Q-22 20 -12 26H12Q22 20 30 -6Q0 12 -30 -6Z', '#ffd93b', OUT)}${line('M-16 -40h10', K, 4)}<text x="24" y="-50" font-size="24">✨</text></g>` }
+  ];
+  function hotelSVG(props, lit) {
+    const win = (x, y, on) => path(`M${x} ${y + 50}V${y + 16}Q${x + 18} ${y - 10} ${x + 36} ${y + 16}V${y + 50}Z`, on ? '#ffe27a' : '#2a1c44', OUT) + (on ? circ(x + 13, y + 24, 3.5, K) + circ(x + 24, y + 24, 3.5, K) : line(`M${x + 18} ${y + 6}V${y + 48}M${x + 2} ${y + 28}H${x + 34}`, '#4b3670', 3));
+    const wins = [[206, 170], [282, 162], [358, 170], [206, 250], [282, 244], [358, 250]];
+    const has = id => props.includes(id) ? PROPS.find(p => p.id === id).d() : '';
+    return `<svg viewBox="0 0 600 480" role="img" aria-label="Your haunted hotel">${rect(0, 0, 600, 480, '#3a2670')}${circ(500, 82, 46, '#fff3c4')}${circ(486, 72, 8, '#eadba0')}${circ(514, 98, 11, '#eadba0')}${each(16, i => circ((i * 97) % 600, (i * 53) % 170, 2, '#fff'))}
+      ${path('M0 420Q150 370 300 400T600 392V480H0Z', '#25173f')}${line('M46 420V300M46 350L14 318M46 334L84 296M46 312L30 286', '#150c2b', 11)}${has('storm')}${has('bats')}
+      ${path('M178 410L170 156L300 130L430 156L420 410Z', '#6d4b8f', OUT)}${path('M150 164L212 74L262 116L304 40L348 116L392 74L452 164Q300 116 150 164Z', '#35224f', OUT)}${rect(296, 14, 8, 32, '#35224f')}${path('M304 16L340 24L304 34Z', '#ff8a3d', OUT)}
+      ${line('M182 232Q300 220 426 232M182 314Q300 306 424 314', '#543772', 7)}${wins.map(([x, y], i) => win(x, y, i < lit)).join('')}
+      ${path('M262 410V344Q300 304 338 344V410Z', '#2a1430', OUT)}${circ(326, 378, 5, '#ffd93b')}${path('M250 412H350L360 430H240Z', '#8a8399', OUT)}
+      ${rect(214, 318, 172, 24, '#120a26', OUT)}<text x="300" y="336" text-anchor="middle" font-size="18" font-weight="700" fill="#8ee04e">HAUNTED HOTEL</text>
+      ${each(4, i => path(`M${[128, 158, 452, 494][i]} 428V${[396, 404, 402, 390][i]}q12 -18 24 0V428Z`, '#8a8399', OUT))}${has('neon')}${has('pumpkin')}${has('gold')}${has('moat')}</svg>`;
+  }
+
+  // ====================================================================
+  // WORDS. The six kinds of creepy, and what ghosts say about them.
+  // ====================================================================
+  const TAGS = {
+    dusty: { i: '💨', n: 'Dusty', no: 'dusty', love: ['I want dust so thick I can write my name in it.', 'If I do not sneeze by midnight, I want a refund.', 'Do NOT let anybody clean in there. Ever.', 'I like cobwebs. Big ones. With history.'],
+      more: 'I can see the floor! Where is the DUST?', hate: 'But no dust! It makes me sneeze right through the wall.' },
+    slimy: { i: '🟢', n: 'Slimy', no: 'slimy', love: ['My pillow should go SQUELCH.', 'I like things that drip, ooze or glorp.', 'If nothing sticks to me, I am leaving.', 'Nice and gooey, please. Like a hug from a swamp.'],
+      more: 'Everything is so DRY. I want goo!', hate: 'But nothing gooey! I just washed my sheet.' },
+    dark: { i: '🌘', n: 'Dark', no: 'dark', love: ['I do not want to see my own hands. I do not even have hands.', 'Gloomy, please. No, gloomier than that.', 'I would like to bump into furniture all night.', 'Light bulbs give me the creeps, and not the good creeps.'],
+      more: 'I can SEE things. Make it gloomier!', hate: 'But not too gloomy! I still sleep with a night-light.' },
+    loud: { i: '📢', n: 'Loud', no: 'loud', love: ['I cannot sleep without a good CREAK.', 'Peace and quiet? Yuck.', 'I want the neighbors to bang on the wall.', 'If it squeaks, shrieks or goes BONG, I love it.'],
+      more: 'It is so QUIET I can hear my own sheet. Add some noise!', hate: 'But shhh! Nothing noisy. I have a headache.' },
+    cold: { i: '❄️', n: 'Chilly', no: 'chilly', love: ['I want to see my breath. I do not breathe, so good luck.', 'Make me shiver. I forgot my sweater on purpose.', 'My last hotel had HEATING. I cried.', 'An icy draft right up the back of my sheet, please.'],
+      more: 'Why is it so WARM and cozy? Brrr me!', hate: 'But no chills! I am a ghost, not a popsicle.' },
+    wiggly: { i: '🐛', n: 'Wiggly', no: 'wiggly', love: ['I like furniture that moves when I am not looking.', 'Something should tickle my ankles. I will need ankles too.', 'I want company. The kind with too many legs.', 'If it squirms, I want it in my room.'],
+      more: 'Nothing is moving. Where are the SQUIRMY things?', hate: 'But nothing that wriggles! I am SO ticklish.' },
+    nice: { i: '🌸', n: 'Nice', no: 'nice', love: [], more: 'It is a bit TOO spooky. I mean, uh, could I have something fluffy? For ghost reasons.' }
+  };
+  const CREEPY = ['dusty', 'slimy', 'dark', 'loud', 'cold', 'wiggly'];
+  const GUESTS = [
+    { id: 'boris', name: 'Boris Boo', acc: 'bow', color: '#f4f0ff', love: 'dark', hate: 'wiggly', fav: 'c_candle', hint: 'Boris loves a light that has stopped trying.', hi: 'Good evening. I am very scary. Please write that down.', yay: 'I could not find the door for six hours. Magnificent!' },
+    { id: 'granny', name: 'Granny Shrouds', acc: 'granny', color: '#e3dcf5', love: 'dusty', hate: 'slimy', fav: 'b_dust', hint: 'Granny likes a bed that is older than she is.', hi: 'Hello, dearie. I have been a ghost since before pants.', yay: 'I sneezed so hard I visited room four. Lovely stay!' },
+    { id: 'captain', name: 'Captain Soggybones', acc: 'pirate', color: '#bfeadb', love: 'slimy', hate: 'dusty', fav: 'b_swamp', hint: 'The Captain misses sleeping somewhere wet, with a frog.', hi: 'Arrr! Me ship sank, so I need a room. It was a bathtub.', yay: 'Arrr, me pillow swallowed me hat! Five barnacles out of five!' },
+    { id: 'wanda', name: 'Wailing Wanda', acc: 'opera', color: '#ffd3e6', love: 'loud', hate: 'cold', fav: 'c_bats', hint: 'Wanda needs backup singers. Small ones. With wings.', hi: 'LA LA LAAAA! That was my name. I sing it.', yay: 'The bats and I are now a BAND! We only know one note!' },
+    { id: 'phil', name: 'Frosty Phil', acc: 'scarf', color: '#cfeaff', love: 'cold', hate: 'loud', fav: 'k_fridge', hint: 'Phil has a crush on a large kitchen appliance.', hi: 'Is it hot in here? It is always hot in here.', yay: 'My sheet froze solid! I had to be carried out. Bliss.', from: 2 },
+    { id: 'norman', name: 'Wormy Norman', acc: 'worm', color: '#e9f2b8', love: 'wiggly', hate: 'dusty', fav: 'f_worm', hint: 'Norman wants to walk on his friends. They like it.', hi: 'Table for thirty, please. Me and the worms.', yay: 'My worms rated it five wiggles! They have never agreed before!', from: 2 },
+    { id: 'baby', name: 'Baby Boo', acc: 'baby', color: '#fff3c9', love: 'wiggly', hate: 'dark', fav: 'c_spid', hint: 'Baby Boo wants something with eight legs over the crib.', hi: 'Goo goo BOO. (Baby Boo is only 300 years old.)', yay: 'Goo! Gah! SPLBBBT! (That means five stars.)', from: 3 },
+    { id: 'knight', name: 'Sir Clanksalot', acc: 'knight', color: '#dfe5f0', love: 'loud', hate: 'slimy', fav: 'f_creak', hint: 'Sir Clanksalot wants every step to announce him.', hi: 'CLANK! CLANK! Sorry, that was my knees.', yay: 'I tiptoed to the bathroom and woke up the whole country! Huzzah!', from: 3 },
+    { id: 'chef', name: 'Chef Ghoulash', acc: 'chef', color: '#e2f5cf', love: 'slimy', hate: 'cold', fav: 'w_ooze', hint: 'The Chef wants walls he can taste.', hi: 'Bonjour! I cook soup. The soup is mostly me.', yay: 'I licked the wall. It needs salt. I give it three hats!', from: 4 },
+    { id: 'prof', name: 'Professor Fogg', acc: 'prof', color: '#eadff7', love: 'dusty', hate: 'loud', fav: 'k_book', hint: 'The Professor wants something to read, once he blows on it.', hi: 'Fascinating. A doorknob. Anyway, one room, please.', yay: 'I studied the dust. It is mostly older dust. Remarkable!', from: 5 },
+    { id: 'steve', name: 'Totally A Ghost Steve', acc: 'steve', color: '#ffffff', love: 'nice', hate: null, fav: 'b_teddy', hint: 'Steve says ghosts sleep with teddy bears all the time. Sure, Steve.', hi: 'Ooooo. I am a normal ghost. Please ignore my shoes.', yay: 'Best sleep ever! I mean, OOOOO. I was awake. Haunting.', from: 4 },
+    { id: 'count', name: 'Count Snoozula', acc: 'count', color: '#d8cbe8', love: 'dark', hate: 'cold', fav: 'n_board', hint: 'The Count never, ever wants to see a sunrise.', hi: 'I vant to rent your room. Vun night. Vith parking.', yay: 'I slept all night. I am supposed to be up all night. Oops!', from: 6 },
+    { id: 'dj', name: 'DJ Boo-gie', acc: 'dj', color: '#c9fbe9', love: 'loud', hate: 'dusty', fav: 'c_disco', hint: 'The DJ wants a ceiling that is a real head-turner. Try the shop.', hi: 'Wub wub. That is ghost for hello.', yay: 'That room was a BANGER. The walls are still banging!', from: 7 },
+    { id: 'critic', name: 'Madame Eek, Hotel Critic', acc: 'critic', color: '#f6d9ff', love: null, hate: null, fav: 'w_port', hint: 'Madame Eek only respects art that screams at her. Try the shop.', hi: 'I am the famous hotel critic. I have cried in the best hotels in the world.', yay: 'I screamed. I fainted. I fainted WHILE screaming. Perfection!', from: 99 }
+  ];
+  const GUEST = Object.fromEntries(GUESTS.map(g => [g.id, g]));
+  const MEH = ['It was fine. I had to complain, but complaining is my hobby.', 'Good haunting. The helper runs very fast when I yell.', 'Creepy in the end. I only slept a little bit, so that is good.'];
+  const LOW = ['It took a lot of yelling, but we got there.', 'I complained so much that I lost my voice. I found it under the bed.', 'The room got scary eventually. So did the helper.'];
+  const RANKS = [[0, 'Slightly Drafty Shack'], [8, 'Bump-in-the-Night B&B'], [22, 'Moan Motel'], [42, 'Hotel Eek'], [66, 'The Screamington'], [95, 'The Grand Shriek']];
+  const CALLS = {
+    dusty: ['Somebody VACUUMED!', 'I can see the floor!', 'It smells like soap!'], slimy: ['My goo dried up!', 'I am not sticky!', 'The slime ran away!'],
+    dark: ['The light is ON!', 'A sunbeam got in!', 'I can see my feet!'], loud: ['It is too quiet!', 'The door stopped creaking!', 'No one is moaning!'],
+    cold: ['I am all toasty!', 'Who turned on heat?', 'My ice melted!'], wiggly: ['Nothing is crawling!', 'The bugs went home!', 'It all stopped moving!']
+  };
+  const FIXED = { dusty: 'ACHOO! Thanks!', slimy: 'Splorch! Lovely!', dark: 'Can’t see a thing!', loud: 'SKREEEK! Aah!', cold: 'B-b-brilliant!', wiggly: 'It tickles! Hee!' };
+  const TOOLN = { dusty: 'Dust it', slimy: 'Slime it', dark: 'Lights out', loud: 'Make noise', cold: 'Chill it', wiggly: 'Add bugs' };
+  const TOOLI = { ...Object.fromEntries(CREEPY.map(t => [t, TAGS[t].i])), slimy: '🪣' };
+  const WRONG = ['That is not it!', 'Nope! Weird, but nope.', 'How is that helping?', 'Wrong kind of creepy!'];
+  const SHIFT_S = 45;
+
+  // ====================================================================
+  // STATE
+  // ====================================================================
+  const SAVE_KEY = 'haunted_hotel_save_v1';
+  const $ = id => document.getElementById(id);
+  const app = $('app');
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = a => a[rnd(a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const PLAIN = { wall: 'w_web', window: 'n_board', bed: 'b_dust', ceiling: 'c_spid', floor: 'f_slime', corner: 'k_plant' };
+  const goodRoom = r => SPOTS.every(s => r && ITEM[r[s.id]] && ITEM[r[s.id]].at === s.id);
+
+  function load() {
+    const base = { night: 1, coins: 0, stars: 0, owned: [], props: [], book: {}, muted: false, speed: 'normal', mine: { ...PLAIN }, party: false };
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (d && typeof d === 'object') {
+        for (const k of ['night', 'coins', 'stars']) if (Number.isFinite(d[k]) && d[k] >= 0) base[k] = Math.floor(d[k]);
+        base.night = Math.max(1, base.night);
+        if (Array.isArray(d.owned)) base.owned = d.owned.filter(i => ITEM[i] && ITEM[i].cost);
+        if (Array.isArray(d.props)) base.props = d.props.filter(i => PROPS.some(p => p.id === i));
+        if (d.book && typeof d.book === 'object') for (const g of GUESTS) { const b = d.book[g.id]; if (b) base.book[g.id] = { visits: +b.visits || 1, best: Math.min(3, +b.best || 0), fav: !!b.fav }; }
+        base.muted = !!d.muted; base.party = !!d.party;
+        if (['chill', 'normal', 'zoomy'].includes(d.speed)) base.speed = d.speed;
+        if (goodRoom(d.mine)) base.mine = d.mine;
+      }
+    } catch (e) { /* start fresh */ }
+    return base;
+  }
+  const S = load();
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  const has = it => !it.cost || S.owned.includes(it.id);
+  const rankIdx = (n = S.stars) => RANKS.reduce((a, r, i) => n >= r[0] ? i : a, 0);
+
+  // ====================================================================
+  // SOUND (all made with Web Audio)
+  // ====================================================================
+  let ac = null;
+  function tone(f0, f1, dur, type = 'sine', vol = .16, at = 0) {
+    if (S.muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .03);
+    } catch (e) { /* no sound here */ }
+  }
+  const snd = {
+    tap: () => tone(420, 300, .08, 'triangle', .12),
+    dusty: () => { tone(500, 900, .12, 'triangle'); tone(1300, 200, .25, 'sawtooth', .07, .14); },
+    slimy: () => { tone(300, 90, .18); tone(120, 420, .16, 'sine', .16, .15); },
+    dark: () => tone(260, 60, .4, 'triangle', .2),
+    loud: () => { tone(300, 760, .35, 'sawtooth', .07); tone(700, 350, .25, 'sawtooth', .06, .3); },
+    cold: () => [1400, 1750, 2100].forEach((f, i) => tone(f, f * .96, .3, 'sine', .07, i * .07)),
+    wiggly: () => [0, 1, 2, 3].forEach(i => tone(500 + (i % 2) * 200, 640, .07, 'square', .05, i * .07)),
+    nice: () => [660, 880].forEach((f, i) => tone(f, f, .18, 'sine', .1, i * .1)),
+    boo: () => { tone(180, 520, .3, 'sawtooth', .1); tone(520, 120, .6, 'sawtooth', .1, .28); },
+    joy: () => [392, 466, 587, 784].forEach((f, i) => tone(f, f * 1.02, .24, 'triangle', .15, i * .11)),
+    cross: () => { tone(220, 160, .25, 'square', .07); tone(170, 110, .35, 'square', .07, .22); },
+    coin: () => { tone(988, 988, .08, 'square', .06); tone(1319, 1319, .2, 'square', .06, .08); },
+    bell: () => { tone(1568, 1560, .7, 'sine', .14); tone(2350, 2340, .4, 'sine', .05); }
+  };
+
+  // ====================================================================
+  // RULES
+  // ====================================================================
+  const NEED = 2; // a ghost wants at least this many things of each kind it asks for
+  const counts = room => { const c = {}; SPOTS.forEach(s => ITEM[room[s.id]].t.forEach(t => { c[t] = (c[t] || 0) + 1; })); return c; };
+  const allowed = (it, w) => !it.t.includes(w.hate) && (!it.t.includes('nice') || w.love.includes('nice'));
+  // Can this wish be granted with the furniture the player owns?
+  function solvable(w) {
+    let states = new Set([w.love.map(() => 0).join()]);
+    for (const s of SPOTS) {
+      const next = new Set();
+      for (const it of ITEMS.filter(i => i.at === s.id && has(i) && allowed(i, w))) for (const st of states)
+        next.add(st.split(',').map((n, k) => Math.min(NEED, +n + (it.t.includes(w.love[k]) ? 1 : 0))).join());
+      states = next;
+    }
+    return states.has(w.love.map(() => NEED).join());
+  }
+  function problems(room, w) {
+    const out = [], c = counts(room);
+    if (w.hate) SPOTS.map(s => ITEM[room[s.id]]).filter(i => i.t.includes(w.hate)).forEach(i => out.push({ text: `${i.n}? I said nothing ${TAGS[w.hate].no}!`, spot: i.at }));
+    if (!w.love.includes('nice')) SPOTS.map(s => ITEM[room[s.id]]).filter(i => i.t.includes('nice')).forEach(i => out.push({ text: i.c, spot: i.at }));
+    w.love.forEach(t => { if ((c[t] || 0) < NEED) out.push({ text: `${TAGS[t].more} (${TAGS[t].i} ${c[t] || 0} of ${NEED})`, tag: t }); });
+    return out;
+  }
+  function makeWish(g, night) {
+    if (g.id === 'critic') {
+      const trios = [];
+      CREEPY.forEach((a, i) => CREEPY.slice(i + 1).forEach((b, j) => CREEPY.slice(i + j + 2).forEach(c => trios.push([a, b, c]))));
+      const love = shuffle(trios).find(l => solvable({ love: l, hate: null })) || shuffle(CREEPY).slice(0, 2);
+      return { love, hate: null };
+    }
+    if (g.id === 'steve') return { love: ['nice', pick(CREEPY)], hate: null };
+    if (night === 1) return { love: [g.love], hate: null };
+    const hate = night === 2 ? null : g.hate;
+    const second = shuffle(CREEPY.filter(t => t !== g.love && t !== g.hate)).find(t => solvable({ love: [g.love, t], hate }));
+    return { love: second ? [g.love, second] : [g.love], hate };
+  }
+  function wishWords(g, w) {
+    const l = w.love.filter(t => t !== 'nice').map(t => pick(TAGS[t].love));
+    if (g.id === 'steve') return `Could the room be a little bit cozy? For ghost reasons. But also a little spooky, so nobody asks questions. ${l[0]}`;
+    if (g.id === 'critic') return `I demand THREE kinds of creepy! ${l.join(' ')}`;
+    return l.join(' Also: ') + (w.hate ? ' ' + TAGS[w.hate].hate : '');
+  }
+  function startRoom(g) {
+    const niceSpots = shuffle(SPOTS.map(s => s.id)).slice(0, g.id === 'steve' ? 0 : 4);
+    return Object.fromEntries(SPOTS.map(s => [s.id, pick(ITEMS.filter(i => i.at === s.id && !i.cost && i.t.includes('nice') === niceSpots.includes(s.id))).id]));
+  }
+  function guestList(night) {
+    const n = night === 1 ? 1 : night === 2 ? 2 : night < 8 ? 3 : 4;
+    const pool = GUESTS.filter(g => (g.from || 1) <= night);
+    // New faces first, then whoever has visited least.
+    const order = shuffle(pool).sort((a, b) => ((S.book[a.id] || {}).visits || 0) - ((S.book[b.id] || {}).visits || 0));
+    const list = shuffle(order.slice(0, n + 1)).slice(0, n);
+    const fresh = order.find(g => !S.book[g.id]);
+    if (fresh && !list.includes(fresh)) list[0] = fresh;
+    if (night % 5 === 0) list[list.length - 1] = GUEST.critic;
+    return list;
+  }
+
+  // ====================================================================
+  // SCREENS
+  // ====================================================================
+  let N = null; // tonight
+  let stopScreen = null; // cleans up the current screen
+  function show(html) {
+    if (stopScreen) { stopScreen(); stopScreen = null; }
+    app.innerHTML = html;
+    showCoins();
+    window.scrollTo(0, 0);
+  }
+  const showCoins = (extra = 0) => { $('coins').textContent = '🪙 ' + (S.coins + extra); };
+  const starRow = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => i <= n ? '⭐' : '<s>⭐</s>').join('')}</span>`;
+  function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+  function confetti(chars = ['👻', '🎃', '🦇', '⭐', '🕸️']) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < 26; i++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = pick(chars); e.style.left = Math.random() * 96 + 'vw'; e.style.animationDuration = 2 + Math.random() * 2.2 + 's'; e.style.animationDelay = Math.random() * .7 + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 5200); }
+  }
+  function modal(html, buttons) {
+    const h = $('modalHost');
+    h.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div>${html}<div class="row">${buttons.map((b, i) => `<button type="button" class="btn ${i === 0 ? 'big' : ''}" data-b="${i}">${b[0]}</button>`).join('')}</div></div></div>`;
+    h.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => { h.innerHTML = ''; const f = buttons[+b.dataset.b][1]; if (f) f(); }));
+    h.querySelector('[data-b]').focus();
+  }
+
+  // ---------------- home ----------------
+  function home() {
+    N = null;
+    const r = rankIdx(), next = RANKS[r + 1];
+    show(`<h1>Haunted Hotel Helper</h1><p class="sub">Your guests are ghosts. They think your rooms are WAY too nice.</p>
+      <div class="hotel">${hotelSVG(S.props, Math.min(6, 1 + r))}</div>
+      <div class="rank"><b>${RANKS[r][1]}</b><div class="bar"><i style="width:${next ? Math.round((S.stars - RANKS[r][0]) / (next[0] - RANKS[r][0]) * 100) : 100}%"></i></div>
+        <span class="small">⭐ ${S.stars} ${next ? `(at ${next[0]} you become ${next[1]})` : '(the creepiest hotel in the world!)'}</span></div>
+      <div class="row"><button type="button" class="btn big" id="open">🔔 Open for night ${S.night}</button></div>
+      <div class="row"><button type="button" class="btn" id="shop">🛒 Creepy Shop</button><button type="button" class="btn" id="book">📖 Guest Book</button><button type="button" class="btn" id="mine">🛏️ My Own Room</button></div>
+      <div class="row small">Night shift speed: <span class="seg">${[['chill', '🐌 Chill'], ['normal', '👻 Normal'], ['zoomy', '⚡ Zoomy']].map(([k, n]) => `<button type="button" data-sp="${k}" aria-pressed="${S.speed === k}">${n}</button>`).join('')}</span></div>`);
+    $('open').addEventListener('click', startNight);
+    $('shop').addEventListener('click', shop); $('book').addEventListener('click', book); $('mine').addEventListener('click', myRoom);
+    app.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { S.speed = b.dataset.sp; persist(); snd.tap(); app.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+  }
+
+  function startNight() {
+    snd.bell();
+    const gs = guestList(S.night);
+    N = { list: gs.map(g => { const w = makeWish(g, S.night); let room = startRoom(g); for (let k = 0; k < 20 && !problems(room, w).length; k++) room = startRoom(g); return { g, w, words: wishWords(g, w), room, tries: 0, stars: 0, fav: false }; }), at: 0, tips: 0, fixes: 0, missed: 0, boos: 0 };
+    const critic = gs.includes(GUEST.critic);
+    const go = () => decorate();
+    if (S.night === 1) modal(`<div class="pic">${ghostSVG(GUEST.boris, 'cross')}</div><h2>Your first night!</h2><p>Every room is much too nice. Listen to what your ghost wants, then swap in creepy stuff.</p><p>A ghost needs <b>2 creepy things</b> of each kind it asks for, and nothing cute.</p>`, [['Got it!', go]]);
+    else if (critic) modal(`<div class="pic">${ghostSVG(GUEST.critic)}</div><h2>Uh oh. The critic!</h2><p>Madame Eek is checking in tonight. She wants THREE kinds of creepy. Her stars count double!</p>`, [['I am ready!', go]]);
+    else go();
+  }
+
+  // ---------------- decorate (also used for My Own Room) ----------------
+  function decorate(free) {
+    const cur = free ? null : N.list[N.at];
+    const room = free ? { ...S.mine } : cur.room;
+    let spot = 'wall', showWants = false, done = false;
+    const timers = [];
+    const later = (f, ms) => timers.push(setTimeout(f, ms));
+    show(`${free ? '<div class="head2"><h2>My Own Room</h2><p class="sub">Decorate however you like. Nobody is the boss of you.</p></div>' : `<p class="sub">Night ${S.night}, guest ${N.at + 1} of ${N.list.length}</p>`}
+      <div class="guestbar"><div class="pic" id="gpic"></div><div class="bubble" id="bub" aria-live="polite"></div></div>
+      <div class="deco"><div class="roombox" id="rb"></div>
+      <div class="panel"><div class="meter" id="meter"></div><div class="tabs" id="tabs">${SPOTS.map(s => `<button type="button" data-s="${s.id}"><span>${s.i}</span>${s.n}</button>`).join('')}</div><div class="tray" id="tray"></div></div>
+      <div class="row"><button type="button" class="btn big" id="ring">${free ? '👻 Invite a ghost in' : '🔔 Show the room'}</button>${free ? '<button type="button" class="btn" id="back">Save and go back</button>' : ''}</div></div>`);
+    stopScreen = () => timers.forEach(clearTimeout);
+    const rb = $('rb'), bub = $('bub');
+    rb.innerHTML = roomSVG(room);
+
+    function talk(g, mood, html, cls = '') { $('gpic').innerHTML = ghostSVG(g, mood); bub.className = 'bubble ' + cls; bub.innerHTML = `<b class="nm">${g.name}</b>${html}`; }
+    function meter() {
+      const c = counts(room);
+      $('meter').innerHTML = [...CREEPY, 'nice'].map(t => `<span class="tag ${c[t] ? 'on' : ''} ${showWants && cur.w.love.includes(t) ? 'want' : ''} ${showWants && cur.w.hate === t ? 'hate' : ''}">${TAGS[t].i} ${TAGS[t].n} ${showWants && cur.w.love.includes(t) ? `${c[t] || 0}/${NEED}` : c[t] || 0}</span>`).join('');
+    }
+    function tray() {
+      $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === spot));
+      $('tray').innerHTML = ITEMS.filter(i => i.at === spot && has(i)).map(i => `<button type="button" class="item" data-i="${i.id}" aria-pressed="${room[spot] === i.id}">${thumb(i)}${i.n}<span class="t">${i.t.map(t => TAGS[t].i + ' ' + TAGS[t].n).join('<br>')}</span></button>`).join('');
+      $('tray').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (done || room[spot] === b.dataset.i) return;
+        const it = ITEM[b.dataset.i];
+        room[spot] = it.id; (snd[it.t[0]] || snd.tap)();
+        const g = rb.querySelector(`[data-spot=${spot}]`); g.innerHTML = it.d(); g.classList.remove('popin'); void g.getBoundingClientRect(); g.classList.add('popin');
+        $('tray').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        meter(); if (free) { S.mine = { ...room }; persist(); }
+      }));
+    }
+    const setSpot = s => { spot = s; tray(); };
+    $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { snd.tap(); setSpot(b.dataset.s); } });
+    rb.addEventListener('click', e => { const g = e.target.closest('[data-spot]'); if (g && !done) { snd.tap(); setSpot(g.dataset.spot); } });
+    const visit = (g, mood) => { rb.querySelector('.visitor').innerHTML = `<g transform="translate(212 196) scale(1.35)"><g class="a-bob">${ghostParts(g, mood)}</g></g>`; };
+
+    if (free) {
+      const met = GUESTS.filter(g => S.book[g.id] && g.love);
+      const pool = met.length ? met : [GUEST.boris];
+      let last = pick(pool);
+      talk(last, 'ok', 'Is this YOUR room? Can I see it? Can I live in it?');
+      $('ring').addEventListener('click', () => {
+        const opts = pool.filter(g => g !== last); last = pick(opts.length ? opts : pool);
+        const c = counts(room), n = c[last.love] || 0, fav = SPOTS.some(s => room[s.id] === last.fav);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const mood = fav || n >= 2 ? 'joy' : n ? 'ok' : 'cross';
+        visit(last, mood); (mood === 'cross' ? snd.cross : snd.joy)();
+        talk(last, mood, fav ? `Is that a ${ITEM[last.fav].n}?! I am moving in. I already moved in. This is my room now.` : n >= 2 ? pick(['I love it here! I live here now. Surprise!', 'Ten out of ten! May I haunt your socks too?']) : n ? 'Not bad! I would haunt it on weekends.' : `Hmm. ${TAGS[last.love].more}`, mood === 'joy' ? 'joy' : mood === 'cross' ? 'cross' : '');
+      });
+      $('back').addEventListener('click', home);
+    } else {
+      talk(cur.g, 'ok', `<p>${cur.g.hi}</p><p>${cur.words}</p>`);
+      $('ring').addEventListener('click', () => { if (!done) inspect(); });
+    }
+
+    function inspect() {
+      snd.bell(); done = true; $('ring').disabled = true;
+      visit(cur.g, 'ok'); talk(cur.g, 'ok', 'Hmm. Let me have a look around...');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      later(() => {
+        const bad = problems(room, cur.w); cur.tries++;
+        if (bad.length) {
+          snd.cross(); visit(cur.g, 'cross'); showWants = true; meter();
+          rb.classList.remove('shake'); void rb.offsetWidth; rb.classList.add('shake');
+          talk(cur.g, 'cross', `<b>I have a complaint!</b><ul>${bad.map(b => `<li>${b.text}</li>`).join('')}</ul>`, 'cross');
+          setSpot((bad.find(b => b.spot) || { spot }).spot);
+          done = false; $('ring').disabled = false; $('ring').textContent = '🔔 Try again';
+        } else {
+          cur.stars = cur.tries === 1 ? 3 : cur.tries === 2 ? 2 : 1;
+          cur.fav = SPOTS.some(s => room[s.id] === cur.g.fav);
+          (cur.fav ? snd.boo : snd.joy)(); later(snd.joy, cur.fav ? 700 : 0);
+          visit(cur.g, 'joy'); if (cur.fav) confetti();
+          talk(cur.g, 'joy', `<p>${cur.stars === 3 ? 'PERFECT! I am scared of my own room!' : 'Finally! Now THAT is creepy.'} ${starRow(cur.stars)}</p>${cur.fav ? `<p><b>And you found my secret favorite: ${ITEM[cur.g.fav].n}!</b> Big tip for you.</p>` : ''}`, 'joy');
+          const b = $('ring'), last = N.at === N.list.length - 1;
+          const nb = b.cloneNode(); nb.disabled = false; nb.textContent = last ? '🌙 Start the night shift' : '➡️ Next guest'; b.replaceWith(nb);
+          nb.addEventListener('click', () => { snd.tap(); if (last) shiftIntro(); else { N.at++; decorate(); } });
+        }
+      }, 900);
+    }
+    meter(); tray();
+  }
+
+  // ---------------- night shift ----------------
+  function shiftIntro() {
+    if (S.night > 2) return shift();
+    modal('<h2>🌙 Night shift!</h2><p>Oh no, nice things keep happening in the rooms.</p><p>When a ghost yells, <b>pick a tool</b>, then <b>tap that room</b>.</p><p>If a lost tourist wanders in, tap them to yell <b>BOO!</b></p>', [['Start!', shift]]);
+  }
+  function shift() {
+    const fast = { chill: [3.1, 13], normal: [2.2, 9], zoomy: [1.45, 6.5] }[S.speed];
+    // Tonight's guests, plus a few who never left.
+    const extra = shuffle(GUESTS.filter(g => g.love && g.id !== 'steve' && !N.list.some(l => l.g === g))).slice(0, 6 - N.list.length)
+      .map(g => ({ g, room: Object.fromEntries(SPOTS.map(s => [s.id, pick(ITEMS.filter(i => i.at === s.id && has(i) && !i.t.includes('nice'))).id])) }));
+    const rooms = shuffle([...N.list, ...extra]).map(r => ({ ...r, call: null, note: 0 }));
+    let tool = 'dusty', t = 0, nextCall = .6, combo = 0, tourist = null, nextTour = 9 + rnd(6), raf = 0, prev = 0, over = false;
+    show(`<div class="shiftbar"><span id="time"></span><span id="combo"></span><span id="tips"></span></div><div class="bar"><i id="tb"></i></div>
+      <div class="rooms" id="rooms">${rooms.map((r, i) => `<button type="button" class="rm" data-r="${i}" aria-label="Room ${i + 1}, ${r.g.name}">${roomSVG(r.room, true)}<div class="who">${ghostSVG(r.g)}</div><div class="say hidden"></div></button>`).join('')}</div>
+      <div class="tools" id="tools">${CREEPY.map((c, i) => `<button type="button" data-t="${c}" aria-pressed="${c === tool}" title="Key ${i + 1}"><span>${TOOLI[c]}</span>${TOOLN[c]}</button>`).join('')}</div>
+      <p class="sub small">Pick a tool, then tap the room that is yelling.</p>`);
+    const els = [...app.querySelectorAll('.rm')];
+    const setTool = c => { tool = c; $('tools').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === c)); };
+    const face = (i, m) => { els[i].querySelector('.who').innerHTML = ghostSVG(rooms[i].g, m); };
+    function say(i, text, cls, secs) { const s = els[i].querySelector('.say'); s.className = 'say ' + cls; s.textContent = text; rooms[i].note = secs; }
+    function stats() { $('tips').textContent = `🪙 +${N.tips}`; $('combo').textContent = combo > 2 ? `🔥 ${combo} in a row!` : ''; }
+    function newCall() {
+      const free = rooms.map((r, i) => i).filter(i => !rooms[i].call && rooms[i].note <= 0); if (!free.length) return;
+      const i = pick(free), tag = pick(CREEPY), text = pick(CALLS[tag]);
+      rooms[i].call = { tag, left: fast[1], all: fast[1], wait: 0 };
+      say(i, S.speed === 'chill' ? `${TAGS[tag].i} ${text}` : text, '', 0); els[i].querySelector('.say').insertAdjacentHTML('beforeend', '<i></i>');
+      els[i].classList.add('call'); face(i, 'cross'); snd.tap();
+    }
+    function use(i) {
+      const r = rooms[i]; if (over || !r.call || r.call.wait > 0) return;
+      if (r.call.tag === tool) {
+        combo++; N.fixes++; N.tips += 1 + Math.min(2, Math.floor(combo / 3)); snd[tool]();
+        r.call = null; els[i].classList.remove('call'); face(i, 'joy'); say(i, FIXED[tool], 'ok', 1.3);
+      } else {
+        combo = 0; snd.cross(); const c = r.call; c.wait = .7; c.text = els[i].querySelector('.say').firstChild.textContent;
+        els[i].querySelector('.say').firstChild.textContent = pick(WRONG); els[i].querySelector('.say').classList.add('no');
+      }
+      stats();
+    }
+    $('rooms').addEventListener('click', e => { const b = e.target.closest('.rm'); if (b) use(+b.dataset.r); });
+    $('tools').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTool(b.dataset.t); snd.tap(); } });
+    const key = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 6) setTool(CREEPY[n - 1]); };
+    document.addEventListener('keydown', key);
+    function addTourist() {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tourist'; b.setAttribute('aria-label', 'Lost tourist. Tap to yell boo'); b.innerHTML = touristSVG(false);
+      const w = $('rooms').clientWidth, dir = Math.random() < .5 ? 1 : -1; tourist = { b, x: dir > 0 ? -70 : w, dir, w, v: w / 6, hit: false }; $('rooms').appendChild(b);
+      b.style.bottom = rnd(2) ? '6px' : '50%';
+      b.addEventListener('click', e => { e.stopPropagation(); if (over || !tourist || tourist.hit) return; tourist.hit = true; tourist.v *= -4; b.innerHTML = touristSVG(true); snd.boo(); N.boos++; N.tips += 5; stats(); toast(pick(['BOO! The tourist dropped 5 boo-bucks!', 'AAAAH! They ran right out of their flip-flops! +5', 'BOO! "Nice place!" they screamed. +5'])); });
+    }
+    function frame(now) {
+      const dt = Math.min(.1, prev ? (now - prev) / 1000 : 0); prev = now; t += dt;
+      if (t >= nextCall && t < SHIFT_S - 3) { newCall(); nextCall = t + fast[0] * (1.15 - .4 * t / SHIFT_S); }
+      rooms.forEach((r, i) => {
+        if (r.call) {
+          if (r.call.wait > 0) { r.call.wait -= dt; if (r.call.wait <= 0) { const s = els[i].querySelector('.say'); s.classList.remove('no'); s.firstChild.textContent = r.call.text; } }
+          r.call.left -= dt; const bar = els[i].querySelector('.say i'); if (bar) bar.style.width = Math.max(0, r.call.left / r.call.all * 100) + '%';
+          if (r.call.left <= 0) { r.call = null; combo = 0; N.missed++; els[i].classList.remove('call'); say(i, 'Hmph! I fixed it myself.', 'no', 1.4); stats(); }
+        } else if (r.note > 0) { r.note -= dt; if (r.note <= 0) { els[i].querySelector('.say').classList.add('hidden'); face(i, 'ok'); } }
+      });
+      if (!tourist && t >= nextTour && t < SHIFT_S - 6) { addTourist(); nextTour = t + 14 + rnd(6); }
+      if (tourist) { tourist.x += tourist.dir * tourist.v * dt; tourist.b.style.left = tourist.x + 'px'; if (tourist.x < -90 || tourist.x > tourist.w + 40) { tourist.b.remove(); tourist = null; } }
+      $('time').textContent = `🌙 ${Math.max(0, Math.ceil(SHIFT_S - t))}s`; $('tb').style.width = Math.max(0, 100 - t / SHIFT_S * 100) + '%';
+      if (t >= SHIFT_S) { over = true; morning(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    stopScreen = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', key); };
+    stats(); raf = requestAnimationFrame(frame);
+  }
+
+  // ---------------- morning ----------------
+  function morning() {
+    const before = rankIdx(), night = S.night;
+    let pay = 0, stars = 0;
+    const cards = N.list.map(l => {
+      const x = l.g.id === 'critic' ? 2 : 1, p = l.stars * 4 * x + (l.fav ? 10 : 0); pay += p; stars += l.stars * x;
+      const b = S.book[l.g.id] = S.book[l.g.id] || { visits: 0, best: 0, fav: false };
+      b.visits++; b.best = Math.max(b.best, l.stars); b.fav = b.fav || l.fav;
+      return `<div class="cardx"><div class="pic">${ghostSVG(l.g, l.stars > 1 ? 'joy' : 'ok')}</div><div><b>${l.g.name}</b><br>${starRow(l.stars)}${x > 1 ? ' <b>x2</b>' : ''}<p class="small">“${l.stars === 3 ? l.g.yay : pick(l.stars === 2 ? MEH : LOW)}”</p><span class="small">🪙 ${p}${l.fav ? ' (secret favorite!)' : ''}</span></div></div>`;
+    }).join('');
+    const total = pay + N.tips, fx = N.fixes, bo = N.boos, ms = N.missed, tips = N.tips;
+    S.coins += total; S.stars += stars; S.night++; persist(); N = null;
+    show(`<div class="head2"><h2>☀️ Good morning! Ew.</h2><p class="sub">Night ${night} is over. Here are your reviews.</p></div>
+      <div class="cards">${cards}</div>
+      <div class="rank"><b>You earned 🪙 ${total} and ⭐ ${stars}</b><p class="small">Night shift: ${fx} ${fx === 1 ? 'problem' : 'problems'} fixed, ${ms} missed, ${bo} ${bo === 1 ? 'tourist' : 'tourists'} booed. Tips: 🪙 ${tips}</p></div>
+      <div class="row"><button type="button" class="btn big" id="next">🔔 Night ${S.night}</button><button type="button" class="btn" id="shop">🛒 Creepy Shop</button><button type="button" class="btn" id="hm">🏚️ Hotel</button></div>`);
+    $('next').addEventListener('click', startNight); $('shop').addEventListener('click', shop); $('hm').addEventListener('click', home);
+    snd.coin(); if (stars >= 3) confetti();
+    const r = rankIdx();
+    if (r > before) {
+      const top = r === RANKS.length - 1 && !S.party; if (top) { S.party = true; persist(); }
+      snd.joy();
+      modal(top ? `<div class="hotel">${hotelSVG(S.props, 6)}</div><h2>🎉 ${RANKS[r][1]}!</h2><p>You did it! This is now the creepiest hotel in the whole world. Every ghost came to the party, and the punch is mostly slime.</p><p>Steve came too. As a ghost. Because he is one.</p>` : `<div class="pic">${ghostSVG(pick(GUESTS), 'joy')}</div><h2>Your hotel got famous!</h2><p>It is now called <b>${RANKS[r][1]}</b>.</p>`, [['BOO-ray!', confetti]]);
+    }
+  }
+
+  // ---------------- shop ----------------
+  function shop() {
+    show(`<div class="head2"><h2>🛒 The Creepy Shop</h2><p class="sub">No refunds. No returns. No looking behind the curtain.</p></div><div class="row"><button type="button" class="btn" id="hm">🏚️ Back to the hotel</button></div>
+      <h3 class="sub">Furniture that counts as TWO kinds of creepy</h3><div class="cards">${ITEMS.filter(i => i.cost).map(i => card(i.id, i.n, i.cost, thumb(i), i.t.map(t => TAGS[t].i + ' ' + TAGS[t].n).join(' '), S.owned.includes(i.id))).join('')}</div>
+      <h3 class="sub">Show-off stuff for outside</h3><div class="cards">${PROPS.map(p => card(p.id, p.n, p.cost, `<svg viewBox="${{ pumpkin: '40 330 104 116', bats: '210 20 280 120', moat: '380 360 220 120', neon: '390 110 146 100', storm: '160 4 200 160', gold: '500 330 100 120' }[p.id]}" class="still" aria-hidden="true">${p.d().replace('class="a-flick"', '')}</svg>`, p.say, S.props.includes(p.id))).join('')}</div>`);
+    function card(id, n, cost, art, sub, own) { return `<div class="cardx"><div class="th">${art}</div><div><b>${n}</b><p class="small">${sub}</p>${own ? '<span class="small">✅ Yours!</span>' : `<button type="button" class="btn ${S.coins >= cost ? 'can' : ''}" data-buy="${id}" data-cost="${cost}" aria-label="Buy ${n} for ${cost}">🪙 ${cost}</button>`}</div></div>`; }
+    $('hm').addEventListener('click', home);
+    app.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.buy, cost = +b.dataset.cost;
+      if (S.coins < cost) { snd.cross(); toast(`You need ${cost - S.coins} more boo-bucks!`); return; }
+      S.coins -= cost; (ITEM[id] ? S.owned : S.props).push(id); persist(); snd.coin(); showCoins();
+      b.outerHTML = '<span class="small">✅ Yours!</span>';
+      app.querySelectorAll('[data-buy]').forEach(x => x.classList.toggle('can', S.coins >= +x.dataset.cost));
+      toast(ITEM[id] ? 'Sold! You can use it in every room.' : 'Sold! Go look at your hotel.');
+    }));
+  }
+
+  // ---------------- guest book ----------------
+  function book() {
+    const met = GUESTS.filter(g => S.book[g.id]).length, favs = GUESTS.filter(g => (S.book[g.id] || {}).fav).length;
+    show(`<div class="head2"><h2>📖 Guest Book</h2><p class="sub">${met} of ${GUESTS.length} ghosts met. ${favs} of ${GUESTS.length} secret favorites found.</p></div><div class="row"><button type="button" class="btn" id="hm">🏚️ Back to the hotel</button></div>
+      <div class="cards">${GUESTS.map(g => { const b = S.book[g.id]; return b ? `<div class="cardx"><div class="pic">${ghostSVG(g, b.best === 3 ? 'joy' : 'ok')}</div><div><b>${g.name}</b><br>${starRow(b.best)}<p class="small">${b.visits} ${b.visits === 1 ? 'visit' : 'visits'}. ${b.fav ? `💜 Secret favorite: <b>${ITEM[g.fav].n}</b>` : `Secret favorite: ${g.hint}`}</p></div></div>` : `<div class="cardx"><div class="pic unk">${ghostSVG(g)}</div><div><b>???</b><p class="small">${g.id === 'critic' ? 'Somebody important checks in every 5 nights...' : 'Has not checked in yet.'}</p></div></div>`; }).join('')}</div>`);
+    $('hm').addEventListener('click', home);
+  }
+  const myRoom = () => decorate(true);
+
+  const mb = $('muteBtn');
+  const showMute = () => { mb.textContent = S.muted ? '🔇' : '🔊'; mb.title = S.muted ? 'Sound is off' : 'Sound is on'; };
+  mb.addEventListener('click', () => { S.muted = !S.muted; persist(); showMute(); snd.bell(); });
+  showMute(); home();
+})();
+</script>
+</body>
+</html>
