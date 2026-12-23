@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Dance Battle</title>
+<style>
+  :root { --ink:#2b2350; --hot:#ff4fa3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--ink); position: relative; padding-top: 56px;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: radial-gradient(circle at 12% 8%, #b9fbff, transparent 42%), radial-gradient(circle at 88% 85%, #ffd1f0, transparent 45%), linear-gradient(160deg, #cfd9ff, #e8d3ff);
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 4px dashed var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 12px 40px; }
+  h1 { margin: 0; text-align: center; font-size: clamp(29px, 7.5vw, 50px); text-shadow: 3px 3px 0 #fff, 6px 6px 0 #7be0ff; }
+  .sub { text-align: center; margin: 6px 0 12px; font-size: 17px; }
+
+  .btn { border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 17px; background: #fff; box-shadow: 0 5px 0 rgba(43,35,80,.3); }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43,35,80,.3); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.go { background: #d92d82; color: #fff; font-size: 21px; padding: 11px 26px; box-shadow: 0 5px 0 #8f1553; }
+  .btn.small { font-size: 15px; padding: 8px 13px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+  .gameroom-back {
+    position: absolute; top: 10px; left: 10px; z-index: 40; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px; background: #7b61ff; color: #fff; text-decoration: none;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  .mute { position: absolute; top: 10px; right: 10px; z-index: 40; border: none; border-radius: 999px; background: #fff; padding: 6px 12px; font-size: 18px; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+
+  /* menu */
+  .mine { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; background: #fff; border-radius: 26px; padding: 12px 16px; margin-bottom: 16px; box-shadow: 0 6px 0 rgba(43,35,80,.18); }
+  .mine svg { width: 104px; height: 130px; flex: none; }
+  .mine .info { flex: 1 1 240px; }
+  .mine h2 { margin: 0 0 4px; font-size: 23px; }
+  .mine p { margin: 0 0 10px; }
+  .mine .row { justify-content: flex-start; }
+  .rivals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .rival { border: 4px solid var(--c); background: #fff; border-radius: 22px; padding: 8px 6px 10px; text-align: center; box-shadow: 0 6px 0 var(--c); display: flex; flex-direction: column; align-items: center; }
+  .rival:not(:disabled):hover { transform: translateY(-3px); }
+  .rival svg { width: 88px; height: 104px; }
+  .rival b { font-size: 16px; line-height: 1.15; }
+  .rival span { font-size: 14px; }
+  .rival .st { font-size: 18px; margin-top: auto; padding-top: 4px; }
+  .rival:disabled { cursor: default; background: #e9e6f5; box-shadow: none; border-color: #b8b1d6; }
+  .rival:disabled svg { filter: brightness(0) opacity(.3); }
+
+  /* battle */
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .top h2 { margin: 0; font-size: clamp(18px, 4.6vw, 25px); flex: 1; line-height: 1.15; }
+  .stageBox { border: 5px solid var(--ink); border-radius: 22px; overflow: hidden; background: #222; scroll-margin-top: 8px; }
+  .stageBox svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+  .scores { display: flex; background: var(--ink); color: #fff; font-weight: 700; padding: 5px 10px 7px; gap: 14px; }
+  .scores > div { flex: 1; min-width: 0; }
+  .scores .nm { display: flex; justify-content: space-between; gap: 6px; font-size: 15px; }
+  .scores .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 11px; border-radius: 9px; background: #51477e; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #7be0ff; border-radius: 9px; transition: width .25s; }
+  .p2 .bar i { background: #ff9ccf; }
+  .mc { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .mc svg { width: 46px; height: 46px; flex: none; }
+  .mc p { margin: 0; background: #fff; border-radius: 16px; padding: 7px 13px; font-weight: 700; font-size: 16px; line-height: 1.25; flex: 1; min-height: 54px; display: flex; align-items: center; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .facts span { background: #fff; border-radius: 12px; padding: 4px 11px; font-size: 15px; }
+
+  .slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .slot { position: relative; background: #fff; border-radius: 15px; border: 3px solid #a99fd6; min-height: 108px; display: flex; flex-direction: column; overflow: hidden; }
+  .slot.star { background: #fff3b8; border-color: #e0a800; }
+  .slot.sel { border-color: var(--hot); box-shadow: 0 0 0 3px var(--hot); }
+  .slot.now { border-color: #00a7d6; box-shadow: 0 0 0 4px #00a7d6; transform: scale(1.05); z-index: 2; }
+  .slot.bad { background: #ffd5d5; border-color: #d92d2d; }
+  .slot.over { outline: 4px dashed #00a7d6; }
+  .slot .main { flex: 1; border: none; background: none; padding: 3px 1px 0; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .slot .no { font-size: 13px; font-weight: 700; }
+  .slot .em { font-size: 30px; line-height: 1.15; }
+  .slot .em.none { opacity: .4; }
+  .slot .flip, .slot .fix { border: none; width: 100%; min-height: 31px; padding: 2px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .slot .flip { background: #d9f4ff; border-top: 2px solid #8ccfe6; }
+  .slot .fix { background: #eeebfa; }
+  .slot .tr { font-size: 12px; font-weight: 700; text-align: center; background: var(--ink); color: #fff; padding: 1px 0; }
+  .slot.bad .tr { background: #c01f1f; }
+  .locked .slots button, .locked .moves button { cursor: default; }
+  .tools { margin: 10px 0; }
+  .moves { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .move { border: none; background: #fff; border-radius: 15px; padding: 6px 3px 7px; box-shadow: 0 4px 0 rgba(43,35,80,.22); display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .move:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43,35,80,.22); }
+  .move .em { font-size: 29px; }
+  .move b { font-size: 15px; }
+  .move small { font-size: 13px; }
+  .move.love { background: #ffe3f2; box-shadow: 0 4px 0 #e58fbd; }
+  .move:disabled { background: #dcd7ee; box-shadow: none; cursor: default; }
+  h3 { margin: 14px 0 0; font-size: 18px; }
+  .locked .tools, .locked .moves { opacity: .5; pointer-events: none; }
+
+  .dim { filter: grayscale(1); opacity: .3; }
+  .rival span.dim, .box .dim { font-size: inherit; }
+
+  /* modals */
+  .modal { position: fixed; inset: 0; background: rgba(43,35,80,.6); display: flex; z-index: 60; padding: 14px; overflow: auto; }
+  .box { background: #fff; border-radius: 26px; border: 5px solid var(--hot); padding: 18px; max-width: 470px; width: 100%; margin: auto; text-align: center; }
+  .box h2 { margin: 0 0 8px; font-size: 27px; line-height: 1.15; }
+  .box p { margin: 8px 0; font-size: 17px; line-height: 1.35; }
+  .box .bigst { font-size: 42px; line-height: 1.1; }
+  .box ul { text-align: left; padding-left: 22px; margin: 8px 0; font-size: 16px; line-height: 1.4; }
+  .box li { margin-bottom: 6px; }
+  .box .row { margin-top: 12px; }
+  .prize { background: #fff3b8; border-radius: 16px; padding: 9px 12px; font-weight: 700; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 7px; margin: 5px 0 10px; }
+  .opts button { border: 3px solid #cfc8ea; background: #f7f5ff; border-radius: 13px; min-height: 48px; padding: 3px; font-size: 13px; font-weight: 700; }
+  .opts button.on { border-color: var(--hot); background: #ffe3f2; }
+  .opts button:disabled { opacity: .55; cursor: default; }
+  .opts svg { width: 46px; height: 46px; display: block; margin: auto; }
+  .opts i { display: block; width: 32px; height: 32px; border-radius: 50%; margin: auto; border: 2px solid var(--ink); }
+  .box h4 { margin: 8px 0 2px; text-align: left; }
+  #shopBot svg { width: 130px; height: 150px; }
+  .combo { display: flex; justify-content: space-between; gap: 8px; background: #f1eeff; border-radius: 12px; padding: 6px 12px; margin: 5px 0; font-size: 16px; text-align: left; }
+  .confetti { position: fixed; top: -30px; font-size: 26px; pointer-events: none; z-index: 55; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(112vh) rotate(720deg); } }
+
+  @media (max-width: 640px) {
+    .rivals { grid-template-columns: 1fr 1fr; }
+    .slots { grid-template-columns: repeat(4, 1fr); }
+    .slot { min-height: 98px; }
+    .moves { grid-template-columns: repeat(3, 1fr); }
+    .btn { font-size: 16px; padding: 9px 14px; }
+    .btn.go { font-size: 19px; padding: 10px 20px; }
+    .mine svg { width: 84px; height: 105px; }
+  }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<button class="mute" id="muteBtn" type="button">🔊</button>
+
+<div class="wrap" id="menu">
+  <h1>Robot Dance Battle</h1>
+  <p class="sub">Program the moves. Press go. Try not to fall over.</p>
+  <div class="mine">
+    <div id="myBot"></div>
+    <div class="info">
+      <h2 id="myName"></h2>
+      <p id="myStars"></p>
+      <div class="row">
+        <button class="btn small" id="shopBtn" type="button">🔧 Dress my robot</button>
+        <button class="btn small" id="twoBtn" type="button">👯 2 players</button>
+        <button class="btn small" id="bookBtn" type="button">📖 Secret combos</button>
+        <button class="btn small" id="helpBtn" type="button">❓ How to play</button>
+      </div>
+    </div>
+  </div>
+  <div class="rivals" id="rivals"></div>
+</div>
+
+<div class="wrap" id="battle" hidden>
+  <div class="top">
+    <button class="btn small" id="quitBtn" type="button">← Rivals</button>
+    <h2 id="bTitle"></h2>
+  </div>
+  <div class="stageBox" id="stageBox">
+    <div class="scores">
+      <div class="p1"><div class="nm"><span id="n1"></span><b id="s1">0</b></div><div class="bar"><i id="b1"></i></div></div>
+      <div class="p2"><div class="nm"><span id="n2"></span><b id="s2">0</b></div><div class="bar"><i id="b2"></i></div></div>
+    </div>
+    <svg id="stage" viewBox="0 0 480 270" role="img" aria-label="The dance stage"></svg>
+  </div>
+  <div class="mc">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 10 C96 10 110 40 108 70 C106 98 86 108 60 108 C34 108 14 98 12 70 C10 40 24 10 60 10 Z" fill="#7bdcb5" stroke="#2b2350" stroke-width="5"/>
+      <circle cx="44" cy="52" r="14" fill="#fff" stroke="#2b2350" stroke-width="4"/><circle cx="76" cy="52" r="14" fill="#fff" stroke="#2b2350" stroke-width="4"/>
+      <circle cx="46" cy="53" r="6" fill="#2b2350"/><circle cx="78" cy="53" r="6" fill="#2b2350"/>
+      <path d="M42 78 Q60 98 78 78 Z" stroke="#2b2350" stroke-width="4" fill="#ff6b8b"/>
+    </svg>
+    <p id="mc" role="status" aria-live="polite"></p>
+  </div>
+  <div id="edit">
+    <div class="facts" id="facts"></div>
+    <div class="slots" id="slots"></div>
+    <div class="tools row">
+      <button class="btn small" id="leftBtn" type="button" aria-label="Move this step earlier">⬅ Earlier</button>
+      <button class="btn small" id="rightBtn" type="button" aria-label="Move this step later">Later ➡</button>
+      <button class="btn small" id="delBtn" type="button">✖ Take out</button>
+      <button class="btn small" id="rndBtn" type="button">🎲 Surprise</button>
+      <button class="btn small" id="clrBtn" type="button">🧹 Clear</button>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="tryBtn" type="button">👟 Practice</button>
+    <button class="btn go" id="goBtn" type="button">⚔️ BATTLE!</button>
+    <button class="btn" id="stopBtn" type="button" hidden>⏹ Stop</button>
+  </div>
+  <div id="pal">
+    <h3>Moves: tap one to add it</h3>
+    <div class="moves" id="moves"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const starRow = n => '⭐'.repeat(n) + `<span class="dim">${'⭐'.repeat(3 - n)}</span>`;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const N = 8, FLOOR = 212, INK = '#2b2350';
+
+  /* ---------- Moves ----------
+     lean: how a move changes the robot's balance.
+       number   tips that many steps to one side (the player can flip the side)
+       'x2'     doubles the lean, 'swap' sends it to the other side,
+       'calm'   goes 3 steps back to straight, 'zero' goes all the way back.   */
+  const MOVES = {
+    wiggle:   { e: '🌀', n: 'Wiggle',        pts: 7,  lean: 0,      tag: 'wiggly' },
+    wave:     { e: '👋', n: 'Arm Wave',      pts: 9,  lean: 1,      tag: 'wiggly' },
+    robot:    { e: '🤖', n: 'The Robot',     pts: 10, lean: 1,      tag: 'cool' },
+    stomp:    { e: '👢', n: 'Stomp',         pts: 11, lean: 2,      tag: 'noisy' },
+    toot:     { e: '💨', n: 'Rocket Toot',   pts: 13, lean: 2,      tag: 'noisy' },
+    kick:     { e: '🦵', n: 'High Kick',     pts: 15, lean: 3,      tag: 'big' },
+    spin:     { e: '🌪️', n: 'Spin',          pts: 14, lean: 'x2',   tag: 'spinny' },
+    pose:     { e: '🕺', n: 'Pose',          pts: 5,  lean: 'calm', tag: 'cool' },
+    again:    { e: '🔁', n: 'Again!',        pts: 0,  lean: 'copy', tag: '' },
+    jump:     { e: '🦘', n: 'Big Bounce',    pts: 13, lean: 'swap', tag: 'big' },
+    chicken:  { e: '🐔', n: 'Chicken',       pts: 14, lean: 1,      tag: 'wiggly' },
+    laser:    { e: '👀', n: 'Laser Eyes',    pts: 17, lean: 2,      tag: 'cool' },
+    worm:     { e: '🐛', n: 'The Worm',      pts: 20, lean: 3,      tag: 'wiggly' },
+    splits:   { e: '📐', n: 'Splits',        pts: 10, lean: 'zero', tag: 'big' },
+    headpop:  { e: '🤯', n: 'Head Pop',      pts: 19, lean: 2,      tag: 'noisy' },
+    flip:     { e: '🤸', n: 'Backflip',      pts: 25, lean: 4,      tag: 'spinny' },
+    headspin: { e: '🙃', n: 'Head Spin',     pts: 23, lean: 'x2',   tag: 'spinny' }
+  };
+  const STARTERS = ['wiggle', 'wave', 'robot', 'stomp', 'toot', 'kick', 'spin', 'pose', 'again'];
+  const TAGS = { wiggly: '🐛 wiggly', cool: '😎 cool', noisy: '📢 noisy', big: '🦖 big', spinny: '🌪️ spinny' };
+
+  const COMBOS = [
+    ['toot', 'spin', 'Toot Tornado'], ['stomp', 'kick', 'Grumpy Goalie'], ['robot', 'wave', 'Robot Says Hi'],
+    ['spin', 'pose', 'Ta-Daaa!'], ['wave', 'wiggle', 'Noodle Time'], ['chicken', 'jump', 'Flying Chicken'],
+    ['jump', 'splits', 'Banana Drop'], ['wiggle', 'worm', 'Wiggle Worm'], ['laser', 'headpop', 'Brain Overload'],
+    ['toot', 'flip', 'Rocket Burrito'], ['flip', 'splits', 'Ouch Sandwich'], ['headspin', 'chicken', 'Upside-Down Egg']
+  ];
+
+  /* ---------- Rivals and their stages ----------
+     push(n)      changes how far a leaning move tips.
+     after(l, i)  what the floor does at the end of step i (0 to 7).
+     t            points for 1, 2 and 3 stars.                                  */
+  const RIVALS = [
+    { id: 'toaster', sh: 'Tim', n: 'Toaster Tim', place: 'The Kitchen', c: '#f97316', c2: '#ffd166', loves: 'big', star: [3, 7], bpm: 112, root: 48, wall: '#ffe8b5', floor: '#e8a65a', props: '🍳🧀🥄🍩', t: [90, 120, 150],
+      twist: '', win: 'Oh crumbs. You beat me!', lose: 'You got toasted!', gives: 'jump' },
+    { id: 'washer', sh: 'Sue', n: 'Spin Cycle Sue', place: 'The Laundry Room', c: '#0ea5e9', c2: '#e0f7ff', loves: 'spinny', star: [2, 7], bpm: 116, root: 45, wall: '#c7ecff', floor: '#7aa7c7', props: '🧦🧺🩲🧼', t: [105, 130, 155],
+      twist: 'The washer thumps! Steps 4 and 8 shove you 2 to the right.', after: (l, i) => l + (i % 4 === 3 ? 2 : 0), win: 'I have shrunk with sadness.', lose: 'All washed up!', gives: 'chicken' },
+    { id: 'vac', sh: 'the DJ', n: 'DJ Suckington', place: 'The Carpet Cave', c: '#dc2626', c2: '#fecaca', loves: 'noisy', star: [1, 5], bpm: 120, root: 43, wall: '#5b3f8c', floor: '#c65b8c', props: '🧹🧸🪙🍪', t: [115, 145, 170],
+      twist: 'He is sucking you in! Steps 5 to 8 pull you 1 to the right.', after: (l, i) => l + (i > 3 ? 1 : 0), win: 'This sucks. I mean, I do. Good job.', lose: 'Dust in the wind!', gives: 'laser' },
+    { id: 'pirate', sh: 'Clank', n: 'Captain Clank', place: 'The Wobbly Ship', c: '#7c4a21', c2: '#f3d19c', loves: 'cool', star: [3, 6], bpm: 108, root: 41, wall: '#8fdcf5', floor: '#a9713d', props: '⚓🦜🏴‍☠️🐙', t: [115, 145, 175],
+      twist: 'The ship tips! Every step slides you 1 to the left.', after: l => l - 1, win: 'Shiver me sprockets!', lose: 'Walk the plank, matey!', gives: 'worm' },
+    { id: 'fridge', sh: 'Freezy', n: 'Freezy Fridgerald', place: 'The Ice Rink', c: '#38bdf8', c2: '#f0f9ff', loves: 'wiggly', star: [0, 4, 7], bpm: 124, root: 50, wall: '#b8d8ff', floor: '#e6f7ff', props: '⛄🐧❄️🍦', t: [135, 175, 215],
+      twist: 'Slippery! Moves that lean go 1 step farther.', push: n => n + 1, win: 'You melted my heart.', lose: 'Stay frosty, loser-cicle!', gives: 'splits' },
+    { id: 'moon', sh: 'Rhonda', n: 'Moon Rover Rhonda', place: 'The Moon', c: '#64748b', c2: '#e2e8f0', loves: 'big', star: [2, 5, 7], bpm: 104, root: 46, wall: '#1b1b46', floor: '#a8a9b8', props: '🌍⭐👽🛸', limit: 3, t: [140, 175, 205],
+      twist: 'Tippy moon! You fall over if you lean more than 3.', win: 'One small step for you, one big ouch for me.', lose: 'You need more space!', gives: 'headpop' },
+    { id: 'jack', sh: 'Boingo', n: 'Boingo the Jack-in-the-Box', place: 'The Bouncy Castle', c: '#a21caf', c2: '#fde047', loves: 'noisy', star: [1, 4, 7], bpm: 128, root: 48, wall: '#ffc6ec', floor: '#ffb703', props: '🎈🏰🎪🍭', t: [150, 180, 210],
+      twist: 'Boing! After every step, your lean bounces to the other side.', after: l => -l, win: 'Back in my box I go.', lose: 'Boing boing, bye bye!', gives: 'flip' },
+    { id: 'blender', sh: 'the Blender', n: 'The Mega Blender', place: 'The Volcano Disco', c: '#be123c', c2: '#fda4af', loves: 'spinny', star: [1, 3, 5, 7], bpm: 132, root: 40, wall: '#3b0d1f', floor: '#7a2f1d', props: '🌋🔥🍓🪩', t: [185, 225, 265],
+      twist: 'The volcano rumbles! It shoves you 2 right, then 2 left, over and over.', after: (l, i) => l + (i % 2 ? -2 : 2), win: 'Nooo! I am a smoothie now!', lose: 'Blended! Tasty!', gives: 'headspin' }
+  ];
+  const TWO = { id: 'two', n: 'Player 2', place: 'The Big Disco', c: '#7c3aed', loves: 'big', star: [3, 7], bpm: 120, root: 45, wall: '#33206b', floor: '#8a5cf0', props: '🪩🎧🎉🍕', twist: '' };
+
+  /* ---------- Saving ---------- */
+  const KEY = 'robot_dance_save_v1';
+  const S = { stars: {}, best: {}, progs: {}, combos: [], muted: false, seen: false, bot: { head: 'classic', hat: 'none', col: 0, name: 'Sir Clanks-a-Lot' } };
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY));
+    if (o && typeof o === 'object') {
+      for (const k of ['stars', 'best', 'progs', 'bot']) if (o[k] && typeof o[k] === 'object') Object.assign(S[k], o[k]);
+      if (Array.isArray(o.combos)) S.combos = o.combos;
+      S.muted = !!o.muted; S.seen = !!o.seen;
+    }
+  } catch (e) { /* storage blocked or damaged: start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  const total = () => RIVALS.reduce((a, r) => a + (S.stars[r.id] || 0), 0);
+  const haveMove = m => STARTERS.includes(m) || RIVALS.some(r => r.gives === m && S.stars[r.id]);
+
+  /* ---------- Dance rules ---------- */
+  function simulate(prog, v) {
+    let lean = 0, last = null, lastDir = 1, before = null;
+    const used = {}, out = [], limit = v.limit || 5;
+    for (let i = 0; i < N; i++) {
+      const it = prog[i], st = { id: null, dir: 1, pts: 0, notes: [], lean, fell: false };
+      let id = it && it.m, dir = it && it.f ? -1 : 1;
+      if (id === 'again') { id = last; dir = -lastDir; }
+      if (id) {
+        const m = MOVES[id], key = it.m;
+        let p = m.pts;
+        used[key] = (used[key] || 0) + 1;
+        if (used[key] > 1) { p = Math.ceil(p / 2); st.notes.push('Seen it!'); }
+        if (m.tag === v.loves) { p += 5; st.notes.push('💖'); }
+        if (v.star.includes(i)) { p *= 2; st.notes.push('⭐x2'); }
+        const c = COMBOS.find(c => c[0] === before && c[1] === id);
+        if (c) { p += 10; st.combo = c[2]; }
+        if (typeof m.lean === 'number') { if (m.lean) lean += dir * (v.push ? v.push(m.lean) : m.lean); }
+        else if (m.lean === 'x2') lean *= 2;
+        else if (m.lean === 'swap') lean = -lean;
+        else if (m.lean === 'zero') lean = 0;
+        else if (m.lean === 'calm') lean = Math.sign(lean) * Math.max(0, Math.abs(lean) - 3);
+        st.pts = p; st.id = id; st.dir = dir; last = id; lastDir = dir;
+      }
+      before = id || null;
+      if (v.after) lean = v.after(lean, i);
+      lean = lean || 0;
+      st.lean = lean;
+      if (Math.abs(lean) > limit) { st.fell = true; st.pts = 0; st.combo = null; st.notes = []; out.push(st); break; }
+      if (Math.abs(lean) === limit && id) { st.pts += 5; st.whoa = true; }
+      out.push(st);
+    }
+    return { steps: out, score: out.reduce((a, s) => a + s.pts, 0), fell: out[out.length - 1].fell };
+  }
+
+  // A rival's dance is pretend: random moves whose points add up to its score.
+  function rivalDance(v) {
+    const ids = Object.keys(MOVES).filter(m => m !== 'again' && m !== 'splits'), steps = [];
+    let left = v.t[0], prev = null;
+    const trip = Math.random() < 1 / 9 ? 6 : -1;
+    for (let i = 0; i < N; i++) {
+      let id; do id = pick(ids); while (id === prev);
+      prev = id;
+      const p = i === N - 1 ? left : Math.round(left / (N - i) * (.7 + Math.random() * .6));
+      left -= p;
+      const lean = Math.round(Math.random() * 6 - 3);
+      if (i === trip) { steps.push({ id, dir: 1, pts: 0, notes: [], lean: lean < 0 ? -6 : 6, fell: true }); break; }
+      steps.push({ id, dir: pick([1, -1]), pts: p, notes: [], lean, fell: false });
+    }
+    return { steps, score: steps.reduce((a, s) => a + s.pts, 0), fell: trip >= 0 };
+  }
+
+  /* ---------- Robot art ---------- */
+  const COLS = [['#38bdf8', '#bae6fd'], ['#f472b6', '#fbcfe8'], ['#4ade80', '#bbf7d0'], ['#fbbf24', '#fef3c7'], ['#a78bfa', '#ddd6fe'], ['#fb7185', '#fecdd3'], ['#94a3b8', '#e2e8f0'], ['#e6b800', '#fff3a0']];
+  const line = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  // Each head sits on y=0 and goes up. top = where a hat goes. over = drawn on top of the face.
+  const HEADS = {
+    classic: { n: 'Classic', top: -40, s: (a, b) => `<path d="M0 -40V-50" ${line}/><circle cy="-53" r="5" fill="#ff5c8a" ${line}/><rect x="-31" y="-28" width="62" height="14" rx="4" fill="${b}" ${line}/><rect x="-26" y="-40" width="52" height="40" rx="11" fill="${a}" ${line}/>` },
+    tv: { n: 'Telly', top: -42, s: (a, b) => `<path d="M-14 -58 L0 -42 L16 -60" fill="none" ${line}/><rect x="-32" y="-42" width="64" height="42" rx="7" fill="${a}" ${line}/><rect x="-24" y="-37" width="48" height="33" rx="8" fill="${b}" ${line}/>` },
+    cat: { n: 'Meow-Bot', top: -38, s: (a, b) => `<path d="M-26 -22 L-25 -53 L-8 -38 H8 L25 -53 L26 -22 Z" fill="${a}" ${line}/><rect x="-27" y="-38" width="54" height="38" rx="16" fill="${a}" ${line}/><path d="M-22 -10H-40M-22 -6L-38 0M22 -10H40M22 -6L38 0" ${line}/>` },
+    toaster: { n: 'Toaster', top: -41, s: () => `<path d="M-18 -36V-54Q-10 -60 -2 -54V-36ZM3 -36V-57Q11 -63 19 -57V-36Z" fill="#e8a65a" ${line}/><rect x="-31" y="-41" width="62" height="41" rx="13" fill="#d7dee8" ${line}/><rect x="31" y="-28" width="9" height="7" rx="2" fill="#f97316" ${line}/>` },
+    washer: { n: 'Washer', top: -50, s: () => `<rect x="-29" y="-50" width="58" height="50" rx="6" fill="#fff" ${line}/><circle cx="-18" cy="-44" r="2.5" fill="#f43f5e"/><circle cx="-9" cy="-44" r="2.5" fill="#22c55e"/><path d="M4 -44H21" ${line}/><circle cy="-20" r="19" fill="#a5e4ff" ${line}/>` },
+    vac: { n: 'Vacuum', top: -44, s: () => `<path d="M24 -14C54 -10 50 -52 34 -56" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M24 -14C54 -10 50 -52 34 -56" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 7"/><path d="M-29 0V-18Q-29 -44 0 -44Q29 -44 29 -18V0Z" fill="#ef4444" ${line}/><path d="M-29 -4H29" ${line}/>` },
+    pirate: { n: 'Pirate', top: -42, s: () => `<rect x="-27" y="-40" width="54" height="40" rx="10" fill="#c98d5a" ${line}/><path d="M-29 -31Q-26 -45 0 -45Q26 -45 29 -31ZM27 -34L42 -40L38 -28L45 -22L28 -30Z" fill="#dc2626" ${line}/><circle cx="-12" cy="-37" r="2.5" fill="#fff"/><circle cx="3" cy="-39" r="2.5" fill="#fff"/><circle cx="16" cy="-36" r="2.5" fill="#fff"/>`, over: `<path d="M-27 -30L26 -12" ${line}/><circle cx="-10" cy="-23" r="9" fill="${INK}"/>` },
+    fridge: { n: 'Fridge', top: -56, s: () => `<rect x="-26" y="-56" width="52" height="56" rx="8" fill="#dff3ff" ${line}/><path d="M-26 -38H26M20 -50V-44M20 -33V-18" ${line}/><path d="M-19 -52h7v7h-7z" fill="#fbbf24"/><circle cx="-4" cy="-47" r="4" fill="#fb7185"/>` },
+    moon: { n: 'Rover', top: -46, s: () => `<path d="M24 -30L38 -46" ${line}/><path d="M28 -56Q32 -40 48 -38Z" fill="#fff" ${line}/><path d="M-29 -4Q-31 -46 0 -46Q31 -46 29 -4Z" fill="#c4e8ff" ${line}/><rect x="-31" y="-7" width="62" height="8" rx="4" fill="#cbd5e1" ${line}/>` },
+    jack: { n: 'Boingo', top: -44, s: () => `<path d="M-24 -20Q-44 -62 -47 -30Q-28 -34 0 -44Q28 -34 47 -30Q44 -62 24 -20Z" fill="#a21caf" ${line}/><circle cx="-47" cy="-27" r="6" fill="#fde047" ${line}/><circle cx="47" cy="-27" r="6" fill="#fde047" ${line}/><circle cy="-20" r="23" fill="#fff1d6" ${line}/>`, over: `<circle cy="-15" r="5" fill="#ef4444" ${line}/>` },
+    blender: { n: 'Blender', top: -53, s: () => `<path d="M27 -42H42V-14H23" fill="none" ${line}/><path d="M-29 -46H29L22 0H-22Z" fill="#e8f9ff" ${line}/><path d="M-26 -30Q-13 -37 0 -30T26 -30L22 -2H-22Z" fill="#ff85ad"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#475569" ${line}/>` }
+  };
+  const HATS = {
+    none: { n: 'No hat', need: 0, s: '' },
+    party: { n: 'Party', need: 2, s: `<path d="M-14 0L0 -32L14 0Z" fill="#ff7ac6" ${line}/><path d="M-9 -9L8 -14M-5 -19L5 -21" stroke="#fff" stroke-width="3"/><circle cy="-33" r="5" fill="#fde047" ${line}/>` },
+    cone: { n: 'Cone', need: 4, s: `<path d="M-13 -3L-4 -32H4L13 -3Z" fill="#f97316" ${line}/><path d="M-9 -16H9" stroke="#fff" stroke-width="6"/><rect x="-20" y="-5" width="40" height="6" rx="2" fill="#f97316" ${line}/>` },
+    prop: { n: 'Propeller', need: 7, s: `<path d="M-18 0Q-18 -17 0 -17Q18 -17 18 0Z" fill="#facc15" ${line}/><path d="M0 -17V-24" ${line}/><ellipse cx="-10" cy="-25" rx="10" ry="4" fill="#ef4444" ${line}/><ellipse cx="10" cy="-25" rx="10" ry="4" fill="#3b82f6" ${line}/>` },
+    banana: { n: 'Banana', need: 10, s: `<path d="M-4 -2Q-26 -6 -28 6Q-10 4 0 -4Q10 4 28 6Q26 -6 4 -2L3 -24H-3Z" fill="#fde047" ${line}/><path d="M-3 -24H3" stroke="#7c4a21" stroke-width="6"/>` },
+    duck: { n: 'Duck', need: 13, s: `<path d="M-19 0Q-24 -14 -8 -13Q-7 -29 6 -29Q18 -29 16 -17Q23 0 6 0Z" fill="#fde047" ${line}/><path d="M16 -21L27 -18L16 -14Z" fill="#fb923c" ${line}/><circle cx="8" cy="-21" r="2.5" fill="${INK}"/>` },
+    wig: { n: 'Disco hair', need: 16, s: `<path d="M-32 12Q-46 2 -36 -10Q-38 -26 -20 -25Q-10 -38 4 -30Q22 -36 27 -20Q42 -16 36 -2Q42 8 31 12Q28 -2 0 -2Q-28 -2 -32 12Z" fill="#8b5cf6" ${line}/>` },
+    crown: { n: 'Crown', need: 20, s: `<path d="M-20 0V-23L-9 -11L0 -27L9 -11L20 -23V0Z" fill="#ffd21f" ${line}/><circle cy="-7" r="3.5" fill="#ef4444"/>` }
+  };
+  const FACES = {
+    ok: `<circle cx="-10" cy="-23" r="7" fill="#fff" ${line}/><circle cx="10" cy="-23" r="7" fill="#fff" ${line}/><circle cx="-9" cy="-22" r="3" fill="${INK}"/><circle cx="11" cy="-22" r="3" fill="${INK}"/><path d="M-8 -9Q0 -2 8 -9" fill="none" ${line}/>`,
+    yay: `<path d="M-16 -21Q-10 -31 -4 -21M4 -21Q10 -31 16 -21" fill="none" ${line}/><path d="M-9 -12H9Q6 0 0 0Q-6 0 -9 -12Z" fill="#ff6b8b" ${line}/>`,
+    eek: `<circle cx="-10" cy="-23" r="9" fill="#fff" ${line}/><circle cx="10" cy="-23" r="9" fill="#fff" ${line}/><circle cx="-10" cy="-23" r="2" fill="${INK}"/><circle cx="10" cy="-23" r="2" fill="${INK}"/><path d="M-8 -5L-4 -9L0 -5L4 -9L8 -5" fill="none" ${line}/>`,
+    ko: `<path d="M-15 -28L-6 -19M-6 -28L-15 -19M6 -28L15 -19M15 -28L6 -19" ${line}/><ellipse cy="-7" rx="5" ry="4" fill="${INK}"/>`
+  };
+  const lookOf = b => ({ head: HEADS[b.head] ? b.head : 'classic', hat: HATS[b.hat] ? b.hat : 'none', c: (COLS[b.col] || COLS[0])[0], c2: (COLS[b.col] || COLS[0])[1] });
+  const rivalLook = r => ({ head: r.id, hat: 'none', c: r.c, c2: r.c2 });
+
+  const headSVG = (k, face) => HEADS[k.head].s(k.c, k.c2) + `<g class="face">${FACES[face || 'ok']}</g>` + (HEADS[k.head].over || '') + `<g transform="translate(0 ${HEADS[k.head].top})">${HATS[k.hat].s}</g>`;
+  const limb = c => `<path class="${c}o" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path class="${c}i" fill="none" stroke="#aab4cc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, html) => { const e = document.createElementNS(SVGNS, tag); if (html) e.innerHTML = html; return e; };
+
+  const BASE = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, bx: 0, by: 0, br: 0, hx: 0, hy: 0, hr: 0, la: 18, le: 12, ra: 18, re: 12, lx: -15, ly: 0, rx: 15, ry: 0, beam: 0 };
+  const P = o => Object.assign({}, BASE, o);
+  const sin = Math.sin, PI = Math.PI;
+  const hump = u => sin(PI * Math.min(1, Math.max(0, u)));
+  const hold = u => Math.min(1, u * 5, (1 - u) * 5);               // up, stay, down
+  const ease = u => u * u * (3 - 2 * u);
+  const flipPose = p => Object.assign({}, p, { dx: -p.dx, rot: -p.rot, bx: -p.bx, br: -p.br, hx: -p.hx, hr: -p.hr, la: p.ra, le: p.re, ra: p.la, re: p.le, lx: -p.rx, ly: p.ry, rx: -p.lx, ry: p.ly });
+
+  // Pose at time u (0 to 1) of each move. Arms: 0 hangs down, 90 is straight out, 180 is up.
+  const DANCE = {
+    idle: u => P({ by: 3 * Math.abs(sin(2 * PI * u)), hr: 4 * sin(2 * PI * u), la: 22 + 6 * sin(2 * PI * u), ra: 22 - 6 * sin(2 * PI * u) }),
+    none: u => P({ la: 45, le: 75, ra: 45, re: 75, hr: 14 * sin(2 * PI * u) }),
+    wiggle: u => P({ bx: 11 * sin(4 * PI * u), br: -8 * sin(4 * PI * u), hx: 5 * sin(4 * PI * u), by: 4, la: 60, le: -100, ra: 60, re: -100 }),
+    wave: u => P({ la: 92 + 26 * sin(4 * PI * u), le: 34 * sin(4 * PI * u - 1), ra: 92 + 26 * sin(4 * PI * u - 2.6), re: 34 * sin(4 * PI * u - 3.6), bx: 4 * sin(4 * PI * u - 1.6), hr: 8 * sin(4 * PI * u) }),
+    robot: u => { const k = Math.min(3, Math.floor(u * 4)); return P({ la: 90, le: [90, -90, 90, -90][k], ra: 90, re: [-90, -90, 90, 90][k], hr: [0, 14, 0, -14][k], bx: [0, 6, 0, -6][k], by: k % 2 ? 5 : 0 }); },
+    stomp: u => { const k = Math.abs(sin(2 * PI * u)); return P({ rx: 19, ry: -26 * k, by: 5 * (1 - k), br: -5 * k, la: 70, le: 60, ra: 70 - 25 * k, re: 70, hy: 3 * (1 - k) }); },
+    toot: u => { const f = u < .25 ? 0 : hump((u - .25) / .75), q = u < .25 ? u * 4 : 0; return P({ by: 13 * q, dy: -52 * f, la: 25 + 120 * f, ra: 25 + 120 * f, ly: 8 * f, ry: 4 * f, lx: -15 - 8 * f, rx: 15 + 8 * f, dx: 6 * f }); },
+    kick: u => { const k = hump(u * 1.05); return P({ rx: 15 + 42 * k, ry: -58 * k, br: -14 * k, bx: -5 * k, la: 18 + 95 * k, ra: 18 + 100 * k, le: 20, re: -20, hr: -8 * k }); },
+    spin: u => P({ sx: Math.cos(4 * PI * ease(u)), la: 18 + 74 * hold(u), ra: 18 + 74 * hold(u), le: 0, re: 0, dy: -5 * hump(u) }),
+    pose: u => { const k = Math.min(1, u * 6); return P({ ra: 18 + 137 * k, re: 0, la: 18 + 42 * k, le: 12 - 112 * k, rx: 15 + 14 * k, bx: -5 * k, br: -6 * k, hr: 12 * k, by: 5 * k }); },
+    jump: u => { const k = Math.abs(sin(2 * PI * u)); return P({ dy: -52 * k, la: 30 + 110 * k, ra: 30 + 110 * k, by: 9 * (1 - k), sy: .9 + .13 * k, lx: -15 - 9 * k, rx: 15 + 9 * k }); },
+    chicken: u => P({ la: 62 + 28 * sin(8 * PI * u), le: -115, ra: 62 + 28 * sin(8 * PI * u), re: -115, hx: 8 * sin(8 * PI * u), by: 9 + 4 * sin(4 * PI * u), lx: -22, rx: 22 }),
+    laser: u => P({ hr: 22 * sin(2 * PI * u), la: 70, le: 80, ra: 70, re: 80, by: 5, beam: hold(u) }),
+    worm: u => { const k = hold(u); return P({ rot: 88 * k, dy: 40 * k, dx: -8 * k, bx: 9 * k * sin(6 * PI * u), hx: 9 * k * sin(6 * PI * u - 1.4), lx: -15 + 11 * k * sin(6 * PI * u + 1.4), rx: 15 + 11 * k * sin(6 * PI * u + 1.4), la: 18 + 130 * k, ra: 18 + 130 * k }); },
+    splits: u => { const k = Math.min(1, u * 5) * Math.min(1, (1 - u) * 6); return P({ lx: -15 - 41 * k, rx: 15 + 41 * k, by: 39 * k, la: 18 + 122 * k, ra: 18 + 122 * k }); },
+    headpop: u => { const k = Math.abs(sin(PI * u)); return P({ hy: -44 * k, hr: 360 * ease(u), la: 18 + 82 * k, le: 60 * k, ra: 18 + 82 * k, re: 60 * k, by: 5 * k }); },
+    flip: u => { const j = Math.min(1, Math.max(0, (u - .12) / .76)); return P({ rot: 360 * ease(j), dy: -48 * hump(j), by: u < .12 ? u * 90 : 0, la: 18 + 60 * hump(j), ra: 18 + 60 * hump(j), ly: -14 * hump(j), ry: -14 * hump(j) }); },
+    headspin: u => { const k = hold(u); return P({ rot: 180 * k, dy: -14 * k, sx: Math.cos(6 * PI * ease(u)), lx: -15 - 15 * k, rx: 15 + 15 * k, ly: -10 * k * (1 + sin(8 * PI * u)), ry: -10 * k * (1 - sin(8 * PI * u)), la: 18 + 100 * k, ra: 18 + 100 * k }); }
+  };
+
+  class Robot {
+    constructor(look, x) {
+      this.x = x; this.g = el('g',
+        `<ellipse class="sh" cy="3" rx="34" ry="6" fill="#000" opacity=".22"/><g class="root"><g class="all">${limb('ll')}${limb('rl')}
+          <rect class="lf" x="-13" y="-9" width="22" height="10" rx="5" fill="${look.c}" ${line}/><rect class="rf" x="-9" y="-9" width="22" height="10" rx="5" fill="${look.c}" ${line}/>
+          <path class="spr" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+          <g class="body"><rect x="-25" y="-94" width="50" height="50" rx="12" fill="${look.c}" ${line}/><rect x="-15" y="-84" width="30" height="21" rx="5" fill="${look.c2}" ${line}/>
+            <path class="heart" d="M-10 -73h5l3 -6l4 11l3 -5h5" fill="none" stroke="#e11d6b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-9" cy="-54" r="3" fill="#ef4444"/><circle cy="-54" r="3" fill="#facc15"/><circle cx="9" cy="-54" r="3" fill="#22c55e"/></g>
+          ${limb('la')}${limb('ra')}<circle class="lh" r="7.5" fill="${look.c2}" ${line}/><circle class="rh" r="7.5" fill="${look.c2}" ${line}/>
+          <g class="head"><g class="beam" opacity="0"><path d="M-10 -23L-190 30L-190 60ZM10 -23L190 30L190 60Z" fill="#ff2d55" opacity=".75"/><path d="M-10 -23L-190 42L-190 50ZM10 -23L190 42L190 50Z" fill="#fff"/></g>${headSVG(look)}</g></g></g>`);
+      this.q = {};
+      for (const c of ['sh', 'root', 'all', 'llo', 'lli', 'rlo', 'rli', 'lf', 'rf', 'spr', 'body', 'lao', 'lai', 'rao', 'rai', 'lh', 'rh', 'head', 'beam', 'face']) this.q[c] = this.g.querySelector('.' + c);
+      this.faceNow = 'ok'; this.last = P({}); this.draw(P({}), 0);
+    }
+    face(f) { if (f !== this.faceNow) { this.faceNow = f; this.q.face.innerHTML = FACES[f]; } }
+    draw(p, tilt) {
+      const q = this.q, T = (e, s) => e.setAttribute('transform', s), r = v => v.toFixed(1);
+      this.last = p;
+      T(this.g, `translate(${r(this.x)} ${FLOOR})`);
+      q.sh.setAttribute('rx', r(Math.max(12, 34 + Math.min(0, p.dy) * .35)));
+      T(q.sh, `translate(${r(p.dx)} 0)`);
+      T(q.root, `rotate(${r(tilt)})`);
+      const sx = Math.abs(p.sx) < .06 ? .06 : p.sx;                  // never squash to nothing
+      T(q.all, `translate(${r(p.dx)} ${r(p.dy)}) translate(0 -75) rotate(${r(p.rot)}) translate(0 75) scale(${sx.toFixed(3)} ${p.sy.toFixed(3)})`);
+      T(q.body, `translate(${r(p.bx)} ${r(p.by)}) rotate(${r(p.br)} 0 -50)`);
+      const a = p.br * PI / 180, spot = (x, y) => [p.bx + x * Math.cos(a) - (y + 50) * sin(a), p.by - 50 + x * sin(a) + (y + 50) * Math.cos(a)];
+      for (const [k, s] of [['l', -1], ['r', 1]]) {
+        const [hx, hy] = spot(s * 12, -46), fx = p[k + 'x'], fy = p[k + 'y'] - 6;   // legs bend at the knee to reach the foot
+        const d = Math.hypot(fx - hx, fy - hy), b = Math.sqrt(Math.max(0, 23 * 23 - d * d / 4));
+        const nx = (hx + fx) / 2 + s * b * Math.abs(fy - hy) / (d || 1), ny = (hy + fy) / 2 - b * Math.abs(fx - hx) / (d || 1) * .6;
+        const L = `M${r(hx)} ${r(hy)}L${r(nx)} ${r(ny)}L${r(fx)} ${r(fy)}`;
+        q[k + 'lo'].setAttribute('d', L); q[k + 'li'].setAttribute('d', L);
+        T(q[k + 'f'], `translate(${r(fx)} ${r(fy + 6)}) rotate(${r(s * Math.min(0, p[k + 'y']) * .7)})`);
+        const [ax, ay] = spot(s * 25, -84), a1 = p[k + 'a'] * PI / 180, a2 = a1 + p[k + 'e'] * PI / 180;
+        const ex = ax + s * 21 * sin(a1), ey = ay + 21 * Math.cos(a1), wx = ex + s * 21 * sin(a2), wy = ey + 21 * Math.cos(a2);
+        const A = `M${r(ax)} ${r(ay)}L${r(ex)} ${r(ey)}L${r(wx)} ${r(wy)}`;
+        q[k + 'ao'].setAttribute('d', A); q[k + 'ai'].setAttribute('d', A);
+        T(q[k + 'h'], `translate(${r(wx)} ${r(wy)})`);
+      }
+      const [nx, ny] = spot(0, -95), hx = nx + p.hx, hy = ny + p.hy;
+      T(q.head, `translate(${r(hx)} ${r(hy)}) rotate(${r(p.hr)} 0 -20)`);
+      let z = '';
+      if (p.hy < -4) for (let i = 0; i <= 8; i++) z += `${i ? 'L' : 'M'}${r(nx + (hx - nx) * i / 8 + (i % 8 ? (i % 2 ? 8 : -8) : 0))} ${r(ny + (hy - ny) * i / 8)}`;
+      q.spr.setAttribute('d', z);
+      q.beam.setAttribute('opacity', p.beam ? (p.beam * (.75 + .25 * sin(performance.now() / 30))).toFixed(2) : 0);
+    }
+    // t = seconds since it began to topple, from = tilt when it started
+    topple(t, from) {
+      const s = Math.sign(from), u = Math.min(1, t / .55);
+      let a = Math.abs(from) + (93 - Math.abs(from)) * u * u;
+      if (u === 1) a -= 9 * Math.abs(sin((t - .55) * 11)) * Math.exp(-(t - .55) * 6);
+      this.face(u < 1 ? 'eek' : 'ko');
+      const w = u < 1 ? sin(t * 40) * 45 : 0;
+      const p = P({ la: 120 + w, ra: 120 - w, lx: -15 - 8 * u, rx: 15 + 8 * u, ry: -10 * u });
+      if (u === 1) {                                                 // clonk: the head pops off and rolls
+        const k = t - .55;
+        p.hy = -Math.min(18, k * 45);
+        p.hx = -s * (k < .5 ? 46 * sin(k / .5 * PI) : k < .8 ? 14 * sin((k - .5) / .3 * PI) : 0);
+        p.hr = s * Math.min(360, k * 420);
+      }
+      this.draw(p, s * a);
+    }
+  }
+  const still = (look, face) => {
+    const r = new Robot(look, 0); r.face(face || 'ok'); r.draw(P({ ra: 130, re: 20 }), 0);
+    return `<svg viewBox="-62 28 124 192" aria-hidden="true">${r.g.outerHTML}</svg>`;
+  };
+
+  /* ---------- Sound ---------- */
+  let ac = null;
+  function audio() {
+    if (S.muted) return null;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+    } catch (e) { return null; }
+    return ac;
+  }
+  function tone(out, type, f, t, d, v, f2) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
+  }
+  let noiseBuf = null;
+  function hiss(out, t, d, v, freq) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + d);
+  }
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const SFX = {
+    tap: (o, t) => tone(o, 'triangle', 520, t, .08, .2, 760),
+    wiggle: (o, t) => { for (let i = 0; i < 4; i++) tone(o, 'sine', 300, t + i * .16, .15, .16, i % 2 ? 200 : 460); },
+    wave: (o, t) => tone(o, 'sine', 300, t, .6, .16, 900),
+    robot: (o, t) => [220, 330, 262, 392].forEach((f, i) => tone(o, 'square', f, t + i * .2, .1, .07)),
+    stomp: (o, t) => [.22, .7].forEach(k => tone(o, 'sine', 130, t + k, .2, .5, 40)),
+    toot: (o, t) => { tone(o, 'sawtooth', 130, t + .15, .45, .2, 62); hiss(o, t + .2, .5, .22, 500); },
+    kick: (o, t) => hiss(o, t + .2, .25, .4, 1600),
+    spin: (o, t) => tone(o, 'triangle', 220, t, .75, .18, 1200),
+    pose: (o, t) => [880, 1109, 1319].forEach((f, i) => tone(o, 'triangle', f, t + i * .05, .4, .12)),
+    jump: (o, t) => [0, .5].forEach(k => tone(o, 'sine', 180, t + k, .3, .3, 640)),
+    chicken: (o, t) => [0, .2, .4, .6].forEach((k, i) => tone(o, 'sawtooth', i === 3 ? 700 : 520, t + k, .09, .1, i === 3 ? 950 : 420)),
+    laser: (o, t) => [0, .3, .6].forEach(k => tone(o, 'sawtooth', 1800, t + k, .22, .09, 200)),
+    worm: (o, t) => [0, .25, .5].forEach(k => tone(o, 'sine', 160, t + k, .22, .24, 330)),
+    splits: (o, t) => tone(o, 'triangle', 900, t, .3, .2, 150),
+    headpop: (o, t) => { tone(o, 'sine', 200, t, .1, .4, 1200); tone(o, 'triangle', 1100, t + .15, .6, .13, 260); },
+    flip: (o, t) => tone(o, 'triangle', 300, t + .08, .65, .2, 1500),
+    headspin: (o, t) => [0, .25, .5].forEach(k => tone(o, 'triangle', 420, t + k, .24, .16, 1000)),
+    none: (o, t) => [0, .12, .5, .62].forEach(k => tone(o, 'sine', 4200, t + k, .06, .05)),
+    crash: (o, t) => { tone(o, 'sawtooth', 700, t, .5, .16, 90); hiss(o, t + .5, .5, .6, 900); [523, 392, 660, 311, 494].forEach((f, i) => tone(o, 'square', f, t + .5 + i * .09, .1, .09)); },
+    yay: (o, t) => [523, 659, 784, 1047].forEach((f, i) => tone(o, 'square', f, t + i * .11, .25, .09)),
+    boo: (o, t) => [330, 294, 262, 196].forEach((f, i) => tone(o, 'triangle', f, t + i * .2, .3, .2))
+  };
+  const sfx = n => { if (audio() && SFX[n]) SFX[n](ac.destination, ac.currentTime + .01); };
+  // Plays the whole song into one volume knob, so Stop and Mute work right away.
+  function song(v, d) {
+    if (!audio()) return null;
+    const out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination);
+    const t0 = ac.currentTime + .05, beat = d / 2, scale = [0, 3, 5, 7, 10, 12];
+    let seed = v.root * 97 + v.bpm;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 4; i++) tone(out, 'square', 1000, t0 + i * d / 4, .05, .08);
+    const tune = Array.from({ length: 8 }, () => rnd() < .7 ? scale[Math.floor(rnd() * 6)] : null), bass = [0, 0, -2, 3];
+    for (let b = 0; b < N * 2; b++) {
+      const t = t0 + d + b * beat, r = v.root + bass[Math.floor(b / 4) % 4];
+      tone(out, 'sine', 150, t, .16, .5, 45);
+      if (b % 2) hiss(out, t, .13, .3, 1900);
+      hiss(out, t + beat / 2, .05, .16, 7000);
+      [0, .5].forEach(k => tone(out, 'sawtooth', hz(r - (k ? 0 : 12)), t + k * beat, beat * .42, .1));
+      [0, 1].forEach(k => { const n = tune[(b * 2 + k) % 8]; if (n !== null) tone(out, 'square', hz(r + 24 + n), t + k * beat / 2, beat * .4, .045); });
+    }
+    return out;
+  }
+
+  /* ---------- Stage ---------- */
+  const stage = $('stage'), CROWD = ['👽', '🐸', '🐔', '👻', '🦄', '🐙', '🐵', '🤡', '🐷', '🦖'];
+  let crowd = [], bits = [], fxLayer, botLayer;
+  function buildStage(v) {
+    const props = Array.from(new Intl.Segmenter ? new Intl.Segmenter().segment(v.props) : v.props, s => s.segment || s);
+    const dark = ['#1b1b46', '#3b0d1f', '#33206b', '#5b3f8c'].includes(v.wall);
+    let tiles = '';
+    for (let i = 0; i <= 8; i++) tiles += `<path d="M${240 + (i - 4) * 50} 172L${240 + (i - 4) * 105} 270" stroke="#000" stroke-width="2" opacity=".13"/>`;
+    stage.innerHTML = `<rect x="-300" width="1080" height="270" fill="${v.wall}"/>
+      <g opacity="${dark ? .95 : .9}" font-size="38" text-anchor="middle"><text x="42" y="70">${props[0]}</text><text x="438" y="76">${props[1]}</text><text x="30" y="150" font-size="30">${props[2]}</text><text x="452" y="152" font-size="30">${props[3]}</text></g>
+      <g class="lights"><path d="M110 0L30 172H170Z" fill="#ff5cc8" opacity=".22"/><path d="M240 0L170 172H310Z" fill="#ffe95c" opacity=".25"/><path d="M370 0L310 172H450Z" fill="#5cf0ff" opacity=".24"/></g>
+      <g id="deck"><rect x="-300" y="172" width="1080" height="160" fill="${v.floor}"/><rect x="-300" y="172" width="1080" height="5" fill="#fff" opacity=".45"/>${tiles}</g>`;
+    botLayer = el('g'); fxLayer = el('g'); const cr = el('g');
+    crowd = CROWD.map((c, i) => { const t = el('text'); t.textContent = c; t.setAttribute('font-size', 32); t.setAttribute('x', 4 + i * 48); t.setAttribute('y', 268); cr.append(t); return t; });
+    stage.append(botLayer, cr, fxLayer);
+    bits = [];
+  }
+  function bit(text, x, y, o) {
+    if (bits.length > 60) return;
+    const t = el('text'); t.textContent = text; o = o || {};
+    t.setAttribute('font-size', o.size || 20); t.setAttribute('text-anchor', 'middle');
+    if (o.fill) { t.setAttribute('fill', o.fill); t.setAttribute('font-weight', 700); t.setAttribute('stroke', INK); t.setAttribute('stroke-width', 5); t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke-linejoin', 'round'); }
+    fxLayer.append(t);
+    bits.push({ t, x, y, vx: o.vx || 0, vy: o.vy === undefined ? -28 : o.vy, g: o.g || 0, life: o.life || 1.1, age: 0 });
+  }
+  function drawBits(dt) {
+    bits = bits.filter(b => {
+      b.age += dt; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.age >= b.life) { b.t.remove(); return false; }
+      b.t.setAttribute('x', b.x.toFixed(1)); b.t.setAttribute('y', b.y.toFixed(1));
+      b.t.setAttribute('opacity', Math.min(1, (b.life - b.age) * 4).toFixed(2));
+      return true;
+    });
+  }
+
+  /* ---------- The show ---------- */
+  let V = null, mode = 'solo', turn = 0, progs = [[], []], prog = [], sel = 0, trace = null, show = null, bots = [], raf = 0, lastT = 0;
+  const say = s => { $('mc').textContent = s; };
+  const tiltOf = lean => Math.max(-36, Math.min(36, lean * (V.limit ? 9 : 6)));
+
+  function setBots(solo) {
+    botLayer.innerHTML = '';
+    const mine = new Robot(lookOf(S.bot), solo ? 240 : 150);
+    bots = [mine];
+    if (!solo) bots.push(new Robot(mode === 'two' ? P2LOOK : rivalLook(V), 330));
+    bots.forEach(b => botLayer.append(b.g));
+  }
+  const P2LOOK = { head: 'cat', hat: 'party', c: '#fb923c', c2: '#ffedd5' };
+
+  function setScore(i, n, max) {
+    $('s' + (i + 1)).textContent = n;
+    $('b' + (i + 1)).style.width = Math.min(100, n / max * 100) + '%';
+  }
+
+  function start(practice) {
+    if (show || !prog.some(Boolean)) { if (!show) say('Your robot has no moves yet! Tap some moves first.'); return; }
+    const mine = simulate(mode === 'two' ? progs[0] : prog, V);
+    const acts = [mine];
+    if (mode === 'two') acts.push(simulate(progs[1], V));
+    else if (!practice) acts.push(rivalDance(V));
+    setBots(practice);
+    const d = 120 / V.bpm;
+    const max = Math.max(40, ...acts.map(a => a.score), V.t ? V.t[2] : 0);
+    setScore(0, 0, max); setScore(1, 0, max);
+    show = { practice, acts, d, max, t0: performance.now(), step: acts.map(() => -1), sum: acts.map(() => 0), from: acts.map(() => P({})), fallAt: acts.map(() => 0), hype: 0, shake: 0, end: 0, out: song(V, d) };
+    $('battle').classList.add('locked');
+    $('edit').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    $('tryBtn').hidden = $('goBtn').hidden = true; $('stopBtn').hidden = false;
+    say(practice ? 'Practice time! Nobody is watching. Except everybody.' : 'Three, two, one... DANCE!');
+    $('stageBox').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function beginStep(k, i) {
+    const a = show.acts[k], st = a.steps[i], b = bots[k], mine = mode === 'solo' && k === 0;
+    const from = Object.assign({}, b.last);
+    from.rot = ((from.rot + 180) % 360 + 360) % 360 - 180; from.hr = ((from.hr + 180) % 360 + 360) % 360 - 180;
+    show.from[k] = from; show.step[k] = i;
+    if (mine) document.querySelectorAll('.slot').forEach((s, j) => s.classList.toggle('now', j === i));
+    if ((k === 0 || mode === 'two') && show.out && ac) (SFX[st.id || 'none'])(show.out, ac.currentTime);
+    if (mine && !st.id) say('It just... stands there. Crickets.');
+  }
+  // Points land at the end of a step, once the robot is still standing.
+  function endStep(k, i) {
+    const st = show.acts[k].steps[i], b = bots[k];
+    if (!st || st.fell) return;
+    show.sum[k] += st.pts; setScore(k, show.sum[k], show.max);
+    if (st.pts) bit('+' + st.pts, b.x, 50, { vy: -16, fill: st.notes.includes('⭐x2') ? '#ffe14d' : '#fff', size: 26 });
+    if (st.notes.length) bit(st.notes.join(' '), b.x, 72, { vy: -16, fill: '#ffd0ea', size: 15 });
+    if (st.whoa) bit('WHOA! +5', b.x, 94, { vy: -16, fill: '#7bffb0', size: 18 });
+    show.hype = Math.min(1, st.pts / 30);
+    const mine = mode === 'two' || k === 0;
+    if (st.combo) {
+      bit(st.combo + '! +10', 240, 146, { vy: -8, fill: '#8df', size: 24, life: 1.6 });
+      if (mine && !S.combos.includes(st.combo)) { S.combos.push(st.combo); save(); say(`New secret combo: ${st.combo}! It's in your combo book.`); }
+      else if (mine) say(`${st.combo}! The crowd goes bananas!`);
+    } else if (mine && k === 0) {
+      if (st.whoa) say(pick(['It nearly fell! The crowd LOVES danger!', 'So wobbly! So brave!', 'Hold on to your bolts!']));
+      else if (st.notes.includes('⭐x2') && st.pts > 24) say(pick(['Double points! Big star move!', 'What a star step!']));
+      else if (st.notes.includes('Seen it!')) say('We saw that one already. Half points!');
+      else if (st.id && st.notes.includes('💖')) say(pick(['Ooh, the crowd loves that!', 'More of those, please!']));
+    }
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - lastT) / 1000 || 0); lastT = now;
+    if ($('battle').hidden) return;
+    const beatU = V ? (now / 1000 * V.bpm / 120) % 1 : 0;
+    crowd.forEach((c, i) => c.setAttribute('y', (268 - (show ? 5 + 12 * show.hype : 2) * Math.abs(sin(PI * 2 * beatU + i * 1.3))).toFixed(1)));
+    drawBits(dt);
+    if (!show) { bots.forEach((b, i) => { b.draw(DANCE.idle((beatU + i * .5) % 1), 0); }); return; }
+    const t = (now - show.t0) / 1000 - show.d;                       // the first bar is the count-in
+    show.hype *= Math.pow(.4, dt); show.shake *= Math.pow(.02, dt);
+    if (!calm) {
+      const jolt = show.shake > .1 ? sin(now / 18) * show.shake : 0;
+      stage.style.transform = jolt ? `translate(${(jolt * .6).toFixed(1)}px,${jolt.toFixed(1)}px)` : '';
+    }
+    let busy = false;
+    show.acts.forEach((a, k) => {
+      const b = bots[k], n = a.steps.length;
+      if (t < 0) { b.draw(DANCE.idle((t / show.d + 1) % 1), 0); busy = true; return; }
+      const i = Math.floor(t / show.d);
+      while (show.step[k] < Math.min(i, n)) {
+        if (show.step[k] >= 0) endStep(k, show.step[k]);
+        if (show.step[k] + 1 < n) beginStep(k, show.step[k] + 1); else show.step[k]++;
+      }
+      const j = show.step[k];
+      const st = a.steps[Math.min(j, n - 1)];
+      if (st.fell) {
+        const tf = t - (n - 1) * show.d - show.d * .55;
+        if (tf >= 0) {
+          if (!show.fallAt[k]) {
+            show.fallAt[k] = 1; if (show.out && ac) SFX.crash(show.out, ac.currentTime);
+            if (k === 0) say(pick(['Uh oh. UH OH. It is going down!', 'TIMBERRRR!', 'That robot needs a nap!'])); else say(mode === 'two' ? 'Player 2 is going down!' : `${V.n} is falling over! Ha!`);
+          }
+          if (tf > .55 && show.fallAt[k] === 1) {
+            show.fallAt[k] = 2; show.shake = 9;
+            for (const e of ['🔩', '⚙️', '💥', '🔩', '🧦']) bit(e, b.x + Math.sign(st.lean) * 60, 180, { vx: Math.random() * 160 - 80, vy: -150 - Math.random() * 80, g: 380, size: 22, life: 1.3 });
+          }
+          b.topple(tf, tiltOf(st.lean));
+          if (tf < 2.1) busy = true;
+          return;
+        }
+      }
+      if (j >= n) {                                                 // finished: big happy ending
+        const p = DANCE.pose(Math.min(1, (t - n * show.d) / show.d + .02));
+        b.face('yay'); b.draw(p, tiltOf(a.steps[n - 1].lean) * Math.max(0, 1 - (t - n * show.d) * 3));
+        if (t < (n + 1) * show.d) busy = true;
+        return;
+      }
+      busy = true;
+      const u = Math.min(1, t / show.d - j), prev = j ? a.steps[j - 1].lean : 0;
+      let p = DANCE[st.id || 'none'](u);
+      if (st.dir < 0) p = flipPose(p);
+      const w = Math.min(1, u / .14);
+      if (w < 1) { const f = show.from[k]; for (const q in p) p[q] = f[q] + (p[q] - f[q]) * w; }
+      const lean = prev + (st.lean - prev) * ease(u);
+      const risky = Math.abs(lean) >= (V.limit || 5) - 1;
+      b.face(risky ? 'eek' : st.id ? 'yay' : 'ok');
+      b.draw(p, tiltOf(lean) + (risky && !calm ? 2 * sin(now / 40) : 0));
+      if (st.id === 'toot' && u > .2 && u < .75 && Math.random() < dt * 22) bit('💨', b.x, FLOOR - 25, { vy: 50, vx: Math.random() * 60 - 30, life: .6 });
+      if (st.id === 'stomp' && (Math.abs(u - .5) < .03 || u > .97)) show.shake = 5;
+    });
+    const solo = mode === 'solo' && show.acts[0].fell && show.fallAt[0] === 2 && t > (show.acts[0].steps.length - .45) * show.d + 2.1;
+    if (!busy || solo) finish();
+  }
+
+  function stopShow() {
+    if (!show) return;
+    if (show.out && ac) { show.out.gain.setTargetAtTime(0, ac.currentTime, .05); const o = show.out; setTimeout(() => o.disconnect(), 400); }
+    show = null; stage.style.transform = ''; bots.forEach(b => b.face('ok'));
+    $('battle').classList.remove('locked');
+    $('goBtn').hidden = false; $('tryBtn').hidden = mode === 'two'; $('stopBtn').hidden = true;
+    renderEdit();
+  }
+
+  function finish() {
+    const { acts, practice, max } = show, me = acts[0];
+    if (mode === 'solo') trace = me.steps.map(s => ({ lean: s.lean, fell: s.fell, pts: s.pts }));
+    stopShow();
+    setScore(0, me.score, max);
+    if (acts[1]) setScore(1, acts[1].score, max);
+    if (mode === 'two') return twoResult(acts);
+    const why = me.fell ? `It fell on step ${me.steps.length}. It leaned too far ${me.steps[me.steps.length - 1].lean > 0 ? 'RIGHT ▶' : '◀ LEFT'}.` : '';
+    if (practice) {
+      sfx(me.fell ? 'boo' : 'yay');
+      say(me.fell ? why + ' Flip a move, or add a Pose before it.' : me.score >= V.t[0] ? `${me.score} points! That beats ${V.t[0]}. Go battle!` : `${me.score} points and still standing! You need ${V.t[0]} to win.`);
+      return;
+    }
+    const rivalFell = acts[1].fell;
+    const won = !me.fell && (me.score >= V.t[0] || rivalFell);
+    let html;
+    if (won) {
+      const stars = me.score >= V.t[2] ? 3 : me.score >= V.t[1] ? 2 : 1, first = !S.stars[V.id], before = total(), hadHats = Object.keys(HATS).filter(h => HATS[h].need <= before);
+      S.stars[V.id] = Math.max(S.stars[V.id] || 0, stars); S.best[V.id] = Math.max(S.best[V.id] || 0, me.score); save();
+      const prizes = [];
+      if (first) prizes.push(`New move: ${MOVES[V.gives].e} ${MOVES[V.gives].n}!`, `You also won their head. You can wear it!`);
+      Object.keys(HATS).filter(h => HATS[h].need <= total() && !hadHats.includes(h)).forEach(h => prizes.push(`New hat: ${HATS[h].n}!`));
+      const next = RIVALS[RIVALS.indexOf(V) + 1], champ = first && !next;
+      html = `<h2>${champ ? 'DANCE CHAMPION OF THE WORLD!' : 'YOU WIN!'}</h2><div class="bigst" aria-label="${stars} of 3 stars">${starRow(stars)}</div>
+        <p><b>${me.score}</b> points${rivalFell ? `, and ${V.n} fell over!` : ` beats ${acts[1].score}!`}</p><p>${V.n} says: "${V.win}"</p>
+        ${prizes.map(p => `<p class="prize">🎁 ${p}</p>`).join('')}${stars < 3 ? `<p>Get ${V.t[stars]} points for ${stars + 1} stars.</p>` : ''}
+        <div class="row">${next ? '<button class="btn go" data-a="next">Next rival</button>' : ''}<button class="btn" data-a="close">${stars < 3 ? 'Try for more stars' : 'Dance again'}</button><button class="btn" data-a="menu">Rivals</button></div>`;
+      sfx('yay'); party();
+      say(`${S.bot.name} wins!`);
+      openBox(html, { next: () => openRival(next), menu: showMenu });
+    } else {
+      html = me.fell ? `<h2>CLONK!</h2><p>${why}</p><p>Your steps show how far it leaned. Flip a move, or add a 🕺 Pose before the red step.</p>`
+        : `<h2>So close!</h2><p>You got <b>${me.score}</b>. ${V.n} got <b>${acts[1].score}</b>.</p><p>Tip: put your biggest moves on the ⭐ steps, and use moves this crowd loves.</p>`;
+      html += `<p>${V.n} says: "${V.lose}"</p><div class="row"><button class="btn go" data-a="close">🔧 Fix my robot</button></div>`;
+      sfx('boo'); say(me.fell ? why : `You need ${V.t[0]} points to win.`);
+      openBox(html);
+    }
+  }
+  function twoResult(a) {
+    const [x, y] = a;
+    let w = x.fell !== y.fell ? (x.fell ? 1 : 0) : x.fell && x.steps.length !== y.steps.length ? (x.steps.length > y.steps.length ? 0 : 1) : x.score === y.score ? -1 : x.score > y.score ? 0 : 1;
+    const how = x.fell && y.fell ? (w < 0 ? 'Both robots fell over at the same time!' : 'Both robots fell over! The one who lasted longer (or got more points) wins.') : x.fell || y.fell ? 'The other robot fell over!' : w < 0 ? 'Same points!' : 'What a dance!';
+    sfx('yay'); party(); say(w < 0 ? 'It is a tie!' : `Player ${w + 1} wins!`);
+    openBox(`<h2>${w < 0 ? "IT'S A TIE!" : `PLAYER ${w + 1} WINS!`}</h2><p>${how}</p><p>Player 1: <b>${x.score}</b> &nbsp; Player 2: <b>${y.score}</b></p>
+      <div class="row"><button class="btn go" data-a="again">Rematch</button><button class="btn" data-a="menu">Menu</button></div>`, { again: openTwo, menu: showMenu }, true);
+  }
+  function party() {
+    if (calm) return;
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('div'); s.className = 'confetti'; s.textContent = pick(['🔩', '⭐', '🎉', '🤖', '🪩', '🧦']);
+      s.style.left = Math.random() * 96 + 'vw'; s.style.animationDuration = 2 + Math.random() * 2 + 's'; s.style.animationDelay = Math.random() * .6 + 's';
+      document.body.append(s); setTimeout(() => s.remove(), 5000);
+    }
+  }
+
+  /* ---------- Programming ---------- */
+  const leanText = (id, f) => {
+    const l = MOVES[id].lean;
+    if (typeof l === 'number') { if (!l) return 'no lean'; const n = V.push ? V.push(l) : l; return f ? `◀ ${n}` : `${n} ▶`; }
+    return { x2: 'lean x2', swap: 'swaps', calm: 'steadies', zero: 'straight', copy: 'flips' }[l];
+  };
+  const HELP = { x2: 'Doubles your lean. Safe when standing straight!', swap: 'Sends your lean to the other side.', calm: 'Goes 3 steps back to straight.', zero: 'Stands up perfectly straight.', copy: 'Does the last move again, the other way.' };
+  const changed = i => { if (trace) trace = trace.slice(0, i); };
+  function keep() { if (mode === 'solo') { S.progs[V.id] = prog; save(); } }
+  function put(m) {
+    if (show) return;
+    changed(sel); prog[sel] = { m, f: false }; sfx('tap');
+    const l = MOVES[m].lean;
+    say(`${MOVES[m].n}: ${typeof l === 'number' ? (l ? 'tap its blue arrow to flip which way it leans.' : 'nice and safe, no leaning.') : HELP[l]}`);
+    const e = prog.indexOf(null, sel), e2 = e < 0 ? prog.indexOf(null) : e;
+    if (e2 >= 0) sel = e2;
+    keep(); renderEdit();
+  }
+  function renderEdit() {
+    const act = document.activeElement, focus = act && act.dataset ? act.dataset.k : null;
+    const box = $('slots'); box.innerHTML = '';
+    prog.forEach((it, i) => {
+      const d = document.createElement('div'), tr = trace && trace[i], star = V.star.includes(i);
+      d.className = 'slot' + (star ? ' star' : '') + (i === sel ? ' sel' : '') + (tr && tr.fell ? ' bad' : '');
+      const m = it && MOVES[it.m];
+      d.innerHTML = `<button type="button" class="main" data-k="s${i}" aria-pressed="${i === sel}" aria-label="Step ${i + 1}${star ? ', star step' : ''}: ${m ? m.n : 'empty'}"><span class="no">${star ? '⭐ ' : ''}${i + 1}</span><span class="em${m ? '' : ' none'}">${m ? m.e : '➕'}</span></button>`
+        + (m ? (typeof m.lean === 'number' && m.lean ? `<button type="button" class="flip" data-k="f${i}" aria-label="Flip step ${i + 1}, now leans ${it.f ? 'left' : 'right'}">${leanText(it.m, it.f)}</button>` : `<span class="fix">${leanText(it.m)}</span>`) : '')
+        + (tr ? `<span class="tr">${tr.fell ? 'FELL ' + (tr.lean > 0 ? '▶' : '◀') : tr.lean ? (tr.lean < 0 ? `◀ at ${-tr.lean}` : `at ${tr.lean} ▶`) : 'straight'}</span>` : '');
+      d.querySelector('.main').onclick = () => { if (!show) { sel = i; renderEdit(); } };
+      const f = d.querySelector('.flip');
+      if (f) f.onclick = () => { if (show) return; it.f = !it.f; changed(i); sfx('tap'); keep(); renderEdit(); };
+      d.draggable = !!it;
+      d.ondragstart = e => { if (show) return e.preventDefault(); e.dataTransfer.setData('text/plain', 'slot:' + i); };
+      d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
+      d.ondragleave = () => d.classList.remove('over');
+      d.ondrop = e => {
+        e.preventDefault(); d.classList.remove('over'); if (show) return;
+        const [k, x] = e.dataTransfer.getData('text/plain').split(':');
+        if (k === 'move' && MOVES[x] && canUse(x)) { sel = i; put(x); }
+        else if (k === 'slot' && prog[+x]) { swap(+x, i); }
+      };
+      box.append(d);
+    });
+    const grid = $('moves'); grid.innerHTML = '';
+    for (const id in MOVES) {
+      const m = MOVES[id], ok = canUse(id), b = document.createElement('button');
+      b.type = 'button'; b.className = 'move' + (ok && m.tag === V.loves ? ' love' : ''); b.disabled = !ok; b.dataset.k = 'm' + id;
+      const l = m.lean, pts = prog.some(p => p && p.m === id) ? Math.ceil(m.pts / 2) : m.pts;   // repeats score half
+      b.innerHTML = ok ? `<span class="em">${m.e}</span><b>${m.n}</b><small>${id === 'again' ? 'copies last' : pts + ' pts' + (m.tag === V.loves ? ' 💖' : '')}</small><small>${typeof l === 'number' && l ? 'leans ' + (V.push ? V.push(l) : l) : leanText(id)}</small>`
+        : `<span class="em">🔒</span><b>???</b><small>Beat ${RIVALS.find(r => r.gives === id).sh}</small>`;
+      b.onclick = () => put(id);
+      if (ok) { b.draggable = true; b.ondragstart = e => e.dataTransfer.setData('text/plain', 'move:' + id); }
+      grid.append(b);
+    }
+    $('leftBtn').disabled = !prog[sel] || sel === 0; $('rightBtn').disabled = !prog[sel] || sel === N - 1; $('delBtn').disabled = !prog[sel];
+    $('rndBtn').disabled = $('clrBtn').disabled = false;
+    if (focus) { const f = document.querySelector(`[data-k="${focus}"]`); if (f && !f.disabled) f.focus({ preventScroll: true }); }
+  }
+  const canUse = id => mode === 'two' || haveMove(id);
+  function swap(a, b) { [prog[a], prog[b]] = [prog[b], prog[a]]; changed(Math.min(a, b)); sel = b; sfx('tap'); keep(); renderEdit(); }
+  $('leftBtn').onclick = () => swap(sel, sel - 1);
+  $('rightBtn').onclick = () => swap(sel, sel + 1);
+  $('delBtn').onclick = () => { changed(sel); prog[sel] = null; keep(); renderEdit(); };
+  $('clrBtn').onclick = () => { prog.fill(null); trace = null; sel = 0; keep(); renderEdit(); };
+  $('rndBtn').onclick = () => {
+    const ids = Object.keys(MOVES).filter(canUse);
+    for (let i = 0; i < N; i++) prog[i] = { m: pick(i ? ids : ids.filter(x => x !== 'again')), f: Math.random() < .5 };
+    trace = null; sel = 0; sfx('tap'); keep(); renderEdit(); say('A surprise dance! Will it stay up? Who knows!');
+  };
+  $('tryBtn').onclick = () => start(true);
+  $('stopBtn').onclick = () => { stopShow(); setBots(mode === 'solo'); say('Stopped! Change your moves and try again.'); };
+  $('goBtn').onclick = () => {
+    if (mode === 'solo') return start(false);
+    if (!prog.some(Boolean)) return say('Your robot has no moves yet! Tap some moves first.');
+    if (turn === 0) {
+      openBox('<h2>Pass it to Player 2!</h2><p>Player 1, no telling. Player 2, no peeking at the moves.</p><div class="row"><button class="btn go" data-a="ok">I am Player 2</button></div>', { ok: () => twoTurn(1) }, true);
+      $('edit').style.visibility = 'hidden';
+    } else start(false);
+  };
+
+  function openStage(v) {
+    V = v; trace = null; sel = 0;
+    $('menu').hidden = true; $('battle').hidden = false;
+    buildStage(v); setScore(0, 0, 100); setScore(1, 0, 100);
+    $('facts').innerHTML = `<span>💖 Crowd loves <b>${TAGS[v.loves]}</b> moves (+5)</span><span>⭐ steps score double</span>` + (v.twist ? `<span>⚠️ ${v.twist}</span>` : '');
+    scrollTo(0, 0);
+  }
+  const cleanProg = p => Array.from({ length: N }, (_, i) => { const x = Array.isArray(p) && p[i]; return x && Object.hasOwn(MOVES, x.m) && canUse(x.m) ? { m: x.m, f: !!x.f } : null; });
+  function openRival(r) {
+    mode = 'solo'; prog = cleanProg(S.progs[r.id]);
+    openStage(r); setBots(false);
+    $('bTitle').textContent = `${r.n} in ${r.place.replace('The', 'the')}`;
+    $('n1').textContent = S.bot.name; $('n2').textContent = r.n;
+    $('s2').textContent = r.t[0]; $('b2').style.width = r.t[0] / r.t[2] * 100 + '%';
+    $('tryBtn').hidden = false; $('goBtn').textContent = '⚔️ BATTLE!';
+    say(`Get ${r.t[0]} points to beat ${r.n}. ${r.twist ? 'Watch out for the floor!' : 'Lean more than 5 and you fall over!'}`);
+    const e = prog.indexOf(null); if (e > 0) sel = e;
+    renderEdit();
+  }
+  function openTwo() {
+    mode = 'two'; progs = [Array(N).fill(null), Array(N).fill(null)];
+    TWO.loves = pick(Object.keys(TAGS)); TWO.star = pick([[3, 7], [2, 5, 7], [0, 4], [1, 4, 6]]);
+    openStage(TWO); setBots(false);
+    $('n1').textContent = 'Player 1'; $('n2').textContent = 'Player 2'; $('tryBtn').hidden = true;
+    twoTurn(0);
+  }
+  function twoTurn(k) {
+    turn = k; prog = progs[k]; sel = 0; trace = null; $('edit').style.visibility = '';
+    $('bTitle').textContent = `Player ${k + 1}, program your robot!`;
+    $('goBtn').textContent = k ? '⚔️ BATTLE!' : '✅ Done';
+    say(k ? 'Player 2, pick 8 moves. Beat that robot!' : 'Player 1, pick 8 moves. Lean more than 5 and you fall! No practice here.');
+    renderEdit(); scrollTo(0, 0);
+  }
+
+  /* ---------- Menu and pop-ups ---------- */
+  function showMenu() {
+    stopShow(); $('battle').hidden = true; $('menu').hidden = false; $('edit').style.visibility = '';
+    $('myBot').innerHTML = still(lookOf(S.bot), 'yay');
+    $('myName').textContent = S.bot.name;
+    $('myStars').textContent = `⭐ ${total()} of ${RIVALS.length * 3} stars` + (total() === RIVALS.length * 3 ? '. You are the greatest!' : '');
+    const g = $('rivals'); g.innerHTML = '';
+    RIVALS.forEach((r, i) => {
+      const open = i === 0 || S.stars[RIVALS[i - 1].id], b = document.createElement('button'), n = S.stars[r.id] || 0;
+      b.type = 'button'; b.className = 'rival'; b.disabled = !open; b.style.setProperty('--c', r.c);
+      b.innerHTML = `${still(rivalLook(r))}<b>${open ? r.n : '???'}</b><span>${open ? r.place : 'Beat the one before'}</span><span class="st" aria-label="${open ? n + ' of 3 stars' : 'Locked'}">${open ? starRow(n) : '🔒'}</span>`;
+      b.onclick = () => { sfx('tap'); openRival(r); if (!S.seen) { S.seen = true; save(); help(); } };
+      g.append(b);
+    });
+    scrollTo(0, 0);
+  }
+  let back = null, must = false;
+  function openBox(html, acts, forced) {
+    if ($('modal').hidden) back = document.activeElement;
+    must = !!forced; acts = acts || {};
+    $('box').innerHTML = html; $('modal').hidden = false; $('modal').scrollTop = 0;
+    $('box').querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { closeBox(); if (acts[b.dataset.a]) acts[b.dataset.a](); }; });
+    $('box').focus({ preventScroll: true });
+  }
+  function closeBox() { $('modal').hidden = true; if (back && back.isConnected && !back.disabled) back.focus({ preventScroll: true }); }
+  $('modal').onclick = e => { if (e.target === $('modal') && !must) closeBox(); };
+  document.addEventListener('keydown', e => {
+    if ($('modal').hidden) return;
+    if (e.key === 'Escape' && !must) closeBox();
+    if (e.key === 'Tab') {                                          // keep Tab inside the pop-up
+      const f = [...$('box').querySelectorAll('button:not(:disabled)')], i = f.indexOf(document.activeElement);
+      if (f.length) { e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    }
+  });
+  function help() {
+    openBox(`<h2>How to play</h2><ul>
+      <li><b>Tap moves</b> to fill the 8 steps. Your robot does them in order.</li>
+      <li><b>Watch the lean!</b> Many moves tip your robot over a bit. Lean more than 5 and CLONK.</li>
+      <li><b>Tap the blue arrow</b> on a step to make it lean the other way. Left and right cancel out.</li>
+      <li><b>⭐ steps</b> score double. 💖 moves get 5 extra. Doing the same move again only scores half.</li>
+      <li><b>Teeter on the very edge</b> (a lean of exactly 5) for a WHOA bonus.</li>
+      <li><b>Practice</b> as much as you like. It shows how far you leaned on each step.</li></ul>
+      <div class="row"><button class="btn go" data-a="close">Let's dance!</button></div>`);
+  }
+  function book() {
+    openBox(`<h2>Secret combos</h2><p>Some moves are extra good right after each other. Found ${COMBOS.filter(c => S.combos.includes(c[2])).length} of ${COMBOS.length}. Each one gives 10 points!</p>
+      ${COMBOS.map(c => { const f = S.combos.includes(c[2]); return `<div class="combo"><span>${MOVES[c[0]].e} then ${f ? MOVES[c[1]].e : '❓'}</span><b>${f ? c[2] : '???'}</b></div>`; }).join('')}
+      <div class="row"><button class="btn go" data-a="close">OK</button></div>`);
+  }
+  const NAME1 = ['Sir', 'Captain', 'Princess', 'DJ', 'Professor', 'Tiny', 'Big', 'Granny', 'Turbo', 'Mister', 'Lady', 'Disco'];
+  const NAME2 = ['Clanks-a-Lot', 'Wobblebolt', 'Beepface', 'Sparklenut', 'Rusty Pants', 'Noodle Arms', 'Boogie Bucket', 'Zapsocks', 'Tin Toes', 'Gizmo Cheese', 'McWobble', 'Bananabot'];
+  function shop() {
+    const headOk = h => !RIVALS.some(r => r.id === h) || S.stars[h];
+    const colOk = i => i < 7 || S.stars.blender;
+    const opt = (kind, k, on, ok, inner) => `<button type="button" data-t="${kind}" data-v="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}" ${ok ? '' : 'disabled'}>${inner}</button>`;
+    const L = lookOf(S.bot), top = $('modal').hidden ? 0 : $('modal').scrollTop, foc = document.activeElement.dataset;
+    const key = foc && foc.t ? `[data-t="${foc.t}"][data-v="${foc.v}"]` : null;
+    openBox(`<h2>Dress my robot</h2><div id="shopBot">${still(L, 'yay')}</div><p><b>${S.bot.name}</b> <button type="button" class="btn small" data-t="name" data-v="1">🎲 New name</button></p>
+      <h4>Head</h4><div class="opts">${Object.keys(HEADS).map(h => opt('head', h, S.bot.head === h, headOk(h), headOk(h) ? `<svg viewBox="-50 -66 100 72">${headSVG({ head: h, hat: 'none', c: L.c, c2: L.c2 })}</svg>${HEADS[h].n}` : '🔒<br>Beat a rival')).join('')}</div>
+      <h4>Hat</h4><div class="opts">${Object.keys(HATS).map(h => { const ok = HATS[h].need <= total(); return opt('hat', h, S.bot.hat === h, ok, ok ? (HATS[h].s ? `<svg viewBox="-44 -42 88 58">${HATS[h].s}</svg>` : '') + HATS[h].n : `🔒<br>${HATS[h].need} ⭐`); }).join('')}</div>
+      <h4>Color</h4><div class="opts">${COLS.map((c, i) => opt('col', i, S.bot.col === i, colOk(i), colOk(i) ? `<i style="background:${c[0]}"></i>` : '🔒<br>Win it all')).join('')}</div>
+      <div class="row"><button class="btn go" data-a="close">Looking good!</button></div>`);
+    $('modal').scrollTop = top;
+    $('box').querySelectorAll('[data-t="col"]').forEach((b, i) => b.setAttribute('aria-label', ['Blue', 'Pink', 'Green', 'Yellow', 'Purple', 'Red', 'Gray', 'Gold'][i]));
+    $('box').querySelectorAll('[data-t]').forEach(b => {
+      b.onclick = () => {
+        const t = b.dataset.t, x = b.dataset.v;
+        if (t === 'name') S.bot.name = pick(NAME1) + ' ' + pick(NAME2); else S.bot[t] = t === 'col' ? +x : x;
+        save(); sfx('tap'); shop();
+      };
+    });
+    if (key) { const b = $('box').querySelector(key); if (b) b.focus({ preventScroll: true }); }
+    $('myBot').innerHTML = still(lookOf(S.bot), 'yay'); $('myName').textContent = S.bot.name;
+  }
+  $('shopBtn').onclick = shop; $('bookBtn').onclick = book; $('helpBtn').onclick = help;
+  $('twoBtn').onclick = () => { sfx('tap'); openTwo(); };
+  $('quitBtn').onclick = showMenu;
+  function mute() { $('muteBtn').textContent = S.muted ? '🔇' : '🔊'; $('muteBtn').setAttribute('aria-label', S.muted ? 'Sound is off' : 'Sound is on'); }
+  $('muteBtn').onclick = () => { S.muted = !S.muted; save(); mute(); if (show && show.out) show.out.gain.value = S.muted ? 0 : .8; else sfx('tap'); };
+
+  mute(); showMenu(); raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
