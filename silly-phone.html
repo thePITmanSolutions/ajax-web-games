@@ -122,6 +122,11 @@
   .pads button { background: var(--c); color: #2b2350; border-radius: 22px; padding: 14px 0; font-size: 40px; } .pads small { display: block; font-size: 14px; font-weight: 700; } .pads button:active { transform: scale(.93); }
   .holes { grid-template-columns: repeat(4, 1fr); }
   .holes button { background: var(--bg2); border: 3px solid var(--line); border-radius: 50%; aspect-ratio: 1; font-size: 36px; padding: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .potato { max-width: 270px; margin: 0 auto; } .potato svg { display: block; width: 100%; max-height: 30vh; } .potato.gulp { animation: gulp .45s; }
+  @keyframes gulp { 30% { transform: scale(1.12, .86); } 65% { transform: scale(.93, 1.1); } }
+  .bulb { fill: #fff176; stroke: #b45309; stroke-width: 3; } .shut { display: none; } .plant.empty .eyes { display: none; } .plant.empty .shut { display: block; } .plant.empty .bulb { fill: #57534e; } .plant.empty svg { filter: brightness(.7); }
+  .gauge { position: relative; height: 32px; border-radius: 99px; background: var(--bg2); border: 3px solid var(--line); overflow: hidden; margin: 6px 0; } .gauge i { position: absolute; inset: 0 auto 0 0; transition: width .3s; } .gauge b { position: absolute; inset: 0; text-align: center; line-height: 26px; color: #2b2350; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+  .potSay { background: var(--pal); border-radius: 18px; padding: 9px 14px; margin: 8px 0 10px; text-align: center; font-weight: 700; font-size: 16px; min-height: 62px; display: grid; place-items: center; } .plant .pads button { padding: 7px 0; font-size: 32px; }
   .cap { text-align: center; font-size: 18px; font-weight: 700; margin: 10px 4px; } .shutter { display: block; margin: 12px auto; background: #ffcf33; color: #2b2350; font-weight: 700; font-size: 19px; border-radius: 999px; padding: 12px 28px; box-shadow: 0 4px 0 #c4951a; }
   .photo { position: relative; aspect-ratio: 1; max-height: 50vh; margin: 0 auto; border: 10px solid #fff; border-bottom-width: 34px; border-radius: 6px; box-shadow: 0 5px 16px rgba(0,0,0,.3); overflow: hidden; } .photo i { position: absolute; font-style: normal; line-height: 1; } .photo .bg { font-size: 130px; opacity: .55; right: 6%; top: 4%; } .photo .who { font-size: 120px; left: 12%; bottom: 10%; } .photo .prop { font-size: 80px; right: 12%; bottom: 8%; }
   #banner small.wrap { white-space: normal; }
@@ -132,7 +137,7 @@
   @keyframes fall { to { transform: translateY(108vh) rotate(720deg); } }
   @media (max-width: 480px) { #phone { width: 100vw; height: calc(var(--h) - 48px); border-radius: 26px 26px 0 0; padding: 6px 6px 0; } #screen { border-radius: 21px 21px 0 0; } }
   @media (max-height: 760px) { .clock { font-size: 40px; margin-top: 1%; } .date { margin: 2px 0 8px; } .insideBtn { margin-bottom: 10px; } .app b { width: 58px; height: 58px; font-size: 31px; } .app { font-size: 13px; } .apps { gap: 9px 8px; } }
-  @media (prefers-reduced-motion: reduce) { .msg.new, #banner, #phone.shake, .typing i { animation: none; } #phone { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .msg.new, #banner, #phone.shake, .typing i, .potato.gulp { animation: none; } #phone { transition: none; } }
 </style>
 </head>
 <body>
@@ -690,6 +695,55 @@
     });
   }
 
+  /* ---------- Potato Power ----------
+     One giant potato runs the phone. It slowly loses charge while you play. At 0% the town goes dark; at 100% it throws a disco. */
+  const DRAIN_MS = 6000, DISCO_S = 25;
+  const FOODS = [['🥣', 'gravy'], ['🧈', 'butter'], ['🧀', 'cheese'], ['🍦', 'ice cream'], ['🌶️', 'a hot pepper'], ['🧦', 'an old sock']];
+  const YUM = ['YUM! That is the good stuff!', 'Mmm! My wires are tingling!', 'BZZZ-licious!', 'I feel so ZAPPY!', 'More power! More snacks!'];
+  const MEH = ['Hmm. Not what I asked for, but I am a potato, not a picky potato.', 'I will eat it, but I will make a face.', 'Crunchy. Why was it crunchy?', 'That one goes to my left bump.'];
+  let crave = FOODS[0], potatoSays = '';
+  function battery() { $('batt').textContent = `📶 ${store.power ? '🥔' : '🪫'} ${store.power}%`; }
+  function charge(n) {
+    const was = store.power; store.power = Math.max(0, Math.min(100, was + n)); battery(); persist();
+    if (was < 100 && store.power === 100) { town.disco = DISCO_S; confetti(90); snd.star(); }
+    return store.power;
+  }
+  setInterval(() => {
+    if (document.hidden || !store.power || town.disco > 0) return;
+    charge(-1);
+    if (cur.app === 'plant') plantLook();
+    else if (store.power === 20) phoneSays('🥔', 'The potato battery is hungry! Go inside and feed it at Potato Power.');
+    else if (!store.power) phoneSays('🪫', inside ? 'LIGHTS OUT! Follow the potato arrow and feed the battery!' : 'The potato ran out! It is very dark inside your phone.');
+  }, DRAIN_MS);
+  function newCrave() { crave = pick(FOODS, 'crave'); }
+  function plantScreen() {
+    const s = el('div', 'scroll plant'), say = el('p', 'potSay'), art = el('div', 'potato'), g = el('div', 'gauge'), foods = el('div', 'pads');
+    art.innerHTML = '<svg viewBox="0 0 220 180" aria-hidden="true"><path d="M20 60h30M170 60h30M20 120h30M170 120h30" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/><circle cx="16" cy="60" r="11" class="bulb"/><circle cx="204" cy="60" r="11" class="bulb"/><circle cx="16" cy="120" r="11" class="bulb"/><circle cx="204" cy="120" r="11" class="bulb"/><path d="M62 38C92 6 146 14 168 50s14 96-26 114-88 6-102-32 0-70 22-94z" fill="#c98f4e" stroke="#7a4e22" stroke-width="5"/><g fill="#a87035"><ellipse cx="74" cy="60" rx="7" ry="4"/><ellipse cx="148" cy="140" rx="8" ry="5"/><ellipse cx="80" cy="142" rx="6" ry="4"/></g><g class="eyes"><circle cx="88" cy="82" r="15" fill="#fff"/><circle cx="128" cy="82" r="15" fill="#fff"/><circle cx="90" cy="84" r="7" fill="#2b2350"/><circle cx="126" cy="84" r="7" fill="#2b2350"/></g><path class="shut" d="M75 84q13 9 26 0M115 84q13 9 26 0" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/><path class="mouth" fill="#7f1d1d" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/></svg>';
+    g.append(el('i'), el('b')); g.setAttribute('role', 'meter'); g.setAttribute('aria-label', 'Potato battery'); g.setAttribute('aria-valuemin', 0); g.setAttribute('aria-valuemax', 100);
+    say.setAttribute('aria-live', 'polite');
+    FOODS.forEach((f, k) => {
+      const b = el('button', '', f[0]); b.style.setProperty('--c', `hsl(${k * 55 + 20} 85% 80%)`); b.append(el('small', '', f[1].replace(/^an? /, '')));
+      b.onclick = () => {
+        const right = f === crave;
+        if (right) { charge(12); potatoSays = pick(YUM, 'yum'); beep([[300, 0, .12, 2], [500, .1, .2, 2]], 'square'); newCrave(); }
+        else if (f[1] === 'an old sock') { charge(-4); potatoSays = 'BLEH! A SOCK?! *BUUURP*'; beep(NOISES[1][2], 'square'); }
+        else { charge(3); potatoSays = pick(MEH, 'meh'); beep([[220, 0, .15, .8]], 'triangle'); }
+        art.classList.remove('gulp'); void art.offsetWidth; art.classList.add('gulp'); plantLook();
+      };
+      foods.append(b);
+    });
+    s.append(art, g, say, foods, el('p', 'note', 'Feed the potato what it asks for. If it runs out, the whole town goes dark. Fill it to 100% for a surprise!'));
+    potatoSays = store.power ? 'Oh! A visitor! I am the potato that runs your phone.' : 'So... sleepy... need... snacks...';
+    view.append(bar('Potato Power', 'home'), s); plantLook();
+  }
+  function plantLook() {
+    const s = document.querySelector('.plant'); if (!s) return;
+    const n = store.power, g = s.querySelector('.gauge');
+    s.classList.toggle('empty', !n); g.setAttribute('aria-valuenow', n); g.firstChild.style.width = n + '%'; g.firstChild.style.background = n < 20 ? '#ef4444' : n < 60 ? '#f59e0b' : '#22c55e'; g.lastChild.textContent = '⚡ ' + n + '%';
+    s.querySelector('.mouth').setAttribute('d', n > 60 ? 'M84 108q24 34 48 0z' : n > 19 ? 'M90 116h36' : 'M88 124q20-20 40 0');
+    s.querySelector('.potSay').textContent = n === 100 ? 'I AM SUPERCHARGED! Quick, go look at the town! 🪩' : `${potatoSays} I want ${crave[1]}!`;
+  }
+
   /* ---------- how each emoji acts ----------
      f = the person, dt = seconds, d = distance to the player. Set f.go (walk speed), f.rot, f.dy, f.dx, f.big, f.see. */
   const puff = (f, e, o = {}) => { if (town.bits.length < 170) town.bits.push({ x: f.x + (o.x || 0), y: f.y - 46 + (o.y || 0), vx: (Math.random() - .5) * (o.s || 40), vy: o.vy ?? -40, g: o.g || 0, e, size: o.size || 18, life: o.life || 1.3, max: o.life || 1.3 }); };
@@ -750,10 +804,12 @@
     if (b.app) { snd.tap(); b.app.run(); }
     else if (b.pal && open(b.pal)) go('chat', b.pal.id, true);
     else if (b.pal) phoneSays('🔒', `Knock knock... nobody answers. Find ${b.pal.need} stars first!`);
-    else { phoneSays('🥔', 'BZZZT! This potato powers your whole phone. Please do not mash it.'); town.quake = 9; beep([[90, 0, .5, .6]], 'sawtooth'); }
+    else { beep([[90, 0, .5, .6]], 'sawtooth'); go('plant'); }
   }
 
   function stepTown(dt) {
+    const step = dt;
+    town.disco = Math.max(0, (town.disco || 0) - dt);
     const m = town.me, k = town.keys;
     let vx = (k.right ? 1 : 0) - (k.left ? 1 : 0), vy = (k.down ? 1 : 0) - (k.up ? 1 : 0), v = 200;
     if (vx || vy) { town.path = []; town.goal = null; }
@@ -774,6 +830,7 @@
     } else m.step = 0;
 
     town.people.forEach(f => {
+      const dt = town.disco > 0 ? step * 1.8 : step; // everyone dances faster at the disco
       f.t += dt; f.rot = f.dx = f.dy = f.chase = 0; f.big = f.see = 1; f.go = 0; f.walk = false;
       const d = Math.hypot(f.x - m.x, f.y - m.y); ACTS[f.p.id](f, dt, d);
       if (f.home) { f.step = f.walk ? f.step + dt * 12 : 0; return; }
@@ -846,6 +903,22 @@
       c.font = '26px sans-serif'; c.fillStyle = '#000'; SKY.forEach(p => { p.y += p.s * dt * (sky.fast || 1); if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); } p.r += dt; c.save(); c.translate(p.x * w, p.y * h); c.rotate(p.r); c.fillText(sky.fall, 0, 0); c.restore(); });
     }
     if (store.tog.dark) { c.fillStyle = 'rgba(12,8,60,.38)'; c.fillRect(0, 0, w, h); }
+    if (town.disco > 0) {
+      const hue = performance.now() / 12 % 360; c.fillStyle = `hsla(${hue},95%,55%,.24)`; c.fillRect(0, 0, w, h); // colors drift slowly, no flashing
+      c.font = '54px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText('🪩', w / 2, 104);
+    }
+    if (!store.power) lightsOut(c, w, h, cx, cy);
+  }
+  function lightsOut(c, w, h, cx, cy) {
+    const m = town.me, x = m.x - cx, y = m.y - cy - 25, g = c.createRadialGradient(x, y, 45, x, y, 165);
+    g.addColorStop(0, 'rgba(4,3,24,0)'); g.addColorStop(1, 'rgba(4,3,24,.94)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.font = '20px sans-serif';
+    town.people.forEach(f => { if (Math.hypot(f.x - m.x, f.y - m.y) > 120) c.fillText('👀', f.x - cx, f.y - cy - 46); });
+    // a potato arrow shows the way to the power plant
+    const b = town.blocks.find(k => k.id === 'plant'), a = Math.atan2(b.doorY - m.y, b.cx - m.x);
+    if (Math.hypot(b.cx - m.x, b.doorY - m.y) < 110) return;
+    c.save(); c.translate(x + Math.cos(a) * 92, y + Math.sin(a) * 92); c.font = '32px sans-serif'; c.fillText('🥔', 0, 0); c.rotate(a);
+    c.fillStyle = '#ffcf33'; c.beginPath(); c.moveTo(40, 0); c.lineTo(23, -11); c.lineTo(23, 11); c.fill(); c.restore();
   }
   function talkBubble(c, f, cx, vw) {
     c.font = '700 14px "Comic Sans MS", system-ui, sans-serif'; const lines = []; let l = '';
@@ -899,7 +972,7 @@
   window.addEventListener('blur', () => { town.keys = {}; });
 
   /* ---------- saving ---------- */
-  const store = { chats: {}, stars: {}, unread: {}, tog: {}, met: {}, wall: 0, weather: 0, face: 0, best: 0 };
+  const store = { chats: {}, stars: {}, unread: {}, tog: {}, met: {}, wall: 0, weather: 0, face: 0, best: 0, power: 97 };
   TOGGLES.forEach(t => { store.tog[t.id] = t.def; });
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -914,6 +987,7 @@
       });
       if (WEATHER[s.weather]) store.weather = s.weather;
       if (FACES[s.face]) store.face = s.face;
+      if (s.power >= 0 && s.power <= 100) store.power = Math.round(s.power);
       if (s.best > 0) store.best = s.best | 0;
       if (WALLS[s.wall] && WALLS[s.wall].need <= stars()) store.wall = s.wall;
     }
@@ -947,6 +1021,7 @@
 
   const SCREENS = {
     town: townScreen,
+    plant: plantScreen,
     ...MORE,
     home() {
       const n = Object.values(store.unread).reduce((a, b) => a + b, 0), d = new Date();
@@ -1054,7 +1129,7 @@
     if (n === 0) { ph.classList.add('shake'); say('HEY! It says do NOT press!'); }
     else if (n === 1) { say('Now look what you did!'); ph.classList.add('flip'); setTimeout(() => ph.classList.remove('flip'), 2600); }
     else if (n === 2) { say('You broke the confetti pipe!'); confetti(110); }
-    else if (n === 3) { say('The potato battery is out of gravy!'); $('batt').textContent = '📶 🥔 -4%'; setTimeout(() => { $('batt').textContent = '📶 🥔 97%'; }, 6000); }
+    else if (n === 3) { say('The potato battery is out of gravy!'); $('batt').textContent = '📶 🥔 -4%'; setTimeout(() => { battery(); }, 6000); }
     else { ph.classList.add('shake'); say('Okay fine. You are the button champion.'); confetti(40); snd.star(); }
   }
 
@@ -1068,7 +1143,7 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && cur.app === 'chat') { delete store.unread[cur.id]; persist(); render(); } });
   $('homeBar').onclick = () => { snd.tap(); go('home'); };
-  look(); render(); checkAI();
+  battery(); look(); render(); checkAI();
 })();
 </script>
 </body>
