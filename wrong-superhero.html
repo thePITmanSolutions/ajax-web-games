@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js): Google Analytics 4. Google signals and ad personalization are off (kids' site). -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKE80DYV4C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // No ad cookies or ad personalization (kids' site); analytics still counts visits.
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-LKE80DYV4C', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wrong Superhero</title>
+<style>
+  :root { --ink:#1f1b3a; --red:#e63946; --yel:#ffd23f; --blu:#3a86ff; --paper:#fffaf0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; color: var(--ink); position: relative; padding-top: 56px; overflow-x: hidden;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", system-ui, sans-serif;
+    background: radial-gradient(rgba(230,57,70,.16) 22%, transparent 24%) 0 0/18px 18px, linear-gradient(170deg, #ffe066, #ffb84d 55%, #ff8f6b);
+    -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 10px 40px; text-align: center; }
+  h1 { margin: 0; font-size: clamp(32px, 9vw, 58px); line-height: 1.05; color: #fff; -webkit-text-stroke: 2px var(--ink);
+    text-shadow: 4px 4px 0 var(--red), 7px 7px 0 var(--ink); transform: rotate(-2deg); letter-spacing: 1px; }
+  .sub { margin: 14px 0 6px; font-size: 17px; font-weight: 700; }
+  .btn { border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-weight: 700; font-size: 17px; padding: 9px 16px; min-height: 44px;
+    box-shadow: 0 4px 0 var(--ink); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.yel { background: var(--yel); }
+  .btn.blu { background: #2667d8; color: #fff; }
+  .btn:focus-visible, .thing:focus-visible, .mcard:focus-visible, .sw:focus-visible { outline: 4px dashed var(--blu); outline-offset: 3px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* home */
+  .heroBox { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 14px; }
+  .heroBox svg { width: 118px; height: 160px; flex: none; }
+  .heroCard { background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; padding: 12px 14px; box-shadow: 0 6px 0 var(--ink); text-align: left; max-width: 350px; }
+  .heroCard b { display: block; font-size: 21px; line-height: 1.15; }
+  .heroCard p { margin: 4px 0 10px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 18px; }
+  .mcard { border: 4px solid var(--ink); background: var(--paper); border-radius: 16px; padding: 10px 8px; box-shadow: 0 6px 0 var(--ink); display: flex; flex-direction: column; align-items: center; }
+  .mcard:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
+  .mcard .big { font-size: 46px; line-height: 1.15; }
+  .mcard .t { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .mcard .st { font-size: 17px; margin-top: auto; padding-top: 5px; letter-spacing: 1px; }
+  .mcard .st i { font-style: normal; filter: grayscale(1); opacity: .3; }
+  .mcard:disabled { background: #e9dfd0; cursor: default; box-shadow: 0 3px 0 var(--ink); opacity: .75; }
+
+  /* mission */
+  .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .power { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 5px 10px; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .power span { font-size: 28px; line-height: 1; }
+  .stage { position: relative; width: min(100%, 112vh - 320px, 720px); min-width: min(100%, 330px); aspect-ratio: 6 / 5; margin: 0 auto; border: 5px solid var(--ink); border-radius: 20px; overflow: hidden;
+    background: #bde0fe; container-type: inline-size; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .stage > .bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .thing { position: absolute; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; line-height: 1;
+    transition: left .7s cubic-bezier(.5,.1,.4,1.15), top .7s cubic-bezier(.5,.1,.4,1.15), opacity .4s; border-radius: 16px; min-width: 40px; min-height: 40px; }
+  .thing .em { display: block; transition: transform .3s; }
+  .thing:hover:not([data-dead]) .em { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #fff); }
+  .thing[data-dead] { pointer-events: none; }
+  .thing .lb { position: absolute; top: 100%; left: 50%; transform: translate(-50%, -4px); white-space: nowrap; background: rgba(255,250,240,.94); border: 2px solid var(--ink); border-radius: 999px;
+    font-size: max(11px, 2.35cqw); font-weight: 700; padding: 1px 6px; line-height: 1.25; pointer-events: none; z-index: 2; color: var(--ink); }
+  .thing .bd { position: absolute; right: -14%; top: -14%; font-size: .5em; pointer-events: none; }
+  .thing .mo { position: absolute; left: 50%; top: 62%; width: 64%; transform: translate(-50%, -50%); pointer-events: none; }
+  .hero { position: absolute; width: 14%; transform: translate(-50%, -50%); transition: left .5s, top .5s, opacity .6s; pointer-events: none; z-index: 5; }
+  .hero svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .hero.pow svg { animation: pow .45s; }
+  .hero.stone { filter: grayscale(1) contrast(1.1); }
+  @keyframes pow { 0%,100% { transform: none; } 40% { transform: scale(1.2, .9) rotate(-8deg); } 70% { transform: scale(.92, 1.15); } }
+  .shot { position: absolute; z-index: 8; transform: translate(-50%, -50%); pointer-events: none; font-size: 8cqw; transition: left .42s linear, top .42s cubic-bezier(.3,-.7,.7,1), transform .42s; }
+  .boom { position: absolute; z-index: 9; transform: translate(-50%, -50%) rotate(-10deg); pointer-events: none; font-weight: 700; font-size: 8cqw; color: var(--yel); -webkit-text-stroke: 1.5px var(--ink); text-shadow: 3px 3px 0 var(--red); animation: boom .9s forwards; white-space: nowrap; }
+  @keyframes boom { 0% { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1.2; } 75% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+  .a-wob .em { animation: wob 1.3s ease-in-out infinite; } @keyframes wob { 0%,100% { transform: rotate(-4deg) scaleY(1); } 50% { transform: rotate(4deg) scaleY(.94); } }
+  .a-spin .em { animation: spin 1.1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+  .a-bob .em { animation: bob 1.8s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-9%); } }
+  .a-dance .em { animation: dance .6s ease-in-out infinite; } @keyframes dance { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg) translateY(-8%); } }
+  .a-tilt .em { transform: rotate(80deg); }
+  .thing.jolt { animation: jolt .5s; } @keyframes jolt { 20% { translate: -6px 0; } 40% { translate: 6px -5px; } 60% { translate: -5px 0; } 80% { translate: 4px 0; } }
+  .talk { width: min(100%, 720px); margin: 10px auto 0; background: #fff; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 14px; min-height: 92px;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1.35; font-weight: 700; }
+  .talk.oops { background: #fff0c2; } .talk.good { background: #dcfce0; } .talk.hint { background: #dbeafe; }
+  .tools { margin-top: 12px; align-items: center; }
+  .tools .btn { font-size: 15px; padding: 6px 12px; }
+  .oc { font-weight: 700; font-size: 15px; background: rgba(255,250,240,.9); border-radius: 999px; padding: 6px 12px; }
+  .tray { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
+  .tray button { border: 3px solid var(--ink); background: #fff; border-radius: 12px; font-size: 12px; font-weight: 700; padding: 3px 0; flex: 1 1 0; min-width: 0; max-width: 80px; min-height: 52px; line-height: 1.15; }
+  .tray button b { display: block; font-size: 24px; line-height: 1.1; }
+  .tray button.on { background: var(--yel); box-shadow: 0 0 0 3px var(--red); }
+  .pad { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .pad .btn { font-size: 22px; min-width: 60px; padding: 4px; }
+
+  /* modal */
+  .modal { position: fixed; inset: 0; z-index: 2000; background: rgba(31,27,58,.6); display: flex; padding: 14px; overflow: auto; }
+  .box { margin: auto; background: var(--paper); border: 5px solid var(--ink); border-radius: 22px; box-shadow: 0 8px 0 var(--ink); max-width: 460px; width: 100%; padding: 18px 16px; text-align: center; animation: pop .3s; }
+  @keyframes pop { from { transform: scale(.7) rotate(-4deg); opacity: 0; } }
+  .box h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.15; }
+  .box p { margin: 6px 0 12px; font-size: 17px; line-height: 1.35; }
+  .capsule { font-size: 76px; line-height: 1.15; background: repeating-conic-gradient(var(--yel) 0 15deg, #ffb703 15deg 30deg); border: 4px solid var(--ink); border-radius: 18px; padding: 10px; margin: 8px 0; }
+  .paper { border-radius: 4px; font-family: Georgia, "Times New Roman", serif; }
+  .paper .mast { border-block: 4px double var(--ink); font-size: 29px; font-weight: 700; padding: 3px; letter-spacing: 1px; }
+  .paper h2 { font-size: 27px; margin: 10px 0 6px; }
+  .paper .photo { border: 3px solid var(--ink); background: #ffe9a8; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 60px; padding: 6px; }
+  .paper .photo svg { width: 84px; height: 112px; }
+  .paper .stars { font-family: "Comic Sans MS", system-ui, sans-serif; text-align: left; font-size: 16px; font-weight: 700; margin: 8px auto; max-width: 330px; }
+  .paper .stars div { padding: 2px 0; } .paper .stars .no { opacity: .55; }
+  .sws { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 12px; }
+  .sw { width: 44px; height: 44px; border-radius: 12px; border: 3px solid var(--ink); font-size: 23px; line-height: 1; padding: 0; background: #fff; }
+  .sw.on { box-shadow: 0 0 0 4px var(--blu); }
+  .sw:disabled { opacity: .6; font-size: 12px; font-weight: 700; cursor: default; }
+  .lab { font-weight: 700; font-size: 15px; }
+
+  /* hero shift */
+  .scene { border: 5px solid var(--ink); border-radius: 20px; padding: 14px 10px 12px; background: linear-gradient(#bde0fe, #e0fbfc 62%, #90be6d 63%); display: flex; justify-content: space-around; align-items: flex-end; min-height: 170px; overflow: hidden; }
+  .scene svg { width: 88px; height: 120px; } .scene .bad { font-size: 84px; line-height: 1.1; }
+  .scene .bad.sad { filter: grayscale(.5); } .scene .bad.saved { animation: dance .6s infinite; }
+  .plans { display: grid; gap: 10px; margin-top: 12px; }
+  .plans .btn { text-align: left; font-size: 16px; }
+
+  .confetti { position: fixed; top: -30px; font-size: 26px; pointer-events: none; z-index: 2100; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(112vh) rotate(720deg); } }
+  .mute { position: absolute; top: 8px; right: 10px; z-index: 1000; border: none; border-radius: 999px; background: #fff; padding: 6px 12px; min-height: 40px; font-size: 18px; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+  .gameroom-back { position: absolute; top: 10px; left: 10px; z-index: 1000; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    background: #7b61ff; color: #fff !important; text-decoration: none; font: 700 14px/1.2 system-ui, -apple-system, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+  .gameroom-back:hover, .gameroom-back:focus-visible { background: #9580ff; outline: none; transform: translateY(-1px); }
+  @media (max-width: 480px) { .talk { font-size: 16px; } .grid { grid-template-columns: 1fr 1fr; gap: 11px; } }
+  @media (prefers-reduced-motion: reduce) { .thing .em, .scene .bad, .confetti, .box { animation: none !important; } .confetti { display: none; } }
+</style>
+</head>
+<body>
+<a class="gameroom-back" href="index.html" title="Back to the Game Room">← 🎮 Game Room</a>
+<button class="mute" id="mute" type="button" aria-label="Sound on or off">🔊</button>
+<div class="wrap">
+  <section id="home"></section>
+  <section id="play" class="hidden">
+    <div class="bar"><button class="btn" id="exit" type="button" aria-label="Back to missions">🏠</button><div class="power" id="power"></div></div>
+    <div class="stage" id="stage"></div>
+    <div class="talk" id="talk" role="status" aria-live="polite"></div>
+    <div class="tray hidden" id="tray"></div>
+    <div class="pad hidden" id="pad">
+      <button class="btn" type="button" data-d="left" aria-label="Zoom left">⬅️</button><button class="btn" type="button" data-d="up" aria-label="Zoom up">⬆️</button>
+      <button class="btn" type="button" data-d="down" aria-label="Zoom down">⬇️</button><button class="btn" type="button" data-d="right" aria-label="Zoom right">➡️</button></div>
+    <div class="row tools"><button class="btn yel" id="hint" type="button">💡 Hint</button><span class="oc" id="oc"></span><button class="btn" id="redo" type="button">🔄 Restart</button></div>
+  </section>
+  <section id="shift" class="hidden"></section>
+</div>
+<div id="modals"></div>
+<script>
+(function () {
+  'use strict';
+  /* ---------- MISSIONS ----------
+     Each mission is pure data + logic, so every puzzle can be checked by a solver:
+       start       the state at the beginning
+       view(s)     what is on the stage for state s (600 x 500 stage units)
+       tap(s,id)   what happens when the power is used on a thing. Returns
+                   { oops:'key' | win:true, steps:[[statePatch, text, sound, thingToShake], ...] }
+       hint(s)     help for state s, or 'solve' to look up the next best move  */
+  const T = (id, e, name, x, y, size, o) => Object.assign({ id, e, name, x, y, size }, o);
+  const go = (...steps) => ({ steps });
+  const oops = (key, ...steps) => ({ oops: key, steps });
+  const win = (...steps) => ({ win: true, steps });
+
+  const MISSIONS = [
+  { id: 'spoon', icon: '🥄', title: 'The Giant Jelly', power: 'I can summon ONE spoon.', rule: 'Only one! If you summon it somewhere else, the old one vanishes.',
+    word: 'SPOON!', bg: 'town', photo: '🐻🍮',
+    intro: 'A GIANT WOBBLY JELLY is wobbling towards town! Tap anything to summon your spoon there.',
+    news: 'BEAR EATS DISASTER', quote: '“Lovely manners,” says the Mayor. “He even used a spoon.”',
+    start: { bear: 'zzz', spoon: null, jelly: 1 },
+    view: s => ({ things: [
+      T('jelly', '🍮', 'Giant Jelly', 455, 335, s.jelly ? 170 : 40, { a: s.jelly ? 'wob' : '' }),
+      T('bear', '🐻', s.bear === 'zzz' ? 'Sleepy Bear' : 'Hungry Bear', s.bear === 'full' ? 350 : 215, s.bear === 'full' ? 350 : 345, 92, { bd: s.bear === 'zzz' ? '💤' : s.bear === 'up' ? '🍽️' : '😋' }),
+      T('bell', '🔔', 'Town Bell', 300, 120, 74), T('tree', '🌳', 'Tree', 120, 215, 100), T('mayor', '🤵', 'The Mayor', 330, 445, 66),
+      ...(s.spoon ? [T('sp', '🥄', '', { jelly: 455, bear: 255, bell: 345, tree: 165, mayor: 370 }[s.spoon], { jelly: 270, bear: 350, bell: 140, tree: 230, mayor: 440 }[s.spoon], 44, { dead: 1 })] : []) ] }),
+    tap: (s, id) => ({
+      jelly: () => oops('jelly', [{ spoon: 'jelly' }, 'You poke the jelly with a spoon. It goes BLOOP and wobbles even harder. It thinks this is a game!', 'boing', 'jelly']),
+      tree: () => oops('tree', [{ spoon: 'tree' }, 'The tree is now holding a spoon. The tree has never been so happy. The jelly has not noticed.', 'pop', 'tree']),
+      mayor: () => oops('mayor', [{ spoon: 'mayor' }, '“Thank you!” says the Mayor, and stirs some tea. “Now, about that jelly…”', 'ding', 'mayor']),
+      bell: () => s.bear === 'zzz' ? go([{ spoon: 'bell' }, 'CLAAAANG! Your spoon whacks the bell!', 'clang', 'bell'], [{ bear: 'up' }, 'The bear wakes up. “Is it lunch? I am SO hungry. But I have good manners. I never eat with my paws.”', 'growl', 'bear'])
+        : oops('bell2', [{ spoon: 'bell' }, 'CLANG! “I am already awake,” says the bear. “Awake and HUNGRY. With nothing to eat WITH.”', 'clang', 'bear']),
+      bear: () => s.bear === 'zzz' ? oops('snug', [{ spoon: 'bear' }, 'The sleeping bear cuddles the spoon like a teddy. Adorable! Still asleep, though.', 'snore', 'bear'])
+        : win([{ spoon: 'bear' }, '“A SPOON! How fancy!” says the bear, and tucks in a napkin.', 'ding', 'bear'], [{ bear: 'full', jelly: 0 }, 'SLURP. GULP. SLUUUURP. The bear eats the entire disaster!', 'slurp', 'bear']) })[id](),
+    hint: s => s.bear === 'zzz' ? 'Someone here could eat a LOT of jelly, if they were awake. What makes a loud noise when a spoon hits it?' : 'The bear is hungry and very polite. What does a polite bear need for eating jelly?' },
+
+  { id: 'cheese', icon: '🧀', title: 'Mayor on the Big Wheel', power: 'I can make anything smell like cheese.', rule: 'Mice go wherever the newest cheese smell is.',
+    word: 'STINK!', bg: 'fair', hero: [150, 105], photo: '🐭🎡',
+    intro: 'The big wheel is broken and the Mayor is stuck at the top! Tap things to make them smell like cheese.',
+    news: 'MICE RUN THE FUNFAIR', quote: '“I would like to go home and have a bath,” says the Mayor.',
+    start: { cat: 'guard', mice: 'home', wheel: 'stuck' },
+    view: s => { const m = { home: [75, 425], gen: [325, 415], cat: [505, 425], boot: [420, 440] }[s.mice]; return { things: [
+      T('wheel', '🎡', 'Big Wheel', 300, 205, 240, { a: s.wheel === 'spin' ? 'bob' : '' }),
+      T('mayor', '🤵', 'The Mayor', s.wheel === 'spin' ? 385 : 300, s.wheel === 'stuck' ? 60 : s.wheel === 'spin' ? 150 : 340, 50, { a: s.wheel === 'spin' ? 'spin' : '', bd: s.wheel === 'down' ? '😵' : '' }),
+      T('gen', '⚙️', 'Motor', 325, 405, 66, { a: s.wheel === 'spin' ? 'spin' : '' }),
+      T('cat', '😼', s.cat === 'guard' ? 'Sir Fluffington' : 'Cheesy Cat', s.cat === 'guard' ? 200 : 540, s.cat === 'guard' ? 400 : 235, 66),
+      T('boot', '🥾', 'Old Boot', 445, 420, 56), T('moon', '🌙', 'The Moon', 535, 65, 62), T('ice', '🍦', 'Ice Cream', 75, 250, 70),
+      T('mice', '🐭', s.mice === 'home' ? 'Mice' : '', m[0], m[1], 44, { dead: 1, a: s.mice === 'gen' ? 'dance' : '', bd: '🐭', z: 4 }) ] }; },
+    tap: (s, id) => {
+      const spinning = s.wheel === 'spin';
+      const stop = (first) => win(first, [{ wheel: 'down' }, 'The mice leave the motor. The wheel slows down… and stops with the Mayor right at the bottom! Phew!', 'ding', 'wheel']);
+      if (id === 'mayor') return spinning ? oops('mayor2', [{}, 'The Mayor whizzes past smelling of cheddar. The mice are too busy running to climb up.', 'whoosh', 'mayor']) : oops('mayor', [{}, '“Why do I smell like a sandwich?” shouts the Mayor from the very top.', 'pop', 'mayor']);
+      if (id === 'wheel') return spinning ? oops('wheel2', [{}, 'Now it is a very fast, very cheesy wheel. Wheeeee! It needs to STOP.', 'whoosh', 'wheel']) : oops('wheel', [{}, 'The whole wheel smells of cheese. The queue gets shorter. The Mayor is still stuck.', 'pop', 'wheel']);
+      if (id === 'moon') return oops('moon', [{}, 'Nothing changes. The moon ALREADY smelled like cheese.', 'ding', 'moon']);
+      if (id === 'ice') return oops('ice', [{}, 'You have invented Cheese-berry Ripple. One person likes it. They are very odd.', 'pop', 'ice']);
+      if (id === 'gen') return s.cat === 'guard' ? oops('scared', [{ mice: 'gen' }, 'The mice dash for the cheesy motor…', 'squeak', 'gen'], [{ mice: 'home' }, '…see Sir Fluffington the cat, and dash straight back again. EEK!', 'meow', 'cat'])
+        : spinning ? oops('gen2', [{}, 'Extra cheese! The mice run even FASTER! The Mayor’s hat flies off!', 'whoosh', 'gen'])
+        : go([{ mice: 'gen' }, 'The mice zoom into the hamster-wheel motor, hunting for the cheese!', 'squeak', 'gen'], [{ wheel: 'spin' }, 'It works! It works TOO well! The big wheel is spinning like crazy and it won’t stop!', 'whoosh', 'mayor']);
+      if (id === 'cat') return s.cat === 'guard' ? go([{ mice: 'cat' }, 'Sir Fluffington smells like the best cheddar in the world. The mice CHASE THE CAT!', 'meow', 'cat'], [{ cat: 'gone', mice: 'home' }, 'He hides on top of a lamp post and will never talk about this again.', 'squeak', 'cat'])
+        : spinning ? stop([{ mice: 'cat' }, 'The mice sniff. Cheesy cat! They run off to say hello.', 'squeak', 'cat']) : oops('cat2', [{ mice: 'cat' }, 'The mice wave at the cat from the ground. The cat pretends to be a lamp.', 'meow', 'cat']);
+      return s.cat === 'guard' ? oops('boot0', [{}, 'A cheesy boot! The mice would love it, but they won’t walk past that cat.', 'squeak', 'boot'])
+        : spinning ? stop([{ mice: 'boot' }, 'Sniff sniff… CHEESY BOOT! The mice love it more than anything.', 'squeak', 'boot']) : oops('boot', [{ mice: 'boot' }, 'The mice have a lovely party in the boot. The Mayor was not invited.', 'squeak', 'boot']); },
+    hint: s => s.cat === 'guard' ? 'The mice are scared of the cat. What if the CAT smelled delicious?' : s.wheel === 'stuck' ? 'The motor needs something small to run inside it. Mice are small!' : 'Too fast! Get the mice OUT of the motor. Make something else on the ground smell cheesy.' },
+
+  { id: 'nudge', icon: '👈', title: 'Kitten Up a Pole', power: 'I can move things a tiny bit to the left.', rule: 'Only left. Never right. One step at a time.',
+    word: 'NUDGE!', bg: 'street', photo: '🐱🛏️', solve: 1, hero: [530, 175],
+    intro: 'A kitten is stuck up a pole! It will only jump onto something SOFT. Get the bed under the kitten.',
+    news: 'BED MOVES LEFT, KITTEN SAVED', quote: '“I went all the way round the world,” says Cactus. “Paris was nice.”',
+    start: { cactus: 1, goat: 2, bed: 3, pc: '', pg: '', pb: '', safe: 0 },
+    view: s => { const X = c => 60 + c * 96; return { things: [
+      T('kitten', '🐱', 'Kitten', X(1), s.safe ? 345 : 118, 62, { a: s.safe ? 'dance' : 'bob' }),
+      T('cactus', '🌵', 'Cactus', X(s.cactus), 390, 84, { bd: s.pc }), T('goat', '🐐', 'Goat', X(s.goat), 395, 80, { bd: s.pg }), T('bed', '🛏️', 'Bed', X(s.bed), 395, 88, { bd: s.pb }) ] }; },
+    tap: (s, id) => {
+      if (id === 'kitten') return oops('kitten', [{}, 'You nudge the kitten. The kitten says NO and holds on with every claw it has.', 'meow', 'kitten']);
+      const at = c => ['cactus', 'goat', 'bed'].find(k => s[k] === c), name = { cactus: 'Cactus', goat: 'Goat', bed: 'Bed' };
+      const to = (s[id] + 5) % 6, there = at(to), round = s[id] === 0, bk = { cactus: 'pc', goat: 'pg', bed: 'pb' }[id];
+      if (there) { const k = [id, there].sort().join('-');
+        const line = { 'cactus-goat': 'Goat and Cactus are squashed together. “OW,” says Goat. Something has to move out of the way first.', 'bed-goat': 'Bump! Goat and Bed are in each other’s way. Goat has started eating the pillow. Clear some space first.', 'bed-cactus': 'Bed and Cactus bump. PFFFFT. That was the mattress. Clear some space first.' }[k];
+        return oops('bump-' + k, [{}, line, 'boing', there]); }
+      const p = { [id]: to };
+      if (round) p[bk] = { cactus: '🗼', goat: '🗽', bed: '🗿' }[id];
+      const text = round ? `${name[id]} slides off the left side… goes ALL THE WAY round the world… and comes back on the right with a souvenir!` : `${name[id]} shuffles one step left. ${{ cactus: 'Prickly but polite.', goat: '“Baaa-ck off,” says Goat.', bed: 'Squeak, squeak, squeak.' }[id]}`;
+      if (id === 'bed' && to === 1) return win([p, 'The bed slides right under the kitten!', 'slide', 'bed'], [{ safe: 1 }, 'The kitten looks down. The kitten LEAPS! Fwumpf! Perfect landing, straight into a nap.', 'meow', 'kitten']);
+      return go([p, text, round ? 'whoosh' : 'slide', id]); },
+    hint: s => 'solve' },
+
+  { id: 'honk', icon: '📯', title: 'Ducks on the Runway', power: 'I can make anything go HONK.', rule: 'Anything. Even a cow. Especially a cow.',
+    word: 'HONK!', bg: 'airport', photo: '🦆✈️',
+    intro: 'A plane needs to land, but ducks are having a picnic on the runway! Tap things to make them HONK.',
+    news: 'HONK SAVES PLANE', quote: '“I was only resting my eyes,” says the pilot.',
+    start: { duck: 'run', dog: 'zzz', plane: 'sky' },
+    view: s => { const d = s.duck === 'run' ? [300, 405] : s.duck === 'try' ? [430, 365] : [530, 335]; return { things: [
+      T('plane', '✈️', s.plane === 'sky' ? 'Sleepy Pilot' : 'Landed!', s.plane === 'sky' ? 160 : 260, s.plane === 'sky' ? 75 : 405, s.plane === 'sky' ? 92 : 130, { a: s.plane === 'sky' ? 'bob' : '', bd: s.plane === 'sky' ? '💤' : '🎉' }),
+      T('tower', '🗼', 'Tower', 60, 255, 100), T('cow', '🐄', 'Lost Cow', 190, 280, 74),
+      T('pond', '⛲', 'Duck Pond', 530, 275, 86), T('dog', s.dog === 'gone' ? '🐕' : '🐶', s.dog === 'gone' ? '' : 'Guard Dog', s.dog === 'gone' ? 720 : 410, s.dog === 'gone' ? 190 : 300, 64, { bd: s.dog === 'zzz' ? '💤' : '' , dead: s.dog === 'gone' }),
+      T('van', '🚐', s.dog === 'gone' ? '' : 'Post Van', s.dog === 'gone' ? 800 : 330, s.dog === 'gone' ? 190 : 195, 70, { dead: s.dog === 'gone' }),
+      T('duck', '🦆', 'Mum Duck', d[0], d[1], 62, { z: 4 }),
+      T('d1', '🐥', '', d[0] + (s.duck === 'pond' ? -34 : 55), d[1] + 22, 32, { dead: 1, z: 4 }), T('d2', '🐥', '', d[0] + (s.duck === 'pond' ? 38 : 92), d[1] + 22, 32, { dead: 1, z: 4 }) ] }; },
+    tap: (s, id) => ({
+      plane: () => s.duck !== 'pond' ? oops('plane', [{}, 'HONK! The pilot wakes up. “Ooh, ducks on the runway! Can’t land on ducks.” The pilot goes back to sleep.', 'honk', 'plane'])
+        : win([{}, 'HOOOONK! The pilot wakes up. “Oh! The runway is clear!”', 'honk', 'plane'], [{ plane: 'down' }, 'The plane lands perfectly. The ducks give it a score of nine out of ten.', 'whoosh', 'plane']),
+      tower: () => oops('tower', [{}, 'The whole tower honks. Everyone inside spills their tea.', 'honk', 'tower']),
+      cow: () => oops('cow', [{}, 'The cow opens its mouth to say MOO. Out comes HONK. The cow needs a moment.', 'honk', 'cow']),
+      duck: () => oops('duck', [{}, 'Mum Duck honks like a lorry. Her ducklings have never been so proud. Mum Duck LOVES honks.', 'honk', 'duck']),
+      dog: () => oops('dog', [{}, 'The dog honks in his sleep. He is dreaming about chasing post vans.', 'honk', 'dog']),
+      van: () => go([{}, 'HONK HONK! The van drives off to deliver the post…', 'honk', 'van'], [{ dog: 'gone' }, 'WOOF! The dog wakes up and chases the van over the hills. He is having the best day ever.', 'bark', 'dog']),
+      pond: () => s.duck === 'pond' ? oops('pond2', [{}, 'The pond honks. The ducks honk back. This could go on all day.', 'honk', 'pond'])
+        : s.dog === 'zzz' ? oops('woof', [{ duck: 'try' }, 'The pond honks! Mum Duck thinks it’s a friend and waddles over…', 'honk', 'pond'], [{ duck: 'run' }, '“WOOF!” goes the guard dog in the way. The ducks waddle right back. “Zzzz,” goes the dog.', 'bark', 'dog'])
+        : go([{ duck: 'try' }, 'The pond honks! Mum Duck thinks it’s a friend!', 'honk', 'pond'], [{ duck: 'pond' }, 'Waddle, waddle, SPLASH! The runway is clear! Now, about that sleepy pilot…', 'splash', 'duck']) })[id](),
+    hint: s => s.dog === 'zzz' ? 'Ducks follow honks, but the dog is in the way of the pond. What do dogs love to chase?' : s.duck !== 'pond' ? 'The dog is gone! Mum Duck walks towards honks. Where should the ducks go?' : 'The runway is clear, but the pilot is fast asleep. Wake them up!' },
+
+  { id: 'unseen', icon: '👻', title: 'The Tickle Machine', power: 'I can turn invisible, but only when nobody is looking.', rule: 'If anyone (or anything) can see you, it doesn’t work.',
+    word: 'SNEAK!', bg: 'lair', photo: '👻🔴', hero: [60, 400],
+    intro: 'Doctor Beanie’s TICKLE MACHINE is aimed at the town! Press the red button. But first, get rid of all those eyes 👀.',
+    news: 'NOBODY SAVES TOWN', quote: '“I saw nothing,” says the guard. “It was a very good show.”',
+    start: { tv: 0, dark: 0, hat: 0, off: 0 },
+    view: s => ({ dark: s.dark, ghost: s.off, hero: s.off ? [455, 420] : null, things: [
+      T('guard', '💂', 'Guard', 250, 330, 92, { bd: s.tv ? '🍿' : '👀', flip: s.tv }), T('parrot', '🦜', 'Parrot', 430, 185, 72, { bd: s.dark ? '💤' : '👀' }),
+      T('cam', '📹', 'Camera', 300, 75, 66, { bd: s.hat ? '' : '👀' }), T('hat', '🎩', s.hat ? '' : 'Hat', s.hat ? 300 : 65, s.hat ? 50 : 215, 62, { dead: s.hat, z: 4 }),
+      T('tv', '📺', 'Telly', 150, 225, 78, { bd: s.tv ? '🎵' : '' }), T('lamp', '💡', 'Light Switch', 535, 105, 56, { bd: s.dark ? '🌑' : '' }),
+      T('bis', '🍪', 'Biscuits', 330, 445, 50), T('btn', '🔴', 'OFF Button', 530, 415, 66, { bd: s.off ? '✅' : '' }) ] }),
+    tap: (s, id) => {
+      const see = !s.tv ? 'guard' : !s.dark ? 'parrot' : !s.hat ? 'cam' : null;
+      if (id === 'guard') return s.tv ? oops('guard2', [{}, '“Shhh!” says the guard. “This is the bit where the penguin gets married.”', 'pop', 'guard']) : oops('guard', [{}, 'You wave. The guard waves back. You are extremely visible right now.', 'pop', 'guard']);
+      if (id === 'parrot') return s.dark ? oops('parrot2', [{}, 'The parrot snores. Even its snores repeat themselves. Zzz-zzz. Zzz-zzz.', 'snore', 'parrot']) : oops('parrot', [{}, 'You whisper “I am not here.” The parrot yells “I AM NOT HERE! I AM NOT HERE!”', 'squeak', 'parrot']);
+      if (id === 'cam') return s.hat ? oops('cam2', [{}, 'The camera can only see the inside of a hat. It thinks it’s bedtime.', 'pop', 'cam']) : oops('cam', [{}, 'You pull a silly face at the camera. It takes a photo and prints a calendar.', 'ding', 'cam']);
+      if (id === 'bis') return oops('bis', [{}, 'You eat a biscuit. It doesn’t help at all, but it is a very good biscuit.', 'slurp', 'bis']);
+      if (id === 'tv') return s.tv ? oops('tv2', [{}, 'You change the channel. The guard growls. You change it back very quickly.', 'growl', 'guard']) : go([{ tv: 1 }, 'You turn on “Penguin Wedding”. The guard spins round to watch. That’s two fewer eyes!', 'ding', 'tv']);
+      if (id === 'lamp') return !s.tv ? oops('lamp', [{ dark: 1 }, 'Click! Lights off!', 'pop', 'lamp'], [{ dark: 0 }, 'Click! The bored guard turns them back on. “Ooh, a button. Something to do!”', 'pop', 'guard'])
+        : s.dark ? oops('lamp2', [{ dark: 0 }, 'Click! Lights on. The parrot wakes up. “HELLO! HELLO!”', 'squeak', 'parrot'], [{ dark: 1 }, 'You turn them off again very quickly. The parrot goes back to sleep.', 'pop', 'lamp'])
+        : go([{ dark: 1 }, 'Click! Lights off! “Ooh, like the cinema,” says the guard. The parrot thinks it’s night and falls asleep.', 'snore', 'parrot']);
+      if (id === 'hat') return see === 'guard' ? oops('hatg', [{}, '“OI! Put my hat down!” says the guard, who is looking straight at you.', 'growl', 'guard']) : see === 'parrot' ? oops('hatp', [{}, '“HAT THIEF! HAT THIEF!” squawks the parrot. You put the hat back.', 'squeak', 'parrot'])
+        : go([{ hat: 1 }, 'With the guard and the parrot not looking, you pop the hat right over the camera. Fwip!', 'whoosh', 'cam']);
+      if (see === 'guard') return oops('seen1', [{}, 'You tiptoe to the button. The guard politely picks you up and carries you back. You are NOT invisible.', 'growl', 'guard']);
+      if (see === 'parrot') return oops('seen2', [{}, '“SOMEBODY’S SNEAKING! SOMEBODY’S SNEAKING!” yells the parrot. You run back and hide behind a biscuit.', 'squeak', 'parrot']);
+      if (see === 'cam') return oops('seen3', [{}, 'BEEP BEEP! The camera spotted you! It can see in the dark. You moonwalk backwards out of there.', 'honk', 'cam']);
+      return win([{}, 'Nobody is looking. Nobody at all. You start to go see-through…', 'whoosh', 'btn'], [{ off: 1 }, 'You’re INVISIBLE! CLICK! The Tickle Machine goes “hee… hee… bzzt.” The town is safe from giggles!', 'ding', 'btn']); },
+    hint: s => !s.tv ? 'Three things are watching you: Guard, Parrot, Camera. Start with the guard. He looks bored. What could he watch instead?' : !s.dark ? 'The parrot goes to sleep when it thinks it’s night time.' : !s.hat ? 'The camera can see in the dark. Could you cover it up with something?' : 'Nobody is looking now. Go for the big red button!' },
+
+  { id: 'hover', icon: '🛹', title: 'The Floor Is Lava', power: 'I can fly! Two centimetres high. With no brakes.', rule: 'Once you zoom off, you only stop when you bump into something.',
+    word: 'ZOOM!', bg: 'lava', photo: '🐹🌋', solve: 1, pad: 1,
+    intro: 'The classroom floor really IS lava! Zoom around, pick up all 3 hamsters, then stop at the door. Use the arrows, or tap where you want to go.',
+    news: 'HAMSTERS SAVED BY VERY LOW FLYING', quote: '“Best school trip ever,” squeaks a hamster.',
+    map: ['..hk.Db','h..g...','.k....t','.t.....','.......','.......','bg.hb..'],
+    start: { r: 0, c: 0, h: 0, out: 0 },
+    view(s) { const P = (r, c) => [83 + c * 62, 64 + r * 62], t = [], hs = this.cells('h');
+      this.map.forEach((row, r) => [...row].forEach((ch, c) => { const [x, y] = P(r, c), d = { b: ['🧱', 'Block'], k: ['📚', 'Books'], g: ['🎒', 'Bag'], t: ['🌍', 'Globe'], D: ['🚪', 'Door'] }[ch]; if (d) t.push(T('w' + r + c, d[0], ch === 'D' ? 'Door' : '', x, y, ch === 'D' ? 52 : 48, { dead: 1, a: ch === 'D' && s.h === 7 ? 'bob' : '' })); }));
+      hs.forEach(([r, c], i) => { const got = s.h & (1 << i), [x, y] = got ? [565, 120 + i * 62] : P(r, c); t.push(T('h' + i, '🐹', '', x, y, 42, { dead: 1, a: got ? 'dance' : 'bob' })); });
+      return { hero: P(s.r, s.c), things: t, small: 1 }; },
+    cells(ch) { const o = []; this.map.forEach((row, r) => [...row].forEach((x, c) => x === ch && o.push([r, c]))); return o; },
+    tap(s, id) {
+      const [dr, dc] = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[id], hs = this.cells('h'); let { r, c, h } = s, bump = 'e';
+      for (;;) { const nr = r + dr, nc = c + dc, ch = (this.map[nr] || '')[nc]; if (!ch) break; if ('bkgt'.includes(ch)) { bump = ch; break; } r = nr; c = nc; hs.forEach(([a, b], i) => { if (a === r && b === c) h |= 1 << i; }); }
+      const n = x => [0, 1, 2].filter(i => x & (1 << i)).length, got = n(h) - n(s.h), here = this.map[r][c];
+      if (r === s.r && c === s.c) return oops('stuck', [{}, 'Bonk. You are already squashed up against something that way.', 'boing']);
+      const p = { r, c, h };
+      if (here === 'D') return h === 7 ? win([p, 'You bump to a stop right at the door, with three hamsters in your cape!', 'whoosh'], [{ out: 1 }, 'Everyone is out! The lava goes “aww” and turns back into carpet.', 'ding']) : oops('door', [p, `The door! But ${3 - n(h) === 1 ? 'one hamster is' : (3 - n(h)) + ' hamsters are'} still stuck in there. Back you go!`, 'boing']);
+      if (got) return go([p, `Whoooosh! You scoop up ${got > 1 ? got + ' hamsters' : 'a hamster'}! ${n(h) === 3 ? 'That’s all of them! Now stop at the door.' : n(h) + ' out of 3.'}`, 'squeak']);
+      return bump === 'e' ? go([p, 'Wheeee! You zoom until you hit the wall. Two whole centimetres of pure flying!', 'whoosh'])
+        : oops('b' + bump, [p, { b: 'BONK! A block. It is three centimetres tall. You can only do two.', k: 'FLUMP. Books! A dictionary opens at the word “ouch”.', g: 'SQUISH. A school bag. There was a banana in there. WAS.', t: 'BOING. You bounce off the globe. You have now hit the entire world.' }[bump], 'boing', '']); },
+    hint: s => 'solve' },
+
+  { id: 'stache', icon: '🧔', title: 'Take Us to Your Grandpa', power: 'I can grow a moustache on anything.', rule: 'Moustaches make things look much more important.',
+    word: 'POOF!', bg: 'museum', photo: '👽🗿',
+    intro: 'Aliens have landed! They won’t leave until they find their long-lost Grandpa, who has a big stone face and a huge moustache.',
+    news: 'ALIENS FIND GRANDPA', quote: '“He hasn’t changed a bit,” sobs an alien.',
+    start: { duck: 0, baby: 0, cactus: 0, mayor: 0, alien: 0, guard: 0, open: 0, gramps: 0 },
+    view: s => ({ things: [
+      T('ship', '🛸', '', 110, 75, 104, { dead: 1, a: 'bob' }), T('alien', '👽', 'Alien', s.gramps ? 330 : 115, s.gramps ? 330 : 215, 74, { m: s.alien, a: s.gramps ? 'dance' : '' }),
+      s.open ? T('statue', '🗿', 'Stone Statue', 440, 235, 112, { m: s.gramps, mo: [50, 72, 80] }) : T('museum', '🏛️', 'Locked Museum', 440, 200, 150, { m: s.gramps }),
+      T('guard', '💂', 'Guard', s.open ? 555 : 440, 340, 74, { m: s.guard, mo: [50, 76, 62] }),
+      T('duck', '🦆', s.duck ? 'Professor Quack' : 'Duck', s.open ? 340 : s.duck ? 340 : 240, 415, 66, { m: s.duck, mo: [24, 47, 50] }), T('baby', '👶', s.baby ? 'Professor Baby' : 'Baby', s.open ? 500 : s.baby ? 535 : 285, s.open ? 415 : s.baby ? 420 : 320, 66, { m: s.baby, mo: [50, 72, 62] }),
+      T('cactus', '🌵', 'Cactus', 60, 300, 76, { m: s.cactus, mo: [50, 40, 60] }), T('mayor', '🤵', 'The Mayor', 145, 430, 60, { m: s.mayor, mo: [50, 47, 40] }) ] }),
+    tap: (s, id) => {
+      const prof = (me, other, name, line) => s[me] ? oops(me + '2', [{}, `${name} already has a moustache. You make it curlier. VERY distinguished.`, 'ding', me])
+        : s[other] ? go([{ [me]: 1 }, line, 'pop', me], [{ open: 1 }, '“TWO professors! Do come in!” says the guard, and opens the museum. What’s that big stone face in there?', 'ding', 'guard'])
+        : go([{ [me]: 1 }, line, 'pop', me], [{}, `“Good morning, ${name}!” says the guard. “But professors always visit in TWOS. Where is the other one?”`, 'hmm', 'guard']);
+      return ({
+        duck: () => prof('duck', 'baby', 'Professor Quack', 'POOF! The duck grows a splendid moustache and suddenly knows a lot about history.'),
+        baby: () => prof('baby', 'duck', 'Professor Baby', 'POOF! The baby strokes its new moustache and says “Goo. Indeed.”'),
+        cactus: () => oops('cactus', [{ cactus: 1 }, 'The cactus looks very wise now. But a cactus can’t walk up to the museum, professor or not.', 'pop', 'cactus']),
+        mayor: () => oops('mayor', [{ mayor: 1 }, '“Is THAT Grandpa?” asks the alien. It pokes the Mayor. “No. Too squishy. Grandpa is made of stone.”', 'pop', 'mayor']),
+        alien: () => oops('alien', [{ alien: 1 }, 'The alien sees its own reflection and yells “GRANDPA!” Then it feels a bit silly.', 'pop', 'alien']),
+        guard: () => oops('guard', [{ guard: 1 }, 'You give the guard a second moustache, on top of the first one. It gets a hat of its own.', 'pop', 'guard']),
+        museum: () => oops('museum', [{}, 'You grow a moustache on the whole museum. It’s closed, so it shaves it off. “Professors only,” says the guard.', 'pop', 'museum']),
+        statue: () => win([{ gramps: 1 }, 'POOF! The stone statue grows an ENORMOUS moustache.', 'pop', 'statue'], [{}, '“GRANDPAAAA!” The aliens cry, hug the statue, and promise to visit every Christmas.', 'fan', 'alien']) })[id](); },
+    hint: s => s.open ? 'A big stone face! It only needs one more thing to look like Grandpa…' : s.duck || s.baby ? `The guard wants two professors. Who else could ${s.duck ? 'toddle' : 'waddle'} up to the museum with a moustache?` : 'The museum guard only lets professors in. Who can walk about and would look clever with a moustache?' },
+
+  { id: 'pigeon', icon: '🐦', title: 'The Grumpy Volcano', power: 'I can talk to pigeons, but only about bread.', rule: 'Say something is bread and the pigeons carry it off. Then tap where they should drop it.',
+    word: 'BREAD!', bg: 'volcano', photo: '🌋🍦',
+    intro: 'The volcano has a tummy ache and it’s about to blow! It needs something to cool it down. Tap a thing to tell the pigeons it’s bread.',
+    news: 'VOLCANO GETS BRAIN FREEZE', quote: '“Brrrrr,” says the volcano.',
+    start: { hold: '', gull: 'up', umb: 0, cold: 0 },
+    view: s => { const H = { umb: [195, 440], ice: [450, 420], cork: [320, 445], mayor: [320, 335] }, p = s.hold ? [300, 105] : [300, 70], at = k => s.hold === k ? [300, 160] : H[k];
+      return { things: [
+      T('volcano', s.cold ? '🏔️' : '🌋', s.cold ? 'Chilly Volcano' : 'Grumpy Volcano', 125, 215, 210, { a: s.cold ? '' : 'wob', z: 1 }),
+      T('gull', '🦅', s.gull === 'up' ? 'Seagull Kevin' : 'Sleeping Kevin', 520, 335, 82, { bd: s.gull === 'up' ? '😠' : '💤' }),
+      T('umb', '⛱️', s.umb ? '' : 'Umbrella', s.umb ? 520 : at('umb')[0], s.umb ? 285 : at('umb')[1], s.umb ? 110 : 76, { dead: s.umb, z: 4 }),
+      T('ice', '🍦', s.cold ? '' : 'Giant Ice Cream', s.cold ? 125 : at('ice')[0], s.cold ? 120 : at('ice')[1], 84, { z: 3, dead: s.cold }),
+      T('cork', '', 'Big Cork', at('cork')[0], at('cork')[1], 62, { html: '<svg viewBox="0 0 80 80" width="100%"><path d="M16 14L24 72Q40 80 56 72L64 14Z" fill="#d9a066" stroke="#1f1b3a" stroke-width="4"/><ellipse cx="40" cy="14" rx="24" ry="9" fill="#eec39a" stroke="#1f1b3a" stroke-width="4"/><g fill="#a86f3a"><circle cx="32" cy="36" r="3"/><circle cx="48" cy="46" r="4"/><circle cx="36" cy="58" r="3"/><circle cx="51" cy="30" r="2.5"/></g></svg>' }), T('mayor', '🤵', 'The Mayor', at('mayor')[0], at('mayor')[1], 62),
+      T('p1', '🐦', '', p[0] - 48, p[1], 42, { dead: 1, a: 'bob', z: 6 }), T('p2', '🐦', '', p[0], p[1] - 14, 42, { dead: 1, a: 'bob', z: 6 }), T('p3', '🐦', '', p[0] + 48, p[1], 42, { dead: 1, a: 'bob', z: 6 }) ] }; },
+    tap: (s, id) => {
+      const N = { umb: 'the umbrella', ice: 'the ice cream', cork: 'the cork', mayor: 'the Mayor' }, h = s.hold;
+      if (!h) {
+        if (id === 'volcano') return oops('toast', [{}, '“BREAD!” The pigeons peck the volcano. It’s too hot. “TOAST!” they coo, very impressed.', 'coo', 'volcano']);
+        if (id === 'gull') return s.gull === 'up' ? oops('kevin', [{}, '“That’s not bread,” say the pigeons. “That’s Kevin.” Nobody messes with Kevin.', 'coo', 'gull']) : oops('kevin2', [{}, 'The pigeons tuck Kevin in and sing him a song about baguettes.', 'coo', 'gull']);
+        if (id === 'ice' && s.gull === 'up') return oops('mine', [{}, '“MINE! MINE! MINE!” screams Kevin the Seagull. The pigeons say sorry and back away. He never stops watching it, all day long.', 'squeak', 'gull']);
+        return go([{ hold: id }, `“BREAD?!” The pigeons grab ${N[id]} and flap about. Where should they drop it?${id === 'mayor' ? ' “PUT ME DOWN!” says the Mayor.' : ''}`, 'coo', id]); }
+      if (id === h) return go([{ hold: '' }, `The pigeons put ${N[h]} back. “Not bread,” they sigh.`, 'coo']);
+      if (h === 'umb' && id === 'gull' ) return go([{ hold: '', umb: 1, gull: 'zzz' }, 'Fwump! The umbrella lands over Kevin. It’s all dark under there. “Night night,” says Kevin, and starts to snore.', 'snore', 'gull']);
+      if (id === 'volcano') {
+        if (h === 'ice') return win([{ hold: '', cold: 1 }, 'SPLODGE! The giant ice cream lands right in the volcano!', 'splash', 'volcano'], [{}, '“Ooh. OOH. Brain freeze!” says the volcano, and turns into a snowy mountain. Everyone goes sledging!', 'fan', 'volcano']);
+        if (h === 'cork') return oops('cork', [{}, 'The pigeons plug the volcano with the cork. It goes quiet… too quiet…', 'pop', 'volcano'], [{ hold: '' }, 'POP! The cork flies to the moon, bounces off, and lands right back where it was.', 'boom', 'cork']);
+        if (h === 'umb') return oops('umbv', [{ hold: '' }, 'The volcano burps and blows the umbrella all the way back to the beach.', 'boom', 'volcano']);
+        return oops('mayv', [{ hold: '' }, '“ABSOLUTELY NOT,” says the Mayor. The pigeons put the Mayor back down.', 'coo', 'mayor']); }
+      if (id === 'gull') return h === 'ice' ? oops('gice', [{ hold: '' }, 'You wave ice cream over a sleeping seagull. Kevin licks his beak in his sleep. The pigeons sneak it back. Phew.', 'snore', 'gull'])
+        : s.gull !== 'up' ? oops('gzzz', [{ hold: '' }, 'Shhh! Kevin is asleep. The pigeons tiptoe away. In the air. Somehow.', 'coo', 'gull'])
+        : oops('g' + h, [{ hold: '' }, h === 'cork' ? 'Kevin catches the cork, spits it out and keeps staring at the ice cream. If only it was night time…' : 'Kevin and the Mayor stare at each other. The Mayor looks away first.', 'squeak', 'gull']);
+      return oops('drop', [{ hold: '' }, `The pigeons drop ${N[h]} on ${N[id]}. Bonk! Nobody is sure why. They tidy up and look at you for more bread.`, 'boing', id]); },
+    hint: s => s.cold ? '' : s.gull === 'up' ? (s.hold === 'umb' ? 'Drop the umbrella on Kevin the Seagull to make it dark for him!' : (s.hold ? 'Tap what they’re holding to put it back. ' : '') + 'Ice cream would cool a volcano down! But Kevin is guarding it. What could make it dark, so he falls asleep?') : s.hold === 'ice' ? 'You’ve got the ice cream! Drop it in the volcano!' : 'Kevin is asleep! Now the pigeons can take the ice cream.' },
+
+  { id: 'freeze', icon: '🗽', title: 'The Runaway Meatball', power: 'I can freeze time, but only for myself.', rule: 'You turn into a statue that nothing can move. Great for being in the way!',
+    word: 'FREEZE!', bg: 'hill', photo: '🗽🍝',
+    intro: 'A GIANT MEATBALL is rolling down the hill! At each fork, tap the road you want to BLOCK. It must land slowly in the spaghetti.',
+    news: 'STATUE STOPS MEATBALL', quote: '“I don’t remember any of it,” says the hero.',
+    start: { at: 'A', block: '' },
+    P: { A: [300, 75], B: [165, 185], C: [440, 185], D: [255, 310], bak: [60, 300], pond: [545, 305], jump: [430, 330], school: [130, 440], pit: [370, 440] },
+    view(s) { const P = this.P, F = this.forks[s.at], [x, y] = P[s.at], t = [
+      T('bak', '🥐', 'Bakery', 60, 300, 66, { dead: 1 }), T('pond', '🦆', 'Duck Pond', 545, 305, 62, { dead: 1 }), T('school', '🏫', 'School', 130, 440, 76, { dead: 1 }), T('pit', '🍝', 'Spaghetti', 370, 428, 88, { dead: 1 }), T('mud', '', 'Sticky Mud', 200, 236, 40, { dead: 1 }), T('sign', '🛹', 'Fast Ramp', 485, 255, 40, { dead: 1 }),
+      T('ball', '', '', x, y - (s.at === 'pit' ? 22 : 10), 78, { dead: 1, z: 5, html: '<svg viewBox="0 0 100 100" width="100%"><circle cx="50" cy="50" r="45" fill="#8a4b2a" stroke="#1f1b3a" stroke-width="5"/><g fill="#6d3819"><circle cx="30" cy="66" r="7"/><circle cx="72" cy="70" r="6"/><circle cx="28" cy="28" r="5"/><circle cx="62" cy="20" r="6"/></g><circle cx="38" cy="46" r="8" fill="#fff"/><circle cx="62" cy="46" r="8" fill="#fff"/><circle cx="39" cy="48" r="4"/><circle cx="61" cy="48" r="4"/><path d="M38 66q12 9 24 0" fill="none" stroke="#1f1b3a" stroke-width="4"/></svg>' }) ];
+      const spot = d => { const q = P[F[d]]; return [x + (q[0] - x) * .5, y + (q[1] - y) * .5]; };
+      if (F) ['L', 'R'].forEach(d => { const [a, b] = spot(d); t.push(T(d, '🚧', d === 'L' ? 'Block left' : 'Block right', a, b, 46, { z: 6 })); });
+      let hero = [530, 80]; if (F && s.block) hero = spot(s.block); return { things: t, hero, stone: !!s.block, small: 1 }; },
+    forks: { A: { L: 'B', R: 'C' }, B: { L: 'bak', R: 'D' }, C: { L: 'jump', R: 'pond' }, D: { L: 'school', R: 'pit' } },
+    tap(s, id) { const to = this.forks[s.at][id === 'L' ? 'R' : 'L'], side = id === 'L' ? 'left' : 'right';
+      const f = [{ block: id }, `You stand on the ${side} road and FREEZE. Bonk! The meatball can’t get past you, so it rolls the other way…`, 'freeze'], back = ' The villagers push it all the way back up. “Again!” they shout.';
+      const bad = (k, text, snd) => oops(k, f, [{ at: to, block: '' }, text, snd], [{ at: 'A' }, text + back, 'boing']);
+      if (to === 'B') return go(f, [{ at: 'B', block: '' }, 'It rolls to the next fork: the bakery on the left, sticky mud on the right.', 'roll', 'ball']);
+      if (to === 'C') return go(f, [{ at: 'C', block: '' }, 'It rolls to the next fork: a fast ramp on the left, the duck pond on the right. Hmm. It’s going very fast.', 'roll', 'ball']);
+      if (to === 'D') return go(f, [{ at: 'D', block: '' }, 'SQUELCH. The mud slows it right down. Nearly there! School on the left, spaghetti on the right.', 'splat', 'ball']);
+      if (to === 'bak') return bad('bak', 'CRUNCH! Straight through the bakery! It’s now a meatball sandwich.', 'boom');
+      if (to === 'pond') return bad('pond', 'SPLASH! The ducks are soaked. They were already wet, but now they’re cross.', 'splash');
+      if (to === 'jump') return bad('jump', 'WHEEEE! It hits the ramp much too fast and jumps right OVER the spaghetti!', 'whoosh');
+      if (to === 'school') return bad('school', 'BOING! It rolls into the school and gets put in Year Three. It’s quite good at maths.', 'boing');
+      return win(f, [{ at: 'pit', block: '' }, 'PLOP! Right in the middle of the giant spaghetti. Dinner for the whole town!', 'splat', 'pit']); },
+    hint: s => ({ A: 'It has to slow down first, or it will fly right over the spaghetti. Which way is the sticky mud? Block the OTHER road.', B: 'You want it to go into the mud on the right. So stand on the left.', C: 'Uh oh, both roads are bad from here. Let it crash and try the other way from the top!', D: 'Spaghetti is on the right. So block the left!' })[s.at] },
+
+  { id: 'team', icon: '🦸', title: 'Doctor Beanie’s Robot', power: 'ALL the useless powers! At once!', rule: 'Pick a power below, then tap something to use it on.',
+    word: 'TA-DA!', bg: 'night', photo: '🤖💃', tray: ['spoon', 'cheese', 'nudge', 'honk', 'stache', 'pigeon'],
+    intro: 'Doctor Beanie’s robot is going to STOMP the town! Every hero lends you their power. Get that remote control!',
+    news: 'ROBOT DANCES ALL NIGHT', quote: '“Fine,” says Doctor Beanie. “It’s quite a good dance.”',
+    start: { dog: 'guard', rem: 'hand', dance: 0 },
+    view: s => { const r = { hand: [440, 80], ledge: [387, 172], soup: [325, 345], ground: [345, 435] }[s.rem]; return { things: [
+      T('robot', '🤖', s.dance ? 'Disco Robot' : 'Stompy Robot', 150, 215, 190, { a: s.dance ? 'dance' : 'wob' }),
+      T('doc', '🦹', 'Dr Beanie', 530, 100, 80), T('dog', '🐩', s.dog === 'guard' ? 'Guard Poodle' : 'Uncle Bernard', s.dog === 'guard' ? 505 : 487, s.dog === 'guard' ? 390 : 165, s.dog === 'guard' ? 80 : 54, { m: s.dog !== 'guard', mo: [30, 45, 50] }),
+      T('soup', '🍲', 'Big Soup', 325, 360, 78), T('mayor', '🤵', 'The Mayor', 215, 430, 58),
+      T('rem', '🎮', 'Remote', r[0], s.rem === 'soup' ? r[1] - 30 : r[1], s.rem === 'soup' ? 34 : 46, { z: 6, bd: s.rem === 'soup' ? '💦' : '', dead: s.rem === 'soup' }) ] }; },
+    tap: (s, id, pw) => {
+      const k = pw + '+' + id, r = s.rem;
+      const SP = {
+        'stache+dog': () => s.dog === 'guard' ? go([{ dog: 'up' }, 'POOF! The poodle grows a grand moustache. “UNCLE BERNARD!” cries Doctor Beanie. “Come up here!”', 'pop', 'dog'], [{ rem: 'ledge' }, 'He puts down the remote on the ledge to give his uncle a big hug.', 'ding', 'rem']) : 0,
+        'nudge+rem': () => r === 'hand' ? oops('nhand', [{}, 'You nudge the remote left. Doctor Beanie’s hand comes too. He’s holding on tight.', 'slide', 'doc']) : r === 'ledge' ? go([{ rem: 'soup' }, 'A tiny nudge to the left… and the remote falls off the ledge. PLOP! Into the big soup!', 'splash', 'soup']) : 0,
+        'spoon+soup': () => r === 'soup' ? go([{ rem: 'ground' }, 'One spoon! At last, the perfect tool! You scoop out the remote. It’s soupy, but it works. It says “VOICE CONTROL: HONKS ONLY”.', 'slurp', 'rem']) : oops('taste', [{}, 'You taste the soup. Needs salt. The robot is still stomping, by the way.', 'slurp', 'soup']),
+        'honk+rem': () => r === 'ground' ? win([{}, 'HOOOOONK! The remote lights up. “HONK RECEIVED. STARTING… DISCO MODE!”', 'honk', 'rem'], [{ dance: 1 }, 'The robot stops stomping and starts DANCING. The whole town joins in!', 'fan', 'robot'])
+          : oops('hhonk', [{}, 'HONK! The robot does one tiny dance step! Then Doctor Beanie shouts “STOMP!” into the remote. You need to get it away from him.', 'honk', 'robot']),
+        'cheese+robot': () => oops('crob', [{}, 'The robot smells its own armpit. “BEEP. EMBARRASSING.” It keeps stomping, but shyly.', 'pop', 'robot']),
+        'pigeon+robot': () => oops('prob', [{}, 'The pigeons sit on the robot’s head. Now it’s a robot in a hat made of pigeons.', 'coo', 'robot']),
+        'stache+robot': () => oops('srob', [{}, 'A tiny moustache pops up on the robot. It now stomps in a more fancy way.', 'pop', 'robot']),
+        'honk+robot': () => oops('horob', [{}, 'The robot honks and wiggles its hips a bit! It LOVES honks. But it only listens to the remote.', 'honk', 'robot']),
+        'stache+doc': () => oops('sdoc', [{}, '“Now I look like my dear Uncle Bernard!” sniffs Doctor Beanie. “I miss him. I’d drop everything to see him.”', 'hmm', 'doc']),
+        'pigeon+rem': () => oops('prem', [{}, r === 'ground' ? 'The pigeons press every button. The robot orders forty pizzas.' : '“BREAD?” The pigeons fly up. “SHOO!” shouts Doctor Beanie. The pigeons shoo.', 'coo', 'rem']),
+        'nudge+robot': () => oops('nrob', [{}, 'You nudge the robot to the left. It is now stomping the town from very slightly further left.', 'slide', 'robot']),
+        'cheese+dog': () => oops('cdog', [{}, 'The poodle smells delicious and is very pleased about it. It’s still in the way.', 'bark', 'dog']) };
+      const one = SP[k] && SP[k](); if (one) return one;
+      const N = { robot: 'the robot', doc: 'Doctor Beanie', dog: s.dog === 'guard' ? 'the poodle' : '“Uncle Bernard”', soup: 'the soup', mayor: 'the Mayor', rem: 'the remote' }[id], C = N[0] === '“' ? N : N[0].toUpperCase() + N.slice(1);
+      return oops('g-' + pw, [{}, { spoon: `${C} has a spoon now. It’s a nice spoon. Nothing else happens.`, cheese: `${C} smells like cheese. Somewhere, a mouse sighs happily.`, nudge: `${C} moves a tiny bit to the left, looks confused, and moves back.`, honk: `HONK! goes ${N}. Everyone looks round. Then they look away again.`, stache: `${C} tries on a moustache. Handsome! It falls off after a minute.`, pigeon: `The pigeons take a good look at ${N}. “Not bread,” they decide.` }[pw], { spoon: 'ding', cheese: 'pop', nudge: 'slide', honk: 'honk', stache: 'pop', pigeon: 'coo' }[pw], id]); },
+    hint: s => s.dog === 'guard' ? 'Doctor Beanie misses his Uncle Bernard, who had a fancy moustache. Who could LOOK like Uncle Bernard and go up to him?' : s.rem === 'ledge' ? 'The remote is right on the edge of the ledge. It only needs a tiny push…' : s.rem === 'soup' ? 'The remote is in the soup! What do you use to get things out of soup?' : 'The remote only understands HONKS!' }
+  ];
+  /* ---------- HERO SHIFT: quick random emergencies ----------
+     Each plan has a type: N noise, S snack, L slippery, G giggle, B block the way, D disguise.
+     Each emergency has a clue, and only some types work on it. */
+  const SP = [
+    ['🥄', 'summon one spoon', ['N', 'Bang the spoon on a bin lid'], ['B', 'Wedge the spoon in the way'], ['S', 'Offer a big spoonful of pudding']],
+    ['🧀', 'make anything smell like cheese', ['S', 'Make a trail of cheesy smells'], ['D', 'Smell so cheesy you pass for a cheese'], ['G', 'Make your own feet stink, and wiggle them']],
+    ['📯', 'make anything honk', ['N', 'Make every car honk at once'], ['G', 'Make a very serious person honk'], ['D', 'Honk and pretend to be a goose']],
+    ['👈', 'move things a tiny bit left', ['B', 'Nudge a wheelie bin into the way'], ['L', 'Nudge the rug out from underneath'], ['G', 'Keep nudging a hat until it falls off']],
+    ['🧔', 'grow a moustache on anything', ['D', 'Hide behind an enormous moustache'], ['G', 'Give a baby a moustache'], ['B', 'Grow a moustache as big as a hedge']],
+    ['🐦', 'talk to pigeons about bread', ['S', 'Get the pigeons to bring bread'], ['N', 'Start a very loud pigeon choir'], ['B', 'Build a wall of pigeons']],
+    ['🗽', 'freeze time, only for yourself', ['B', 'Freeze right in the way'], ['D', 'Pretend to be a garden statue'], ['G', 'Freeze while pulling a silly face']],
+    ['💧', 'make things slightly damp', ['L', 'Make the floor slightly damp'], ['G', 'Make their socks slightly damp'], ['N', 'Do a squelchy welly dance, very loudly']],
+    ['🤧', 'sneeze glitter', ['N', 'Do the loudest sneeze in history'], ['L', 'Cover the floor in slidy glitter'], ['D', 'Sparkle so much you look like a star']],
+    ['🧦', 'summon left socks', ['D', 'Dress up as a giant sock'], ['L', 'Cover the floor with slippy socks'], ['B', 'Pile up a mountain of socks']],
+    ['🍌', 'turn any phone into a banana', ['L', 'Drop a banana peel'], ['S', 'Hand out free phone-bananas'], ['G', 'Answer a banana and say “It’s for you”']],
+    ['🧼', 'burp bubbles', ['G', 'Burp a bubble shaped like a bottom'], ['L', 'Make the ground all soapy'], ['N', 'Burp louder than a foghorn']] ];
+  const EM = [
+    ['🐉', 'A dragon is asleep on the school bus!', 'Dragons hate loud noises, and will follow a snack anywhere.', { N: 'The dragon covers its ears, says “RUDE!” and flies home.', S: 'The dragon trots after the food like a giant puppy. The bus is free!' }, 'The dragon opens one eye, yawns, and goes back to sleep.'],
+    ['🦖', 'A dinosaur is charging down the high street!', 'It’s going too fast to turn, and it isn’t looking at its feet.', { B: 'BONK! The dinosaur stops, sits down and asks for a plaster.', L: 'Wheeee! The dinosaur slides all the way back to the museum.' }, 'The dinosaur is too busy charging to notice.'],
+    ['😭', 'A giant baby is crying a flood!', 'It’s bored and hungry. It needs a laugh or a treat.', { G: 'The giant baby giggles so much that it gets hiccups. No more flood!', S: 'Nom nom nom. The giant baby goes quiet and does a happy burp.' }, 'The giant baby cries even LOUDER. Everyone gets a snorkel.'],
+    ['🦹', 'A robber is running off with all the town’s trousers!', 'The robber is running, with a big bag, and can’t see where they’re going.', { L: 'WHOOPS! The robber slips, and it rains trousers. Hooray!', B: 'DOINK! The robber runs right into it. Everyone gets their trousers back!' }, 'The robber is already round the corner. Your knees are chilly.'],
+    ['👑', 'The Queen’s guards won’t let you in to fix the royal toilet!', 'They must not laugh and they must not let strangers in. They’re finding both hard.', { G: 'One guard snorts. Then they ALL roll about laughing. In you go!', D: '“Good morning, Your Majesty,” say the guards. In you go!' }, 'The guards don’t even blink. The toilet gurgles.'],
+    ['🐝', 'Ten thousand bees are lost in the library!', 'Bees love sweet snacks. They also follow anything that looks like one of the gang.', { S: 'The bees follow the food out of the window. The librarian whispers “hooray”.', D: 'The bees think you’re their new queen. You lead them out. You are quite famous now.' }, 'Bzzzz. The bees carry on reading.'],
+    ['👾', 'Tiny aliens are stealing all the crisps!', 'They’re scared of big noises, and they run home if they’re tricked by a grown-up alien.', { N: '“TOO LOUD!” squeak the aliens. They drop the crisps and zoom off.', D: '“It’s MUM! RUN!” The aliens put back every single crisp.' }, 'Crunch crunch crunch. The aliens don’t even look up.'],
+    ['🐘', 'An elephant is asleep on the railway line!', 'Elephants wake up for loud noises. If the ground’s slidy, they’re easy to push.', { N: 'The elephant jumps up, says “Is it Tuesday?” and wanders off.', L: 'One little push and wheeee! The elephant slides off the tracks, still asleep.' }, 'The elephant smiles in its sleep and rolls over.'],
+    ['🧟', 'Zombies are coming to the birthday party!', 'They’re slow, and easy to block. They just really want to eat something.', { B: 'The zombies bump into it, say “Oh well”, and shuffle home.', S: 'The zombies say “Mmmm! Better than brains!” and sing Happy Birthday.' }, 'The zombies keep shuffling. One of them is holding a present.'],
+    ['🎻', 'The world’s grumpiest judge might cancel the talent show!', 'The judge has never laughed. They only like big stars and important people.', { G: 'The judge laughs so hard their wig falls off. TEN OUT OF TEN!', D: '“Finally, a STAR!” cries the judge. The show goes on!' }, 'The judge writes down a zero. Then underlines it.'],
+    ['🐧', 'Penguins have locked themselves in the ice cream van!', 'They’re dancing with the music up so loud that only a louder noise will do. Or something really funny.', { N: 'The penguins finally hear you, and open the door. “Sorry! Good tune.”', G: 'The penguins laugh so hard that one falls on the door handle. Click!' }, 'The van bounces up and down. The penguins can’t hear or see you.'],
+    ['🌪️', 'A tiny tornado is chasing the postie!', 'It can’t get past big things, and it’s easily fooled by a good costume.', { B: 'The tornado bumps into it, gets dizzy and turns into a nice breeze.', D: '“Oh! Sorry, I thought you were someone else,” says the tornado, and leaves.' }, 'Whoosh! Letters everywhere. The postie climbs a tree.'],
+    ['🦍', 'A giant gorilla has picked up the ice rink!', 'Gorillas can’t hold slippery things, and they’ll swap anything for lunch.', { L: 'The ice rink slides out of its hands and lands back in the right place. Phew!', S: '“Ooh! Swapsies?” The gorilla puts the rink down and has lunch.' }, 'The gorilla wears the ice rink as a hat.'],
+    ['🤖', 'A robot vacuum has gone wild and is eating the sofas!', 'It gets stuck on big things, and it doesn’t understand jokes at all.', { B: 'Bump. Beep. Bump. Beep. The vacuum is stuck. The sofas are safe!', G: '“DOES. NOT. COMPUTE. HA. HA.” The vacuum gets so confused it switches off.' }, 'SLUUURP. There goes another cushion.'] ];
+  const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'wrong_superhero_save_v1', calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SKIN = ['#ffd9b8', '#e8b088', '#c68642', '#8d5524', '#5c3a21', '#8ee07f', '#b79cf5'], COL = ['#e63946', '#ff8c1a', '#ffd23f', '#2bb673', '#3a86ff', '#8338ec', '#ff5cb8', '#2b2d42'];
+  const HATS = [['', 0], ['🎀', 0], ['🧢', 0], ['🎩', 3], ['🍕', 6], ['🦆', 9], ['🌵', 13], ['🍍', 18], ['👑', 24]];
+  const N1 = ['Captain', 'The Amazing', 'Super', 'Doctor', 'The Mighty', 'Professor', 'The Incredible', 'Sir'], N2 = ['Noodle', 'Wobble', 'Pickle', 'Oops', 'Sock', 'Trousers', 'Crumpet', 'Whoopsie', 'Bobble', 'Turnip'];
+  let S = { done: {}, best: 0, saved: 0, muted: false, look: { skin: 1, suit: 4, cape: 0, hat: 0, n1: 0, n2: 0 } };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { const l = Object.assign({}, S.look, o.look); S = Object.assign(S, o); S.look = l; if (!S.done || typeof S.done !== 'object') S.done = {}; } } catch (e) { /* fresh start */ }
+  { const l = S.look, fix = (k, n) => { if (!Number.isInteger(l[k]) || l[k] < 0 || l[k] >= n) l[k] = 0; }; fix('skin', SKIN.length); fix('suit', COL.length); fix('cape', COL.length); fix('hat', HATS.length); fix('n1', N1.length); fix('n2', N2.length); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  const rec = id => { const d = S.done[id] || (S.done[id] = {}); if (!Array.isArray(d.oops)) d.oops = []; return d; };
+  const OOPS_GOAL = 4;
+  const stars = id => { const d = S.done[id]; return d && d.won ? [1, d.clean ? 1 : 0, (d.oops || []).length >= OOPS_GOAL ? 1 : 0] : [0, 0, 0]; };
+  const allStars = () => MISSIONS.reduce((n, m) => n + stars(m.id).reduce((a, b) => a + b), 0);
+  const heroName = () => N1[S.look.n1] + ' ' + N2[S.look.n2];
+
+  /* ---------- sound (all made in code) ---------- */
+  let ac = null;
+  function snd(k) {
+    if (S.muted || !k) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const t0 = ac.currentTime + .01;
+      const tone = (type, f1, f2, at, d, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t0 + at); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + at + d);
+        g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(v || .16, t0 + at + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); o.connect(g).connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + d + .03); };
+      const hiss = (f1, f2, at, d, v) => { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(f1, t0 + at); f.frequency.exponentialRampToValueAtTime(f2, t0 + at + d); g.gain.setValueAtTime(v || .25, t0 + at); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); s.connect(f).connect(g).connect(ac.destination); s.start(t0 + at); };
+      ({ boing: () => { tone('sine', 160, 520, 0, .16); tone('sine', 520, 210, .16, .25); }, pop: () => tone('sine', 300, 1100, 0, .1), ding: () => { tone('sine', 1050, 1045, 0, .5); tone('sine', 1575, 1570, .08, .5, .08); },
+        clang: () => [523, 787, 1190, 1660].forEach(f => tone('triangle', f, f * .99, 0, 1.1, .09)), growl: () => tone('sawtooth', 95, 60, 0, .55, .12), snore: () => { hiss(200, 420, 0, .5, .2); tone('sine', 900, 400, .55, .35, .06); },
+        slurp: () => { hiss(500, 2600, 0, .4); tone('sine', 220, 760, .4, .13); }, squeak: () => { tone('sine', 1500, 2300, 0, .08, .1); tone('sine', 1600, 2500, .12, .08, .1); }, meow: () => { tone('triangle', 520, 860, 0, .18); tone('triangle', 860, 430, .18, .32); },
+        whoosh: () => hiss(300, 2400, 0, .5), slide: () => tone('sine', 700, 300, 0, .25, .12), honk: () => [0, .24].forEach(a => { tone('sawtooth', 311, 300, a, .19, .1); tone('square', 392, 380, a, .19, .05); }), bark: () => [0, .2].forEach(a => tone('sawtooth', 420, 160, a, .12, .13)),
+        splash: () => { hiss(1800, 400, 0, .5, .3); tone('sine', 300, 900, .1, .12); }, splat: () => { hiss(900, 200, 0, .25, .35); tone('sine', 180, 70, 0, .2); }, hmm: () => { tone('triangle', 220, 205, 0, .22); tone('triangle', 262, 250, .24, .3); },
+        coo: () => [0, .22, .4].forEach((a, i) => tone('sine', i === 1 ? 480 : 380, i === 1 ? 400 : 350, a, .18, .13)), boom: () => { hiss(300, 60, 0, .6, .5); tone('sine', 120, 35, 0, .5, .25); }, roll: () => hiss(120, 260, 0, .7, .4), freeze: () => [1400, 1800, 2300].forEach((f, i) => tone('sine', f, f, i * .06, .3, .07)),
+        sad: () => [311, 294, 277, 247].forEach((f, i) => tone('sawtooth', f, i === 3 ? f * .9 : f, i * .24, i === 3 ? .6 : .22, .08)), fan: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => { tone('triangle', f, f, i * .11, .24, .14); tone('square', f / 2, f / 2, i * .11, .2, .03); }) }[k] || (() => {}))();
+    } catch (e) { /* no sound here */ }
+  }
+
+  /* ---------- drawing ---------- */
+  const STACHE = '<svg class="mo" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 12C42 0 24 2 18 15 14 24 6 24 1 18 3 35 20 40 34 34 43 31 48 25 50 21 52 25 57 31 66 34 80 40 97 35 99 18 94 24 86 24 82 15 76 2 58 0 50 12Z" fill="#3b2212" stroke="#fff" stroke-width="2"/></svg>';
+  function heroSVG(em) { const l = S.look, k = 'stroke="#1f1b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', sk = SKIN[l.skin], su = COL[l.suit], ca = COL[l.cape];
+    return `<svg viewBox="0 0 120 160" aria-hidden="true"><path d="M42 72Q8 96 10 146l18-9 14 13 18-12 18 12 14-13 18 9Q112 96 78 72Z" fill="${ca}" ${k}/>
+      <path d="M50 118v32M70 118v32" stroke="#1f1b3a" stroke-width="18" stroke-linecap="round"/><path d="M50 118v30M70 118v30" stroke="${su}" stroke-width="11" stroke-linecap="round"/><path d="M44 152h12M64 152h12" stroke="${ca}" stroke-width="10" stroke-linecap="round"/>
+      <path d="M40 82L22 104M80 82L104 58" stroke="#1f1b3a" stroke-width="17" stroke-linecap="round"/><path d="M40 82L22 104M80 82L104 58" stroke="${su}" stroke-width="10" stroke-linecap="round"/><circle cx="21" cy="105" r="7" fill="${sk}" ${k}/><circle cx="105" cy="57" r="7" fill="${sk}" ${k}/>
+      <path d="M40 74q20-8 40 0l-3 48q-17 7-34 0Z" fill="${su}" ${k}/><path d="M43 112h34" stroke="#ffd23f" stroke-width="7"/><circle cx="60" cy="92" r="13" fill="#fff" stroke="#1f1b3a" stroke-width="3"/><text x="60" y="98" font-size="16" text-anchor="middle">${em || '❓'}</text>
+      <circle cx="60" cy="43" r="29" fill="${sk}" ${k}/><path d="M32 38q28-12 56 0-1 16-14 15-9 0-14-7-5 7-14 7-13 1-14-15Z" fill="${ca}" stroke="#1f1b3a" stroke-width="3"/><circle cx="47" cy="42" r="6.5" fill="#fff"/><circle cx="73" cy="42" r="6.5" fill="#fff"/><circle cx="49" cy="43" r="3.2" fill="#1f1b3a"/><circle cx="75" cy="43" r="3.2" fill="#1f1b3a"/>
+      <path d="M49 59q12 9 23-1" fill="none" ${k}/>${HATS[l.hat][0] ? `<text x="60" y="22" font-size="36" text-anchor="middle">${HATS[l.hat][0]}</text>` : '<path d="M50 15q6-12 14-8 8-5 8 8" fill="#5a3418" stroke="#1f1b3a" stroke-width="3"/>'}</svg>`; }
+  function bgSVG(k) {
+    const I = '#1f1b3a', sky = (a, b) => `<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="600" height="500" fill="url(#sk)"/>`;
+    const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".9"><circle r="20"/><circle cx="24" cy="-10" r="25"/><circle cx="52" r="19"/><rect x="-4" y="0" width="60" height="19" rx="9"/></g>`;
+    const hills = (c1, c2, y) => `<path d="M0 ${y + 20}Q120 ${y - 60} 270 ${y + 10}T600 ${y - 20}V500H0Z" fill="${c1}"/><path d="M0 ${y + 80}Q200 ${y + 30} 380 ${y + 70}T600 ${y + 60}V500H0Z" fill="${c2}"/>`;
+    const house = (x, y, w, h, c, r) => { let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${I}" stroke-width="3"/>`; if (r) o += `<path d="M${x - 8} ${y}L${x + w / 2} ${y - 34}L${x + w + 8} ${y}Z" fill="${r}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>`; for (let a = y + 14; a < y + h - 18; a += 32) for (let b = x + 12; b < x + w - 14; b += 28) o += `<rect x="${b}" y="${a}" width="13" height="16" fill="#fff4b8" stroke="${I}" stroke-width="2"/>`; return o; };
+    const P = {
+      town: () => sky('#8fd3ff', '#e6f7ff') + cloud(60, 60, 1) + cloud(430, 80, 1.2) + hills('#a6dd7b', '#7cc45b', 300) + house(205, 215, 62, 95, '#ffb4a2', '#c1443c') + house(345, 205, 70, 100, '#fde2a7', '#5b7db1') + `<path d="M272 165h56v130h-56z" fill="#e8d8c3" stroke="${I}" stroke-width="3"/><path d="M262 82l38-34 38 34z" fill="#c1443c" stroke="${I}" stroke-width="3"/><path d="M272 82v85M328 82v85" stroke="${I}" stroke-width="5"/>`,
+      fair: () => sky('#3d348b', '#f18f7a') + [40, 120, 190, 430, 480].map((x, i) => `<circle cx="${x}" cy="${35 + i * 23 % 70}" r="2.5" fill="#fff"/>`).join('') + hills('#5a8f69', '#4a7c59', 340) + '<path d="M0 145Q150 205 300 150T600 150" fill="none" stroke="#1f1b3a" stroke-width="3"/>' + [30, 90, 150, 440, 500, 560].map((x, i) => `<circle cx="${x}" cy="${x < 300 ? 165 + (i % 3) * 5 : 134 + (i % 3) * 5}" r="6" fill="${COL[i]}"/>`).join('') + `<path d="M540 265v170" stroke="${I}" stroke-width="9"/><path d="M36 285h78v90H36z" fill="#ff8fab" stroke="${I}" stroke-width="3"/><path d="M28 285h94l-10 22H38z" fill="#fff" stroke="${I}" stroke-width="3"/>`,
+      street: () => sky('#a0e4ff', '#fff3cf') + cloud(250, 65, 1.1) + house(250, 180, 90, 175, '#cdb4db') + house(355, 215, 80, 140, '#a2d2ff', '#457b9d') + house(470, 255, 125, 100, '#f7a072') + `<rect x="460" y="243" width="140" height="14" fill="#8d5524" stroke="${I}" stroke-width="3"/>` + `<rect y="350" width="600" height="150" fill="#b7b7c9"/><rect y="350" width="600" height="14" fill="#e2e2ee"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${22 + i * 96} 458h76" stroke="#fff" stroke-width="6" stroke-dasharray="12 9"/>`).join('') + `<path d="M156 150v205" stroke="#7a4a21" stroke-width="16"/><path d="M118 156h76" stroke="#7a4a21" stroke-width="11" stroke-linecap="round"/><path d="M152 372l-13 0 17 20 17-20-13 0v-8h-8z" fill="#ffd23f" stroke="${I}" stroke-width="2"/>`,
+      airport: () => sky('#7cc6fe', '#e3f6ff') + cloud(330, 60, 1.2) + cloud(490, 120, .8) + hills('#a6dd7b', '#8fce68', 215) + `<path d="M0 355h600v110H0z" fill="#565869"/><path d="M0 410h600" stroke="#fff" stroke-width="7" stroke-dasharray="42 28"/>`,
+      lair: () => `<rect width="600" height="500" fill="#6d5a9c"/>` + [0, 1, 2, 3, 4, 5].map(r => `<path d="M0 ${r * 62}H600" stroke="#5c4a89" stroke-width="4"/>` + [0, 1, 2, 3, 4, 5].map(c => `<path d="M${c * 120 + (r % 2) * 60} ${r * 62}v62" stroke="#5c4a89" stroke-width="4"/>`).join('')).join('') + `<rect y="370" width="600" height="130" fill="#443566"/><path d="M455 300h140v160H455z" fill="#8d99ae" stroke="${I}" stroke-width="4"/><path d="M525 300l-22-50 22-18 22 18z" fill="#ff8fab" stroke="${I}" stroke-width="4"/><text x="525" y="352" text-anchor="middle" font-size="19" font-weight="700" fill="${I}" font-family="sans-serif">TICKLER 3000</text><path d="M396 222h70" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>`,
+      lava: () => `<rect width="600" height="500" fill="#7a4a21"/><rect x="48" y="29" width="442" height="442" rx="8" fill="#ff6b1a" stroke="${I}" stroke-width="5"/>` + [...Array(49)].map((_, i) => `<rect x="${54 + (i % 7) * 62}" y="${35 + Math.floor(i / 7) * 62}" width="58" height="58" rx="12" fill="${['#ff8c2b', '#ff7a1f', '#ff9a3d'][(i * 5) % 3]}"/>`).join('') + [[120, 100], [330, 60], [220, 260], [420, 330], [130, 400], [330, 430]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffd23f" opacity=".8"/>`).join('') + `<rect x="520" y="80" width="72" height="210" rx="16" fill="#fffaf0" stroke="${I}" stroke-width="4"/><text x="556" y="318" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="sans-serif">SAFE!</text>`,
+      museum: () => sky('#ffcf99', '#fff1d6') + cloud(250, 60, 1) + hills('#b5d99c', '#90be6d', 290) + `<path d="M335 130h215v165H335z" fill="#efe3cf" stroke="${I}" stroke-width="4"/><path d="M320 130L442 62l122 68z" fill="#d8c3a5" stroke="${I}" stroke-width="4"/>` + [352, 392, 474, 514].map(x => `<rect x="${x}" y="136" width="18" height="156" fill="#fff" stroke="${I}" stroke-width="3"/>`).join('') + `<text x="442" y="116" text-anchor="middle" font-size="19" font-weight="700" fill="${I}" font-family="sans-serif">MUSEUM</text>`,
+      volcano: () => sky('#ff9e7a', '#ffe8b8') + cloud(400, 60, 1) + `<rect y="280" width="600" height="60" fill="#3fa7d6"/><path d="M0 310Q150 290 300 312T600 305V500H0Z" fill="#f7d794"/><path d="M0 460Q300 430 600 465V500H0Z" fill="#eac07a"/>`,
+      hill: () => sky('#9be7ff', '#eaffd0') + `<path d="M0 500V210Q130 60 300 45T600 210V500Z" fill="#86c95f"/>` + (() => { const m = MISSIONS.find(x => x.id === 'freeze'), pts = m.P; let o = ''; ['#7a5230', '#e2b979'].forEach((c, i) => { for (const a in m.forks) for (const d in m.forks[a]) { const b = m.forks[a][d]; o += `<path d="M${pts[a]}L${pts[b]}" stroke="${c}" stroke-width="${i ? 32 : 40}" stroke-linecap="round"/>`; } o += `<path d="M430 330L370 440" stroke="${c}" stroke-width="${i ? 32 : 40}" stroke-linecap="round" ${i ? 'stroke-dasharray="4 40"' : 'opacity="0"'}/>`; }); return o; })() + `<ellipse cx="210" cy="248" rx="38" ry="24" fill="#6b4423"/>` + `<ellipse cx="545" cy="318" rx="50" ry="25" fill="#58b8e8"/>`,
+      night: () => sky('#141233', '#5a3d8a') + '<circle cx="270" cy="70" r="34" fill="#fff4c2"/>' + house(20, 290, 80, 120, '#40376e') + house(235, 240, 75, 170, '#40376e') + `<rect y="405" width="600" height="95" fill="#2f2856"/><path d="M430 205h170v205H430z" fill="#7d7a9c" stroke="${I}" stroke-width="4"/><path d="M375 196h225v18H375z" fill="#a5a2c4" stroke="${I}" stroke-width="4"/>` + [450, 490, 530, 570].map(x => `<rect x="${x}" y="240" width="18" height="26" fill="#ffd23f"/>`).join('') };
+    return `<svg class="bg" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true">${P[k]()}</svg>`; }
+
+  /* ---------- puzzle solver: used for hints and for counting oopses ---------- */
+  const ids = (m, s) => m.pad ? ['up', 'down', 'left', 'right'] : m.view(s).things.filter(t => !t.dead).map(t => t.id);
+  const after = (s, r) => Object.assign({}, s, ...r.steps.map(x => x[0]));
+  const icon = m => m.icon;
+  function explore(m, from, stopAtWin) {
+    const seen = new Map(), q = [[from, []]], O = new Set(); seen.set(JSON.stringify(from), 1); let best = null;
+    while (q.length) { const [s, path] = q.shift();
+      for (const id of ids(m, s)) for (const pw of m.tray || [0]) { const r = m.tap(s, id, pw); if (r.oops) O.add(r.oops);
+        if (r.win) { if (!best) best = path.concat([[id, pw]]); if (stopAtWin) return { best, oops: O }; continue; }
+        const n = after(s, r), k = JSON.stringify(n); if (!seen.has(k)) { seen.set(k, 1); q.push([n, path.concat([[id, pw]])]); } } }
+    return { best, oops: O, states: seen }; }
+
+  /* ---------- playing a mission ---------- */
+  const stage = $('stage'), talk = $('talk'); let M = null, st = null, els = {}, heroEl = null, busy = false, over = false, run = 0, skip = null, hinted = false, pick = null, total = 0;
+  const show = id => { ['home', 'play', 'shift'].forEach(k => $(k).classList.toggle('hidden', k !== id)); window.scrollTo(0, 0); };
+  function say(t, cls) { talk.className = 'talk ' + (cls || ''); talk.textContent = t; }
+  function place(el, x, y) { el.style.left = x / 6 + '%'; el.style.top = y / 5 + '%'; }
+  function draw() {
+    const v = M.view(st), live = new Set();
+    v.things.forEach(t => { live.add(t.id); let el = els[t.id];
+      if (!el) { el = els[t.id] = document.createElement(t.dead ? 'div' : 'button'); if (!t.dead) { el.type = 'button'; el.addEventListener('click', e => { if (busy) return; e.stopPropagation(); use(t.id); }); } stage.appendChild(el); }
+      const h = `<span class="em" ${t.flip ? 'style="scale:-1 1"' : ''}>${t.html || esc(t.e)}</span>${t.m ? STACHE : ''}${t.bd ? `<span class="bd">${t.bd}</span>` : ''}${t.name ? `<span class="lb">${esc(t.name)}</span>` : ''}`;
+      if (el._h !== h) { el.innerHTML = h; el._h = h; if (t.m && t.mo) { const q = el.querySelector('.mo').style; q.left = t.mo[0] + '%'; q.top = t.mo[1] + '%'; q.width = t.mo[2] + '%'; } if (t.html) el.firstChild.style.width = t.size / 6 + 'cqw'; }
+      el.className = 'thing' + (t.a ? ' a-' + t.a : ''); if (t.dead) { el.dataset.dead = 1; if (el.tagName === 'BUTTON') el.tabIndex = -1; } else { delete el.dataset.dead; el.removeAttribute('tabindex'); }
+      if (el.tagName === 'BUTTON') el.setAttribute('aria-label', t.name || t.id);
+      el.style.fontSize = t.size / 6 + 'cqw'; el.style.zIndex = t.z || 2; place(el, t.x, t.y); });
+    Object.keys(els).forEach(k => { if (!live.has(k)) { els[k].remove(); delete els[k]; } });
+    const h = v.hero || M.hero || [55, 440]; place(heroEl, h[0], h[1]); heroEl.style.width = v.small ? '9%' : '14%'; heroEl.classList.toggle('stone', !!v.stone); heroEl.style.opacity = v.ghost ? .22 : 1;
+    let dk = $('dk'); if (v.dark && !dk) { dk = document.createElement('div'); dk.id = 'dk'; dk.style.cssText = 'position:absolute;inset:0;background:rgba(10,8,40,.5);pointer-events:none;z-index:1'; stage.appendChild(dk); } else if (!v.dark && dk) dk.remove();
+    $('oc').textContent = `🤪 Oopses: ${rec(M.id).oops.length}/${total}`; }
+  const wait = ms => new Promise(ok => { const t = setTimeout(done, ms); function done() { clearTimeout(t); skip = null; ok(); } skip = done; });
+  function start(m) {
+    document.querySelectorAll('.confetti').forEach(c => c.remove()); run++; M = m; st = JSON.parse(JSON.stringify(m.start)); els = {}; busy = false; over = false; hinted = false; pick = m.tray ? m.tray[0] : null; total = explore(m, m.start).oops.size;
+    stage.innerHTML = bgSVG(m.bg); heroEl = document.createElement('div'); heroEl.className = 'hero'; heroEl.innerHTML = heroSVG(icon(m)); stage.appendChild(heroEl);
+    $('power').innerHTML = `<span>${icon(m)}</span><div>${esc(m.power)}</div>`; $('pad').classList.toggle('hidden', !m.pad); $('tray').classList.toggle('hidden', !m.tray); if (m.tray) drawTray(); draw(); say(m.intro); show('play'); }
+  function drawTray() { $('tray').innerHTML = M.tray.map(p => { const m = MISSIONS.find(x => x.id === p); return `<button type="button" data-p="${p}" class="${p === pick ? 'on' : ''}" aria-pressed="${p === pick}"><b>${icon(m)}</b>${{ spoon: 'Spoon', cheese: 'Cheesy', nudge: 'Nudge', honk: 'Honk', stache: 'Stache', pigeon: 'Pigeons' }[p]}</button>`; }).join(''); }
+  $('tray').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && !busy) { pick = b.dataset.p; snd('pop'); drawTray(); } });
+  async function use(id) {
+    if (busy || over || !M) return; busy = true; const me = run, r = M.tap(st, id, pick), pm = M.tray ? MISSIONS.find(x => x.id === pick) : M;
+    if (!M.pad && M.id !== 'freeze') { heroEl.classList.remove('pow'); void heroEl.offsetWidth; heroEl.classList.add('pow'); const el = els[id], sh = document.createElement('div'); sh.className = 'shot'; sh.textContent = icon(pm); sh.style.left = heroEl.style.left; sh.style.top = heroEl.style.top; stage.appendChild(sh); void sh.offsetWidth; sh.style.left = el.style.left; sh.style.top = el.style.top; snd('slide');
+      await wait(430); sh.remove(); if (me !== run) return; const b = document.createElement('div'); b.className = 'boom'; b.textContent = pm.word; b.style.left = `clamp(17%, ${el.style.left}, 83%)`; b.style.top = `max(12%, ${el.style.top})`; stage.appendChild(b); setTimeout(() => b.remove(), 900); }
+    for (let i = 0; i < r.steps.length; i++) { const [p, text, s, sh] = r.steps[i]; Object.assign(st, p); draw(); say(text, r.oops ? 'oops' : r.win ? 'good' : ''); snd(s); if (els[sh]) { els[sh].classList.add('jolt'); const e = els[sh]; setTimeout(() => e.classList.remove('jolt'), 520); }
+      if (i < r.steps.length - 1 || r.win) { await wait(M.pad ? 700 : 1100 + text.length * 34); if (me !== run) return; } }
+    if (r.oops) { const d = rec(M.id); if (!d.oops.includes(r.oops)) { d.oops.push(r.oops); save(); draw(); } }
+    busy = false; if (r.win) finish(); }
+  stage.addEventListener('click', e => { if (busy) { if (skip) skip(); return; } if (M && M.pad) { const b = stage.getBoundingClientRect(), h = heroEl.getBoundingClientRect(), dx = e.clientX - (h.left + h.width / 2), dy = e.clientY - (h.top + h.height / 2); if (e.clientX && b.width && Math.max(Math.abs(dx), Math.abs(dy)) > 12) use(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); } });
+  talk.addEventListener('click', () => { if (busy && skip) skip(); });
+  $('pad').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) use(b.dataset.d); });
+  document.addEventListener('keydown', e => { if ($('modals').children.length) return; const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (d && M && M.pad && !$('play').classList.contains('hidden')) { e.preventDefault(); use(d); } });
+  $('hint').addEventListener('click', () => { if (busy || over) return; hinted = true; let h = M.hint(st);
+    if (h === 'solve') { const b = explore(M, st, true).best; h = !b ? 'Hmm, try starting over.' : M.pad ? `Try zooming ${b[0][0]}. (About ${b.length} zoom${b.length > 1 ? 's' : ''} to go.)` : `Things that go off the left side come back on the right! Try nudging the ${b[0][0]} next. (${b.length} nudge${b.length > 1 ? 's' : ''} to go.)`; }
+    say('💡 ' + h, 'hint'); snd('ding'); });
+  $('redo').addEventListener('click', () => { const h = hinted; start(M); hinted = h; });
+  $('exit').addEventListener('click', home);
+
+  function modal(html, cls) { const d = document.createElement('div'); d.className = 'modal'; d.innerHTML = `<div class="box ${cls || ''}" role="dialog" aria-modal="true">${html}</div>`; $('modals').replaceChildren(d); const f = d.querySelector('[data-first]') || d.querySelector('button'); if (f) f.focus({ preventScroll: true }); return d; }
+  const close = () => $('modals').replaceChildren();
+  const on = (d, k, f) => { const b = d.querySelector(`[data-k="${k}"]`); if (b) b.addEventListener('click', f); };
+  function party(list) { if (calm) return; for (let i = 0; i < 26; i++) { const c = document.createElement('div'); c.className = 'confetti'; c.textContent = list[i % list.length]; c.style.left = Math.random() * 96 + 'vw'; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
+  function brief(m) { const d = modal(`<div class="lab">TODAY’S SUPERPOWER IS…</div><div class="capsule" data-cap>❓</div><h2>“${esc(m.power)}”</h2><p>${esc(m.rule)}</p><div class="row"><button class="btn" type="button" data-k="no">Back</button><button class="btn red" type="button" data-k="go" data-first>${m.tray ? 'Finally!' : 'Oh no. OK, let’s go!'}</button></div>`), cap = d.querySelector('[data-cap]'); let n = 0;
+    const spin = () => { if (!cap.isConnected) return; if (calm || n++ > 9) { cap.textContent = icon(m); snd('ding'); return; } cap.textContent = icon(MISSIONS[(n * 7) % MISSIONS.length]); snd('pop'); setTimeout(spin, 50 + n * 14); }; spin();
+    on(d, 'no', close); on(d, 'go', () => { close(); start(m); }); }
+  function finish() {
+    over = true; const d = rec(M.id), m = M; d.won = true; if (!hinted) d.clean = true; save(); snd('fan'); party(['⭐', icon(m), '🎉', '💥']);
+    const s = stars(m.id), next = MISSIONS[MISSIONS.indexOf(m) + 1], line = (ok, t) => `<div class="${ok ? '' : 'no'}">${ok ? '⭐' : '☆'} ${t}</div>`;
+    const box = modal(`<div class="mast">THE DAILY OOPS</div><h2>${esc(m.news)}</h2><div class="photo">${heroSVG(icon(m))}<span>${m.photo}</span></div><p>Useless hero <b>${esc(heroName())}</b> saves the day! ${esc(m.quote)}</p>
+      <div class="stars">${line(1, 'Saved the day')}${line(s[1], 'Saved it with no hints')}${line(s[2], `Found ${OOPS_GOAL} silly oopses (${d.oops.length} so far, ${total} hidden)`)}</div>
+      <div class="row"><button class="btn" type="button" data-k="home">🏠 Missions</button><button class="btn" type="button" data-k="again">🤪 Find more oopses</button>${next ? '<button class="btn red" type="button" data-k="next" data-first>Next power ➡️</button>' : ''}</div>`, 'paper');
+    on(box, 'home', home); on(box, 'again', () => { close(); start(m); }); on(box, 'next', () => { home(); brief(next); }); }
+
+  /* ---------- home ---------- */
+  const open = i => i < 2 || MISSIONS.slice(0, i).filter(m => (S.done[m.id] || {}).won).length >= i - 1;
+  function home() {
+    run++; M = null; busy = false; close(); const n = allStars(), won = MISSIONS.filter(m => (S.done[m.id] || {}).won).length;
+    $('home').innerHTML = `<h1>Wrong Superhero</h1><p class="sub">Terrible powers. Real emergencies. Save the day anyway!</p>
+      <div class="heroBox">${heroSVG()}<div class="heroCard"><b>${esc(heroName())}</b><p>⭐ ${n}/${MISSIONS.length * 3} stars<br>🏙️ ${won === MISSIONS.length ? 'Every emergency solved!' : won + ' of ' + MISSIONS.length + ' emergencies solved'}</p><button class="btn" type="button" id="dress">🧵 Costume</button></div></div>
+      <button class="btn blu" type="button" id="shiftBtn">🚨 Hero Shift: random emergencies!${S.best ? ' (best: ' + S.best + ')' : ''}</button>
+      <div class="grid">${MISSIONS.map((m, i) => { const o = open(i), s = stars(m.id); return `<button class="mcard" type="button" data-i="${i}" ${o ? '' : 'disabled'}><span class="big">${o ? icon(m) : '🔒'}</span><span class="t">${o ? esc(m.title) : 'Save the day to unlock'}</span><span class="st" aria-label="${s[0] + s[1] + s[2]} of 3 stars">${s.map(x => x ? '⭐' : '<i>⭐</i>').join('')}</span></button>`; }).join('')}</div>`;
+    $('dress').addEventListener('click', dress); $('shiftBtn').addEventListener('click', shift); $('home').querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => brief(MISSIONS[b.dataset.i]))); show('home'); }
+  function dress() {
+    const l = S.look, n = allStars(), sw = (k, list) => `<div class="lab">${{ skin: 'Hero', suit: 'Suit', cape: 'Cape and mask' }[k]}</div><div class="sws">${list.map((c, i) => `<button class="sw ${l[k] === i ? 'on' : ''}" type="button" data-s="${k}" data-v="${i}" style="background:${c}" aria-label="${k} colour ${i + 1}"></button>`).join('')}</div>`;
+    const d = modal(`<h2>${esc(heroName())}</h2><div style="width:100px;margin:0 auto">${heroSVG()}</div><div class="row" style="margin-bottom:12px"><button class="btn" type="button" data-k="nm">🎲 New name</button><button class="btn red" type="button" data-k="ok" data-first>Looking good!</button></div>${sw('skin', SKIN)}${sw('suit', COL)}${sw('cape', COL)}
+      <div class="lab">Hat (earn stars for more)</div><div class="sws">${HATS.map((h, i) => `<button class="sw ${l.hat === i ? 'on' : ''}" type="button" data-s="hat" data-v="${i}" ${n >= h[1] ? '' : 'disabled'} aria-label="${n >= h[1] ? 'Hat ' + (h[0] || 'none') : 'Needs ' + h[1] + ' stars'}">${n >= h[1] ? h[0] || '🚫' : '⭐' + h[1]}</button>`).join('')}</div>`);
+    on(d, 'ok', home); on(d, 'nm', () => { const o = l.n2; l.n1 = Math.floor(Math.random() * N1.length); while (l.n2 === o) l.n2 = Math.floor(Math.random() * N2.length); save(); snd('pop'); dress(); });
+    d.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { l[b.dataset.s] = +b.dataset.v; save(); snd('pop'); const y = d.scrollTop; dress(); $('modals').firstChild.scrollTop = y; })); }
+
+  /* ---------- hero shift ---------- */
+  let H = null; const rnd = a => a[Math.floor(Math.random() * a.length)], mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const works = (p, e) => p.slice(2).filter(w => e[3][w[0]]).length;
+  function shift() { H = { n: 0, life: 3, deck: mix(EM), last: null }; deal(); }
+  function deal() {
+    if (!H.deck.length) H.deck = mix(EM); const e = H.deck.pop(), p = rnd(SP.filter(q => q !== H.last && works(q, e) > 0 && works(q, e) < 3)); H.last = p; const w = mix(p.slice(2));
+    $('shift').innerHTML = `<div class="bar"><button class="btn" type="button" id="sx" aria-label="Back to missions">🏠</button><div class="power"><span>${p[0]}</span><div>I can ${esc(p[1])}.</div></div></div>
+      <div class="scene">${heroSVG(p[0])}<div class="bad">${e[0]}</div></div><div class="talk" id="st" role="status" aria-live="polite"><div>🚨 ${esc(e[1])}<br><span style="font-weight:400">${esc(e[2])}</span></div></div>
+      <div class="plans" id="sp">${w.map((x, i) => `<button class="btn" type="button" data-w="${i}">${p[0]} ${esc(x[1])}</button>`).join('')}</div><div class="row tools"><span class="oc">🦸 Saved: ${H.n}</span><span class="oc" aria-label="${H.life} capes left">${'🧣'.repeat(H.life)}${'▫️'.repeat(3 - H.life)}</span></div>`;
+    $('sx').addEventListener('click', home); $('sp').querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const x = w[b.dataset.w], ok = e[3][x[0]], bad = $('shift').querySelector('.bad');
+      if (ok) { H.n++; S.saved++; if (H.n > S.best) { S.best = H.n; H.rec = true; } snd('fan'); bad.classList.add('saved'); party([p[0], '⭐']); } else { H.life--; snd('sad'); bad.classList.add('sad'); } save();
+      $('st').className = 'talk ' + (ok ? 'good' : 'oops'); $('st').textContent = `${x[1]}! ${ok || e[4]}`; $('shift').querySelectorAll('.oc')[0].textContent = '🦸 Saved: ' + H.n; $('shift').querySelectorAll('.oc')[1].textContent = '🧣'.repeat(H.life) + '▫️'.repeat(3 - H.life);
+      $('sp').innerHTML = `<button class="btn ${ok ? 'red' : 'yel'}" style="text-align:center" type="button">${H.life ? (ok ? 'Next emergency! ➡️' : 'Oops! Lost a cape. Next! ➡️') : 'End of shift 😴'}</button>`; const nb = $('sp').firstChild; nb.focus({ preventScroll: true }); nb.addEventListener('click', () => H.life ? deal() : ended()); })); show('shift'); }
+  function ended() { const d = modal(`<h2>${H.rec ? '🏆 New best shift!' : 'What a shift!'}</h2><div class="capsule">${H.n}</div><p>${H.n === 1 ? 'emergency' : 'emergencies'} solved with useless powers. ${H.n > 11 ? 'The town is building a statue of you. It’s holding a spoon.' : H.n > 4 ? 'The Mayor sends you a slightly damp medal.' : 'You ran out of capes. Capes are 50% of the job.'}</p><p>Best shift: ${S.best}. Saved in total: ${S.saved}.</p><div class="row"><button class="btn" type="button" data-k="h">🏠 Missions</button><button class="btn red" type="button" data-k="a" data-first>Another shift!</button></div>`); on(d, 'h', home); on(d, 'a', () => { close(); shift(); }); }
+
+  const showMute = () => { $('mute').textContent = S.muted ? '🔇' : '🔊'; }; $('mute').addEventListener('click', () => { S.muted = !S.muted; save(); showMute(); snd('honk'); }); showMute();
+  home();
+})();
+</script>
+</body>
+</html>
